@@ -1,0 +1,1944 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-16T00:17:54.919+05:30  INFO 7488 --- [           main] c.gennext.gnspider.GnSpiderApplication   : Starting GnSpiderApplication v0.0.1-SNAPSHOT using Java 21.0.8 with PID 7488 (C:\Users\aruna\Downloads\GNSPIDER_NEW\backend\target\gnspider-api-0.0.1-SNAPSHOT.jar started by aruna in C:\Users\aruna\Downloads\GNSPIDER_NEW\backend)
+2026-12-16T00:17:54.923+05:30  INFO 7488 --- [           main] c.gennext.gnspider.GnSpiderApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T00:17:54.924+05:30 DEBUG 7488 --- [           main] o.s.boot.SpringApplication               : Loading source class com.gennext.gnspider.GnSpiderApplication
+2026-12-16T00:17:54.991+05:30 DEBUG 7488 --- [           main] ConfigServletWebServerApplicationContext : Refreshing org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@1cdc4c27
+2026-12-16T00:17:56.333+05:30  INFO 7488 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-16T00:17:56.382+05:30 DEBUG 7488 --- [           main] o.s.b.a.AutoConfigurationPackages        : @EnableAutoConfiguration was declared on a class in the package 'com.gennext.gnspider'. Automatic @Repository and @Entity scanning is enabled.
+2026-12-16T00:17:56.461+05:30  INFO 7488 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 98 ms. Found 1 JPA repository interface.
+2026-12-16T00:17:58.307+05:30 DEBUG 7488 --- [           main] .s.b.w.e.t.TomcatServletWebServerFactory : Code archive: C:\Users\aruna\Downloads\GNSPIDER_NEW\backend\target\gnspider-api-0.0.1-SNAPSHOT.jar
+2026-12-16T00:17:58.312+05:30 DEBUG 7488 --- [           main] .s.b.w.e.t.TomcatServletWebServerFactory : Code archive: C:\Users\aruna\Downloads\GNSPIDER_NEW\backend\target\gnspider-api-0.0.1-SNAPSHOT.jar
+2026-12-16T00:17:58.318+05:30 DEBUG 7488 --- [           main] .s.b.w.e.t.TomcatServletWebServerFactory : None of the document roots [src/main/webapp, public, static] point to a directory and will be ignored.
+2026-12-16T00:17:58.487+05:30  INFO 7488 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-12-16T00:17:58.629+05:30  INFO 7488 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-16T00:17:58.632+05:30  INFO 7488 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-16T00:17:58.833+05:30  INFO 7488 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-16T00:17:58.838+05:30 DEBUG 7488 --- [           main] w.s.c.ServletWebServerApplicationContext : Published root WebApplicationContext as ServletContext attribute with name [org.springframework.web.context.WebApplicationContext.ROOT]
+2026-12-16T00:17:58.848+05:30  INFO 7488 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3849 ms
+2026-12-16T00:17:58.979+05:30 DEBUG 7488 --- [           main] o.s.b.w.s.ServletContextInitializerBeans : Mapping filters: springSecurityFilterChain urls=[/*] order=-100, characterEncodingFilter urls=[/*] order=-2147483648, formContentFilter urls=[/*] order=-9900, requestContextFilter urls=[/*] order=-105
+2026-12-16T00:17:58.986+05:30 DEBUG 7488 --- [           main] o.s.b.w.s.ServletContextInitializerBeans : Mapping servlets: dispatcherServlet urls=[/]
+2026-12-16T00:17:59.160+05:30 DEBUG 7488 --- [           main] o.s.b.w.s.f.OrderedRequestContextFilter  : Filter 'requestContextFilter' configured for use
+2026-12-16T00:17:59.172+05:30 DEBUG 7488 --- [           main] s.b.w.s.f.OrderedCharacterEncodingFilter : Filter 'characterEncodingFilter' configured for use
+2026-12-16T00:17:59.178+05:30 DEBUG 7488 --- [           main] .DelegatingFilterProxyRegistrationBean$1 : Filter 'springSecurityFilterChain' configured for use
+2026-12-16T00:17:59.178+05:30 DEBUG 7488 --- [           main] o.s.b.w.s.f.OrderedFormContentFilter     : Filter 'formContentFilter' configured for use
+2026-12-16T00:18:00.281+05:30  INFO 7488 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-16T00:18:00.819+05:30  INFO 7488 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.53.Final
+2026-12-16T00:18:01.064+05:30  INFO 7488 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-16T00:18:03.036+05:30  INFO 7488 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-16T00:18:03.224+05:30  INFO 7488 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-16T00:18:04.487+05:30  INFO 7488 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@460f1cdb
+2026-12-16T00:18:04.501+05:30  INFO 7488 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-16T00:18:04.980+05:30  INFO 7488 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.45
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-16T00:18:09.179+05:30  INFO 7488 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-16T00:18:09.681+05:30 DEBUG 7488 --- [           main] org.hibernate.SQL                        : 
+    alter table portal_users 
+       modify column role enum ('ADMIN','EMPLOYEE','HR','MANAGER','PROJECT_MANAGER','TEAM_MANAGER') not null
+2026-12-16T00:18:09.785+05:30  INFO 7488 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T00:18:12.820+05:30  INFO 7488 --- [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-16T00:18:12.825+05:30  WARN 7488 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-16T00:18:13.518+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL statement [CREATE TABLE IF NOT EXISTS employee_profile_change_requests (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    employee_id VARCHAR(64) NOT NULL,
+    employee_name VARCHAR(255) NOT NULL,
+    changes_json LONGTEXT NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP NULL,
+    reviewer_id VARCHAR(64) NULL,
+    reviewer_name VARCHAR(255) NULL,
+    review_comment TEXT NULL,
+    INDEX idx_profile_change_status (status),
+    INDEX idx_profile_change_employee (employee_id)
+)
+]
+2026-12-16T00:18:16.287+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : SQLWarning ignored: SQL state '42S01', error code '1050', message [Table 'employee_profile_change_requests' already exists]
+2026-12-16T00:18:17.203+05:30 DEBUG 7488 --- [           main] s.w.s.m.m.a.RequestMappingHandlerMapping : 54 mappings in 'requestMappingHandlerMapping'
+2026-12-16T00:18:17.318+05:30 DEBUG 7488 --- [           main] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2026-12-16T00:18:17.695+05:30 DEBUG 7488 --- [           main] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-12-16T00:18:17.856+05:30 DEBUG 7488 --- [           main] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-12-16T00:18:18.280+05:30  INFO 7488 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-12-16T00:18:18.331+05:30 DEBUG 7488 --- [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+
+============================
+CONDITIONS EVALUATION REPORT
+============================
+
+
+Positive matches:
+-----------------
+
+   AopAutoConfiguration matched:
+      - @ConditionalOnBooleanProperty (spring.aop.auto=true) matched (OnPropertyCondition)
+
+   AopAutoConfiguration.AspectJAutoProxyingConfiguration matched:
+      - @ConditionalOnClass found required class 'org.aspectj.weaver.Advice' (OnClassCondition)
+
+   AopAutoConfiguration.AspectJAutoProxyingConfiguration.CglibAutoProxyConfiguration matched:
+      - @ConditionalOnBooleanProperty (spring.aop.proxy-target-class=true) matched (OnPropertyCondition)
+
+   ApplicationAvailabilityAutoConfiguration#applicationAvailability matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.availability.ApplicationAvailability; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   DataSourceAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType' (OnClassCondition)
+      - @ConditionalOnMissingBean (types: io.r2dbc.spi.ConnectionFactory; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   DataSourceAutoConfiguration.PooledDataSourceConfiguration matched:
+      - AnyNestedCondition 1 matched 1 did not; NestedCondition on DataSourceAutoConfiguration.PooledDataSourceCondition.PooledDataSourceAvailable PooledDataSource found supported DataSource; NestedCondition on DataSourceAutoConfiguration.PooledDataSourceCondition.ExplicitType @ConditionalOnProperty (spring.datasource.type) did not find property 'spring.datasource.type' (DataSourceAutoConfiguration.PooledDataSourceCondition)
+      - @ConditionalOnMissingBean (types: javax.sql.DataSource,javax.sql.XADataSource; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   DataSourceAutoConfiguration.PooledDataSourceConfiguration#jdbcConnectionDetails matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.jdbc.JdbcConnectionDetails; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   DataSourceConfiguration.Hikari matched:
+      - @ConditionalOnClass found required class 'com.zaxxer.hikari.HikariDataSource' (OnClassCondition)
+      - @ConditionalOnProperty (spring.datasource.type=com.zaxxer.hikari.HikariDataSource) matched (OnPropertyCondition)
+      - @ConditionalOnMissingBean (types: javax.sql.DataSource; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   DataSourceInitializationConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.jdbc.datasource.init.DatabasePopulator' (OnClassCondition)
+      - @ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource'; @ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.sql.init.SqlDataSourceScriptDatabaseInitializer,org.springframework.boot.autoconfigure.sql.init.SqlR2dbcScriptDatabaseInitializer; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   DataSourcePoolMetadataProvidersConfiguration.HikariPoolDataSourceMetadataProviderConfiguration matched:
+      - @ConditionalOnClass found required class 'com.zaxxer.hikari.HikariDataSource' (OnClassCondition)
+
+   DataSourceTransactionManagerAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.core.JdbcTemplate', 'org.springframework.transaction.TransactionManager' (OnClassCondition)
+
+   DataSourceTransactionManagerAutoConfiguration.JdbcTransactionManagerConfiguration matched:
+      - @ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource' (OnBeanCondition)
+
+   DispatcherServletAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.web.servlet.DispatcherServlet' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+
+   DispatcherServletAutoConfiguration.DispatcherServletConfiguration matched:
+      - @ConditionalOnClass found required class 'jakarta.servlet.ServletRegistration' (OnClassCondition)
+      - Default DispatcherServlet did not find dispatcher servlet beans (DispatcherServletAutoConfiguration.DefaultDispatcherServletCondition)
+
+   DispatcherServletAutoConfiguration.DispatcherServletRegistrationConfiguration matched:
+      - @ConditionalOnClass found required class 'jakarta.servlet.ServletRegistration' (OnClassCondition)
+      - DispatcherServlet Registration did not find servlet registration bean (DispatcherServletAutoConfiguration.DispatcherServletRegistrationCondition)
+
+   DispatcherServletAutoConfiguration.DispatcherServletRegistrationConfiguration#dispatcherServletRegistration matched:
+      - @ConditionalOnBean (names: dispatcherServlet types: org.springframework.web.servlet.DispatcherServlet; SearchStrategy: all) found bean 'dispatcherServlet' (OnBeanCondition)
+
+   EmbeddedWebServerFactoryCustomizerAutoConfiguration matched:
+      - @ConditionalOnWebApplication (required) found 'session' scope (OnWebApplicationCondition)
+      - @ConditionalOnWarDeployment the application is not deployed as a WAR file. (OnWarDeploymentCondition)
+
+   EmbeddedWebServerFactoryCustomizerAutoConfiguration.TomcatWebServerFactoryCustomizerConfiguration matched:
+      - @ConditionalOnClass found required classes 'org.apache.catalina.startup.Tomcat', 'org.apache.coyote.UpgradeProtocol' (OnClassCondition)
+
+   ErrorMvcAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'jakarta.servlet.Servlet', 'org.springframework.web.servlet.DispatcherServlet' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+
+   ErrorMvcAutoConfiguration#basicErrorController matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.web.servlet.error.ErrorController; SearchStrategy: current) did not find any beans (OnBeanCondition)
+
+   ErrorMvcAutoConfiguration#errorAttributes matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.web.servlet.error.ErrorAttributes; SearchStrategy: current) did not find any beans (OnBeanCondition)
+
+   ErrorMvcAutoConfiguration.DefaultErrorViewResolverConfiguration#conventionErrorViewResolver matched:
+      - @ConditionalOnBean (types: org.springframework.web.servlet.DispatcherServlet; SearchStrategy: all) found bean 'dispatcherServlet'; @ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.web.servlet.error.ErrorViewResolver; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   ErrorMvcAutoConfiguration.WhitelabelErrorViewConfiguration matched:
+      - @ConditionalOnBooleanProperty (server.error.whitelabel.enabled=true) matched (OnPropertyCondition)
+      - ErrorTemplate Missing did not find error template view (ErrorMvcAutoConfiguration.ErrorTemplateMissingCondition)
+
+   ErrorMvcAutoConfiguration.WhitelabelErrorViewConfiguration#beanNameViewResolver matched:
+      - @ConditionalOnMissingBean (types: org.springframework.web.servlet.view.BeanNameViewResolver; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   ErrorMvcAutoConfiguration.WhitelabelErrorViewConfiguration#defaultErrorView matched:
+      - @ConditionalOnMissingBean (names: error; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   GenericCacheConfiguration matched:
+      - Cache org.springframework.boot.autoconfigure.cache.GenericCacheConfiguration automatic cache type (CacheCondition)
+
+   HibernateJpaAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean', 'jakarta.persistence.EntityManager', 'org.hibernate.engine.spi.SessionImplementor' (OnClassCondition)
+
+   HibernateJpaConfiguration matched:
+      - @ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource' (OnBeanCondition)
+
+   HttpClientAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.http.client.ClientHttpRequestFactory' (OnClassCondition)
+      - NoneNestedConditions 0 matched 1 did not; NestedCondition on NotReactiveWebApplicationCondition.ReactiveWebApplication did not find reactive web application classes (NotReactiveWebApplicationCondition)
+
+   HttpClientAutoConfiguration#clientHttpRequestFactoryBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder<?>; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   HttpClientAutoConfiguration#clientHttpRequestFactorySettings matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.http.client.ClientHttpRequestFactorySettings; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   HttpEncodingAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.web.filter.CharacterEncodingFilter' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+      - @ConditionalOnBooleanProperty (server.servlet.encoding.enabled=true) matched (OnPropertyCondition)
+
+   HttpEncodingAutoConfiguration#characterEncodingFilter matched:
+      - @ConditionalOnMissingBean (types: org.springframework.web.filter.CharacterEncodingFilter; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   HttpMessageConvertersAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.http.converter.HttpMessageConverter' (OnClassCondition)
+      - NoneNestedConditions 0 matched 1 did not; NestedCondition on HttpMessageConvertersAutoConfiguration.NotReactiveWebApplicationCondition.ReactiveWebApplication did not find reactive web application classes (HttpMessageConvertersAutoConfiguration.NotReactiveWebApplicationCondition)
+
+   HttpMessageConvertersAutoConfiguration#messageConverters matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.http.HttpMessageConverters; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   HttpMessageConvertersAutoConfiguration.StringHttpMessageConverterConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.http.converter.StringHttpMessageConverter' (OnClassCondition)
+
+   HttpMessageConvertersAutoConfiguration.StringHttpMessageConverterConfiguration#stringHttpMessageConverter matched:
+      - @ConditionalOnMissingBean (types: org.springframework.http.converter.StringHttpMessageConverter; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JacksonAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'com.fasterxml.jackson.databind.ObjectMapper' (OnClassCondition)
+
+   JacksonAutoConfiguration.Jackson2ObjectMapperBuilderCustomizerConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.http.converter.json.Jackson2ObjectMapperBuilder' (OnClassCondition)
+
+   JacksonAutoConfiguration.JacksonObjectMapperBuilderConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.http.converter.json.Jackson2ObjectMapperBuilder' (OnClassCondition)
+
+   JacksonAutoConfiguration.JacksonObjectMapperBuilderConfiguration#jacksonObjectMapperBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.http.converter.json.Jackson2ObjectMapperBuilder; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JacksonAutoConfiguration.JacksonObjectMapperConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.http.converter.json.Jackson2ObjectMapperBuilder' (OnClassCondition)
+
+   JacksonAutoConfiguration.JacksonObjectMapperConfiguration#jacksonObjectMapper matched:
+      - @ConditionalOnMissingBean (types: com.fasterxml.jackson.databind.ObjectMapper; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JacksonAutoConfiguration.ParameterNamesModuleConfiguration matched:
+      - @ConditionalOnClass found required class 'com.fasterxml.jackson.module.paramnames.ParameterNamesModule' (OnClassCondition)
+
+   JacksonAutoConfiguration.ParameterNamesModuleConfiguration#parameterNamesModule matched:
+      - @ConditionalOnMissingBean (types: com.fasterxml.jackson.module.paramnames.ParameterNamesModule; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JacksonHttpMessageConvertersConfiguration.MappingJackson2HttpMessageConverterConfiguration matched:
+      - @ConditionalOnClass found required class 'com.fasterxml.jackson.databind.ObjectMapper' (OnClassCondition)
+      - @ConditionalOnPreferredJsonMapper JACKSON no property was configured and Jackson is the default (OnPreferredJsonMapperCondition)
+      - @ConditionalOnBean (types: com.fasterxml.jackson.databind.ObjectMapper; SearchStrategy: all) found bean 'jacksonObjectMapper' (OnBeanCondition)
+
+   JacksonHttpMessageConvertersConfiguration.MappingJackson2HttpMessageConverterConfiguration#mappingJackson2HttpMessageConverter matched:
+      - @ConditionalOnMissingBean (types: org.springframework.http.converter.json.MappingJackson2HttpMessageConverter ignored: org.springframework.hateoas.server.mvc.TypeConstrainedMappingJackson2HttpMessageConverter,org.springframework.data.rest.webmvc.alps.AlpsJsonHttpMessageConverter; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JdbcClientAutoConfiguration matched:
+      - @ConditionalOnSingleCandidate (types: org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate; SearchStrategy: all) found a single bean 'namedParameterJdbcTemplate'; @ConditionalOnMissingBean (types: org.springframework.jdbc.core.simple.JdbcClient; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JdbcTemplateAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.core.JdbcTemplate' (OnClassCondition)
+      - @ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource' (OnBeanCondition)
+
+   JdbcTemplateConfiguration matched:
+      - @ConditionalOnMissingBean (types: org.springframework.jdbc.core.JdbcOperations; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JpaBaseConfiguration#entityManagerFactory matched:
+      - @ConditionalOnMissingBean (types: org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean,jakarta.persistence.EntityManagerFactory; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JpaBaseConfiguration#entityManagerFactoryBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JpaBaseConfiguration#jpaVendorAdapter matched:
+      - @ConditionalOnMissingBean (types: org.springframework.orm.jpa.JpaVendorAdapter; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JpaBaseConfiguration#transactionManager matched:
+      - @ConditionalOnMissingBean (types: org.springframework.transaction.TransactionManager; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JpaBaseConfiguration.PersistenceManagedTypesConfiguration matched:
+      - @ConditionalOnMissingBean (types: org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean,jakarta.persistence.EntityManagerFactory; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JpaBaseConfiguration.PersistenceManagedTypesConfiguration#persistenceManagedTypes matched:
+      - @ConditionalOnMissingBean (types: org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JpaRepositoriesAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.data.jpa.repository.JpaRepository' (OnClassCondition)
+      - @ConditionalOnBooleanProperty (spring.data.jpa.repositories.enabled=true) matched (OnPropertyCondition)
+      - @ConditionalOnBean (types: javax.sql.DataSource; SearchStrategy: all) found bean 'dataSource'; @ConditionalOnMissingBean (types: org.springframework.data.jpa.repository.support.JpaRepositoryFactoryBean,org.springframework.data.jpa.repository.config.JpaRepositoryConfigExtension; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   JtaAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'jakarta.transaction.Transaction' (OnClassCondition)
+      - @ConditionalOnBooleanProperty (spring.jta.enabled=true) matched (OnPropertyCondition)
+
+   LegacyEmployeeAccountImporter#importLegacyEmployeeAccounts matched:
+      - @ConditionalOnProperty (app.import-legacy-employees.enabled=true) matched (OnPropertyCondition)
+
+   LifecycleAutoConfiguration#defaultLifecycleProcessor matched:
+      - @ConditionalOnMissingBean (names: lifecycleProcessor; SearchStrategy: current) did not find any beans (OnBeanCondition)
+
+   MultipartAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'jakarta.servlet.Servlet', 'org.springframework.web.multipart.support.StandardServletMultipartResolver', 'jakarta.servlet.MultipartConfigElement' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+      - @ConditionalOnBooleanProperty (spring.servlet.multipart.enabled=true) matched (OnPropertyCondition)
+
+   MultipartAutoConfiguration#multipartConfigElement matched:
+      - @ConditionalOnMissingBean (types: jakarta.servlet.MultipartConfigElement; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   MultipartAutoConfiguration#multipartResolver matched:
+      - @ConditionalOnMissingBean (types: org.springframework.web.multipart.MultipartResolver; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   NamedParameterJdbcTemplateConfiguration matched:
+      - @ConditionalOnSingleCandidate (types: org.springframework.jdbc.core.JdbcTemplate; SearchStrategy: all) found a single bean 'jdbcTemplate'; @ConditionalOnMissingBean (types: org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   NoOpCacheConfiguration matched:
+      - Cache org.springframework.boot.autoconfigure.cache.NoOpCacheConfiguration automatic cache type (CacheCondition)
+
+   PersistenceExceptionTranslationAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor' (OnClassCondition)
+
+   PersistenceExceptionTranslationAutoConfiguration#persistenceExceptionTranslationPostProcessor matched:
+      - @ConditionalOnBooleanProperty (spring.dao.exceptiontranslation.enabled=true) matched (OnPropertyCondition)
+      - @ConditionalOnMissingBean (types: org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   PropertyPlaceholderAutoConfiguration#propertySourcesPlaceholderConfigurer matched:
+      - @ConditionalOnMissingBean (types: org.springframework.context.support.PropertySourcesPlaceholderConfigurer; SearchStrategy: current) did not find any beans (OnBeanCondition)
+
+   RestClientAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.web.client.RestClient' (OnClassCondition)
+      - AnyNestedCondition 1 matched 1 did not; NestedCondition on NotReactiveWebApplicationOrVirtualThreadsExecutorEnabledCondition.VirtualThreadsExecutorEnabled found non-matching nested conditions @ConditionalOnThreading did not find VIRTUAL; NestedCondition on NotReactiveWebApplicationOrVirtualThreadsExecutorEnabledCondition.NotReactiveWebApplication NoneNestedConditions 0 matched 1 did not; NestedCondition on NotReactiveWebApplicationCondition.ReactiveWebApplication did not find reactive web application classes (NotReactiveWebApplicationOrVirtualThreadsExecutorEnabledCondition)
+
+   RestClientAutoConfiguration#httpMessageConvertersRestClientCustomizer matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.web.client.HttpMessageConvertersRestClientCustomizer; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   RestClientAutoConfiguration#restClientBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.web.client.RestClient$Builder; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   RestClientAutoConfiguration#restClientBuilderConfigurer matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.web.client.RestClientBuilderConfigurer; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   RestClientAutoConfiguration#restClientSsl matched:
+      - @ConditionalOnBean (types: org.springframework.boot.ssl.SslBundles; SearchStrategy: all) found bean 'sslBundleRegistry'; @ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.web.client.RestClientSsl; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   RestTemplateAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.web.client.RestTemplate' (OnClassCondition)
+      - NoneNestedConditions 0 matched 1 did not; NestedCondition on NotReactiveWebApplicationCondition.ReactiveWebApplication did not find reactive web application classes (NotReactiveWebApplicationCondition)
+
+   RestTemplateAutoConfiguration#restTemplateBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.web.client.RestTemplateBuilder; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   SecurityAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.security.authentication.DefaultAuthenticationEventPublisher' (OnClassCondition)
+
+   SecurityAutoConfiguration#authenticationEventPublisher matched:
+      - @ConditionalOnMissingBean (types: org.springframework.security.authentication.AuthenticationEventPublisher; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   SecurityFilterAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'org.springframework.security.web.context.AbstractSecurityWebApplicationInitializer', 'org.springframework.security.config.http.SessionCreationPolicy' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+
+   SecurityFilterAutoConfiguration#securityFilterChainRegistration matched:
+      - @ConditionalOnBean (names: springSecurityFilterChain; SearchStrategy: all) found bean 'springSecurityFilterChain' (OnBeanCondition)
+
+   ServletWebServerFactoryAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'jakarta.servlet.ServletRequest' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+
+   ServletWebServerFactoryAutoConfiguration.TomcatConfiguration matched:
+      - @ConditionalOnClass found required class 'org.apache.catalina.startup.Tomcat' (OnClassCondition)
+
+   ServletWebServerFactoryConfiguration.EmbeddedTomcat matched:
+      - @ConditionalOnClass found required classes 'jakarta.servlet.Servlet', 'org.apache.catalina.startup.Tomcat', 'org.apache.coyote.UpgradeProtocol' (OnClassCondition)
+      - @ConditionalOnMissingBean (types: org.springframework.boot.web.servlet.server.ServletWebServerFactory; SearchStrategy: current) did not find any beans (OnBeanCondition)
+
+   SimpleCacheConfiguration matched:
+      - Cache org.springframework.boot.autoconfigure.cache.SimpleCacheConfiguration automatic cache type (CacheCondition)
+
+   SpringBootWebSecurityConfiguration matched:
+      - found 'session' scope (OnWebApplicationCondition)
+
+   SpringBootWebSecurityConfiguration.WebSecurityEnablerConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.security.config.annotation.web.configuration.EnableWebSecurity' (OnClassCondition)
+      - @ConditionalOnMissingBean (names: springSecurityFilterChain; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   SpringDataWebAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'org.springframework.data.web.PageableHandlerMethodArgumentResolver', 'org.springframework.web.servlet.config.annotation.WebMvcConfigurer' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+      - @ConditionalOnMissingBean (types: org.springframework.data.web.PageableHandlerMethodArgumentResolver; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   SpringDataWebAutoConfiguration#pageableCustomizer matched:
+      - @ConditionalOnMissingBean (types: org.springframework.data.web.config.PageableHandlerMethodArgumentResolverCustomizer; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   SpringDataWebAutoConfiguration#sortCustomizer matched:
+      - @ConditionalOnMissingBean (types: org.springframework.data.web.config.SortHandlerMethodArgumentResolverCustomizer; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   SpringDataWebAutoConfiguration#springDataWebSettings matched:
+      - @ConditionalOnMissingBean (types: org.springframework.data.web.config.SpringDataWebSettings; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   SqlInitializationAutoConfiguration matched:
+      - @ConditionalOnBooleanProperty (spring.sql.init.enabled=true) matched (OnPropertyCondition)
+      - NoneNestedConditions 0 matched 1 did not; NestedCondition on SqlInitializationAutoConfiguration.SqlInitializationModeCondition.ModeIsNever @ConditionalOnProperty (spring.sql.init.mode=never) did not find property 'spring.sql.init.mode' (SqlInitializationAutoConfiguration.SqlInitializationModeCondition)
+
+   SslAutoConfiguration#sslBundleRegistry matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.ssl.SslBundleRegistry,org.springframework.boot.ssl.SslBundles; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TaskExecutionAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor' (OnClassCondition)
+
+   TaskExecutorConfigurations.AsyncConfigurerConfiguration matched:
+      - @ConditionalOnMissingBean (types: org.springframework.scheduling.annotation.AsyncConfigurer; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TaskExecutorConfigurations.AsyncConfigurerConfiguration#applicationTaskExecutorAsyncConfigurer matched:
+      - @ConditionalOnMissingBean (types: org.springframework.scheduling.annotation.AsyncConfigurer; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TaskExecutorConfigurations.SimpleAsyncTaskExecutorBuilderConfiguration#simpleAsyncTaskExecutorBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.task.SimpleAsyncTaskExecutorBuilder; SearchStrategy: all) did not find any beans (OnBeanCondition)
+      - @ConditionalOnThreading found PLATFORM (OnThreadingCondition)
+
+   TaskExecutorConfigurations.TaskExecutorConfiguration matched:
+      - AnyNestedCondition 1 matched 1 did not; NestedCondition on TaskExecutorConfigurations.OnExecutorCondition.ModelCondition @ConditionalOnProperty (spring.task.execution.mode=force) did not find property 'spring.task.execution.mode'; NestedCondition on TaskExecutorConfigurations.OnExecutorCondition.ExecutorBeanCondition @ConditionalOnMissingBean (types: java.util.concurrent.Executor; SearchStrategy: all) did not find any beans (TaskExecutorConfigurations.OnExecutorCondition)
+
+   TaskExecutorConfigurations.TaskExecutorConfiguration#applicationTaskExecutor matched:
+      - @ConditionalOnThreading found PLATFORM (OnThreadingCondition)
+
+   TaskExecutorConfigurations.ThreadPoolTaskExecutorBuilderConfiguration#threadPoolTaskExecutorBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.task.ThreadPoolTaskExecutorBuilder; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TaskSchedulingAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler' (OnClassCondition)
+
+   TaskSchedulingConfigurations.SimpleAsyncTaskSchedulerBuilderConfiguration#simpleAsyncTaskSchedulerBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.task.SimpleAsyncTaskSchedulerBuilder; SearchStrategy: all) did not find any beans (OnBeanCondition)
+      - @ConditionalOnThreading found PLATFORM (OnThreadingCondition)
+
+   TaskSchedulingConfigurations.ThreadPoolTaskSchedulerBuilderConfiguration#threadPoolTaskSchedulerBuilder matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TransactionAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.transaction.PlatformTransactionManager' (OnClassCondition)
+
+   TransactionAutoConfiguration.EnableTransactionManagementConfiguration matched:
+      - @ConditionalOnBean (types: org.springframework.transaction.TransactionManager; SearchStrategy: all) found bean 'transactionManager'; @ConditionalOnMissingBean (types: org.springframework.transaction.annotation.AbstractTransactionManagementConfiguration; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TransactionAutoConfiguration.EnableTransactionManagementConfiguration.CglibAutoProxyConfiguration matched:
+      - @ConditionalOnBooleanProperty (spring.aop.proxy-target-class=true) matched (OnPropertyCondition)
+
+   TransactionAutoConfiguration.TransactionTemplateConfiguration matched:
+      - @ConditionalOnSingleCandidate (types: org.springframework.transaction.PlatformTransactionManager; SearchStrategy: all) found a single bean 'transactionManager' (OnBeanCondition)
+
+   TransactionAutoConfiguration.TransactionTemplateConfiguration#transactionTemplate matched:
+      - @ConditionalOnMissingBean (types: org.springframework.transaction.support.TransactionOperations; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TransactionManagerCustomizationAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'org.springframework.transaction.PlatformTransactionManager' (OnClassCondition)
+
+   TransactionManagerCustomizationAutoConfiguration#platformTransactionManagerCustomizers matched:
+      - @ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.transaction.TransactionManagerCustomizers; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   ValidationAutoConfiguration matched:
+      - @ConditionalOnClass found required class 'jakarta.validation.executable.ExecutableValidator' (OnClassCondition)
+      - @ConditionalOnResource found location classpath:META-INF/services/jakarta.validation.spi.ValidationProvider (OnResourceCondition)
+
+   ValidationAutoConfiguration#defaultValidator matched:
+      - @ConditionalOnMissingBean (types: jakarta.validation.Validator; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   ValidationAutoConfiguration#methodValidationPostProcessor matched:
+      - @ConditionalOnMissingBean (types: org.springframework.validation.beanvalidation.MethodValidationPostProcessor; SearchStrategy: current) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'jakarta.servlet.Servlet', 'org.springframework.web.servlet.DispatcherServlet', 'org.springframework.web.servlet.config.annotation.WebMvcConfigurer' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+      - @ConditionalOnMissingBean (types: org.springframework.web.servlet.config.annotation.WebMvcConfigurationSupport; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration#formContentFilter matched:
+      - @ConditionalOnBooleanProperty (spring.mvc.formcontent.filter.enabled=true) matched (OnPropertyCondition)
+      - @ConditionalOnMissingBean (types: org.springframework.web.filter.FormContentFilter; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration.EnableWebMvcConfiguration#flashMapManager matched:
+      - @ConditionalOnMissingBean (names: flashMapManager; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration.EnableWebMvcConfiguration#localeResolver matched:
+      - @ConditionalOnMissingBean (names: localeResolver; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration.EnableWebMvcConfiguration#themeResolver matched:
+      - @ConditionalOnMissingBean (names: themeResolver; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration.EnableWebMvcConfiguration#viewNameTranslator matched:
+      - @ConditionalOnMissingBean (names: viewNameTranslator; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration.WebMvcAutoConfigurationAdapter#defaultViewResolver matched:
+      - @ConditionalOnMissingBean (types: org.springframework.web.servlet.view.InternalResourceViewResolver; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration.WebMvcAutoConfigurationAdapter#requestContextFilter matched:
+      - @ConditionalOnMissingBean (types: org.springframework.web.context.request.RequestContextListener,org.springframework.web.filter.RequestContextFilter; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebMvcAutoConfiguration.WebMvcAutoConfigurationAdapter#viewResolver matched:
+      - @ConditionalOnBean (types: org.springframework.web.servlet.ViewResolver; SearchStrategy: all) found beans 'defaultViewResolver', 'beanNameViewResolver', 'mvcViewResolver'; @ConditionalOnMissingBean (names: viewResolver types: org.springframework.web.servlet.view.ContentNegotiatingViewResolver; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   WebSocketServletAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'jakarta.servlet.Servlet', 'jakarta.websocket.server.ServerContainer' (OnClassCondition)
+      - found 'session' scope (OnWebApplicationCondition)
+
+   WebSocketServletAutoConfiguration.TomcatWebSocketConfiguration matched:
+      - @ConditionalOnClass found required classes 'org.apache.catalina.startup.Tomcat', 'org.apache.tomcat.websocket.server.WsSci' (OnClassCondition)
+
+   WebSocketServletAutoConfiguration.TomcatWebSocketConfiguration#websocketServletWebServerCustomizer matched:
+      - @ConditionalOnMissingBean (names: websocketServletWebServerCustomizer; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+
+Negative matches:
+-----------------
+
+   ActiveMQAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'jakarta.jms.ConnectionFactory' (OnClassCondition)
+
+   AopAutoConfiguration.AspectJAutoProxyingConfiguration.JdkDynamicAutoProxyConfiguration:
+      Did not match:
+         - @ConditionalOnBooleanProperty (spring.aop.proxy-target-class=false) did not find property 'spring.aop.proxy-target-class' (OnPropertyCondition)
+
+   AopAutoConfiguration.ClassProxyingConfiguration:
+      Did not match:
+         - @ConditionalOnMissingClass found unwanted class 'org.aspectj.weaver.Advice' (OnClassCondition)
+
+   ArtemisAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'jakarta.jms.ConnectionFactory' (OnClassCondition)
+
+   BatchAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.batch.core.launch.JobLauncher' (OnClassCondition)
+
+   Cache2kCacheConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.cache2k.Cache2kBuilder' (OnClassCondition)
+
+   CacheAutoConfiguration:
+      Did not match:
+         - @ConditionalOnBean (types: org.springframework.cache.interceptor.CacheAspectSupport; SearchStrategy: all) did not find any beans of type org.springframework.cache.interceptor.CacheAspectSupport (OnBeanCondition)
+      Matched:
+         - @ConditionalOnClass found required class 'org.springframework.cache.CacheManager' (OnClassCondition)
+
+   CacheAutoConfiguration.CacheManagerEntityManagerFactoryDependsOnPostProcessor:
+      Did not match:
+         - Ancestor org.springframework.boot.autoconfigure.cache.CacheAutoConfiguration did not match (ConditionEvaluationReport.AncestorsMatchedCondition)
+      Matched:
+         - @ConditionalOnClass found required class 'org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean' (OnClassCondition)
+
+   CaffeineCacheConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.github.benmanes.caffeine.cache.Caffeine' (OnClassCondition)
+
+   CassandraAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.datastax.oss.driver.api.core.CqlSession' (OnClassCondition)
+
+   CassandraDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.datastax.oss.driver.api.core.CqlSession' (OnClassCondition)
+
+   CassandraReactiveDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.datastax.oss.driver.api.core.CqlSession' (OnClassCondition)
+
+   CassandraReactiveRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.cassandra.ReactiveSession' (OnClassCondition)
+
+   CassandraRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.datastax.oss.driver.api.core.CqlSession' (OnClassCondition)
+
+   org.springframework.boot.autoconfigure.http.client.reactive.ClientHttpConnectorAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.core.publisher.Mono' (OnClassCondition)
+
+   org.springframework.boot.autoconfigure.web.reactive.function.client.ClientHttpConnectorAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.web.reactive.function.client.WebClient' (OnClassCondition)
+
+   CodecsAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.web.reactive.function.client.WebClient' (OnClassCondition)
+
+   CouchbaseAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.couchbase.client.java.Cluster' (OnClassCondition)
+
+   CouchbaseCacheConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.couchbase.client.java.Cluster' (OnClassCondition)
+
+   CouchbaseDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.couchbase.client.java.Bucket' (OnClassCondition)
+
+   CouchbaseReactiveDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.couchbase.client.java.Cluster' (OnClassCondition)
+
+   CouchbaseReactiveRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.couchbase.client.java.Cluster' (OnClassCondition)
+
+   CouchbaseRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.couchbase.client.java.Bucket' (OnClassCondition)
+
+   DataSourceAutoConfiguration.EmbeddedDatabaseConfiguration:
+      Did not match:
+         - EmbeddedDataSource spring.datasource.url is set (DataSourceAutoConfiguration.EmbeddedDatabaseCondition)
+
+   DataSourceCheckpointRestoreConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.crac.Resource' (OnClassCondition)
+
+   DataSourceConfiguration.Dbcp2:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.apache.commons.dbcp2.BasicDataSource' (OnClassCondition)
+
+   DataSourceConfiguration.Generic:
+      Did not match:
+         - @ConditionalOnProperty (spring.datasource.type) did not find property 'spring.datasource.type' (OnPropertyCondition)
+
+   DataSourceConfiguration.OracleUcp:
+      Did not match:
+         - @ConditionalOnClass did not find required classes 'oracle.ucp.jdbc.PoolDataSourceImpl', 'oracle.jdbc.OracleConnection' (OnClassCondition)
+
+   DataSourceConfiguration.Tomcat:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.apache.tomcat.jdbc.pool.DataSource' (OnClassCondition)
+
+   DataSourceJmxConfiguration:
+      Did not match:
+         - @ConditionalOnBooleanProperty (spring.jmx.enabled=true) did not find property 'spring.jmx.enabled' (OnPropertyCondition)
+
+   DataSourcePoolMetadataProvidersConfiguration.CommonsDbcp2PoolDataSourceMetadataProviderConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.apache.commons.dbcp2.BasicDataSource' (OnClassCondition)
+
+   DataSourcePoolMetadataProvidersConfiguration.OracleUcpPoolDataSourceMetadataProviderConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required classes 'oracle.ucp.jdbc.PoolDataSource', 'oracle.jdbc.OracleConnection' (OnClassCondition)
+
+   DataSourcePoolMetadataProvidersConfiguration.TomcatDataSourcePoolMetadataProviderConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.apache.tomcat.jdbc.pool.DataSource' (OnClassCondition)
+
+   DataSourceTransactionManagerAutoConfiguration.JdbcTransactionManagerConfiguration#transactionManager:
+      Did not match:
+         - @ConditionalOnMissingBean (types: org.springframework.transaction.TransactionManager; SearchStrategy: all) found beans of type 'org.springframework.transaction.TransactionManager' transactionManager (OnBeanCondition)
+
+   DispatcherServletAutoConfiguration.DispatcherServletConfiguration#multipartResolver:
+      Did not match:
+         - @ConditionalOnBean (types: org.springframework.web.multipart.MultipartResolver; SearchStrategy: all) did not find any beans of type org.springframework.web.multipart.MultipartResolver (OnBeanCondition)
+
+   ElasticsearchClientAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'co.elastic.clients.elasticsearch.ElasticsearchClient' (OnClassCondition)
+
+   ElasticsearchDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate' (OnClassCondition)
+
+   ElasticsearchRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.elasticsearch.repository.ElasticsearchRepository' (OnClassCondition)
+
+   ElasticsearchRestClientAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.elasticsearch.client.RestClientBuilder' (OnClassCondition)
+
+   EmbeddedLdapAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.unboundid.ldap.listener.InMemoryDirectoryServer' (OnClassCondition)
+
+   EmbeddedWebServerFactoryCustomizerAutoConfiguration.JettyWebServerFactoryCustomizerConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required classes 'org.eclipse.jetty.server.Server', 'org.eclipse.jetty.util.Loader', 'org.eclipse.jetty.ee10.webapp.WebAppContext' (OnClassCondition)
+
+   EmbeddedWebServerFactoryCustomizerAutoConfiguration.NettyWebServerFactoryCustomizerConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.netty.http.server.HttpServer' (OnClassCondition)
+
+   EmbeddedWebServerFactoryCustomizerAutoConfiguration.TomcatWebServerFactoryCustomizerConfiguration#tomcatVirtualThreadsProtocolHandlerCustomizer:
+      Did not match:
+         - @ConditionalOnThreading did not find VIRTUAL (OnThreadingCondition)
+
+   EmbeddedWebServerFactoryCustomizerAutoConfiguration.UndertowWebServerFactoryCustomizerConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required classes 'io.undertow.Undertow', 'org.xnio.SslClientAuthMode' (OnClassCondition)
+
+   ErrorWebFluxAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.web.reactive.config.WebFluxConfigurer' (OnClassCondition)
+
+   FlywayAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.flywaydb.core.Flyway' (OnClassCondition)
+
+   FreeMarkerAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'freemarker.template.Configuration' (OnClassCondition)
+
+   GraphQlAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   GraphQlQueryByExampleAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   GraphQlQuerydslAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.querydsl.core.Query' (OnClassCondition)
+
+   GraphQlRSocketAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   GraphQlReactiveQueryByExampleAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   GraphQlReactiveQuerydslAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.querydsl.core.Query' (OnClassCondition)
+
+   GraphQlWebFluxAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   GraphQlWebFluxSecurityAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   GraphQlWebMvcAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   GraphQlWebMvcSecurityAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   GroovyTemplateAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'groovy.text.markup.MarkupTemplateEngine' (OnClassCondition)
+
+   GsonAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.google.gson.Gson' (OnClassCondition)
+
+   GsonHttpMessageConvertersConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.google.gson.Gson' (OnClassCondition)
+
+   H2ConsoleAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.h2.server.web.JakartaWebServlet' (OnClassCondition)
+
+   HazelcastAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.hazelcast.core.HazelcastInstance' (OnClassCondition)
+
+   HazelcastCacheConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.hazelcast.core.HazelcastInstance' (OnClassCondition)
+
+   HazelcastJpaDependencyAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.hazelcast.core.HazelcastInstance' (OnClassCondition)
+
+   HttpHandlerAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.web.reactive.DispatcherHandler' (OnClassCondition)
+
+   HypermediaAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.hateoas.EntityModel' (OnClassCondition)
+
+   InfinispanCacheConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.infinispan.spring.embedded.provider.SpringEmbeddedCacheManager' (OnClassCondition)
+
+   IntegrationAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.integration.config.EnableIntegration' (OnClassCondition)
+
+   JCacheCacheConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'javax.cache.Caching' (OnClassCondition)
+
+   JacksonHttpMessageConvertersConfiguration.MappingJackson2XmlHttpMessageConverterConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.fasterxml.jackson.dataformat.xml.XmlMapper' (OnClassCondition)
+
+   JdbcRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.jdbc.repository.config.AbstractJdbcConfiguration' (OnClassCondition)
+
+   JerseyAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.glassfish.jersey.server.spring.SpringComponentProvider' (OnClassCondition)
+
+   JmsAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'jakarta.jms.Message' (OnClassCondition)
+
+   JmxAutoConfiguration:
+      Did not match:
+         - @ConditionalOnBooleanProperty (spring.jmx.enabled=true) did not find property 'spring.jmx.enabled' (OnPropertyCondition)
+      Matched:
+         - @ConditionalOnClass found required class 'org.springframework.jmx.export.MBeanExporter' (OnClassCondition)
+
+   JndiConnectionFactoryAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.jms.core.JmsTemplate' (OnClassCondition)
+
+   JndiDataSourceAutoConfiguration:
+      Did not match:
+         - @ConditionalOnProperty (spring.datasource.jndi-name) did not find property 'spring.datasource.jndi-name' (OnPropertyCondition)
+      Matched:
+         - @ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType' (OnClassCondition)
+
+   JndiJtaConfiguration:
+      Did not match:
+         - @ConditionalOnJndi JNDI environment is not available (OnJndiCondition)
+      Matched:
+         - @ConditionalOnClass found required class 'org.springframework.transaction.jta.JtaTransactionManager' (OnClassCondition)
+
+   JooqAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.jooq.DSLContext' (OnClassCondition)
+
+   JpaBaseConfiguration.JpaWebConfiguration:
+      Did not match:
+         - @ConditionalOnBooleanProperty (spring.jpa.open-in-view=true) found different value in property 'spring.jpa.open-in-view' (OnPropertyCondition)
+      Matched:
+         - @ConditionalOnClass found required class 'org.springframework.web.servlet.config.annotation.WebMvcConfigurer' (OnClassCondition)
+         - found 'session' scope (OnWebApplicationCondition)
+
+   JpaRepositoriesAutoConfiguration#entityManagerFactoryBootstrapExecutorCustomizer:
+      Did not match:
+         - AnyNestedCondition 0 matched 2 did not; NestedCondition on JpaRepositoriesAutoConfiguration.BootstrapExecutorCondition.LazyBootstrapMode @ConditionalOnProperty (spring.data.jpa.repositories.bootstrap-mode=lazy) did not find property 'spring.data.jpa.repositories.bootstrap-mode'; NestedCondition on JpaRepositoriesAutoConfiguration.BootstrapExecutorCondition.DeferredBootstrapMode @ConditionalOnProperty (spring.data.jpa.repositories.bootstrap-mode=deferred) did not find property 'spring.data.jpa.repositories.bootstrap-mode' (JpaRepositoriesAutoConfiguration.BootstrapExecutorCondition)
+
+   JsonbAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'jakarta.json.bind.Jsonb' (OnClassCondition)
+
+   JsonbHttpMessageConvertersConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'jakarta.json.bind.Jsonb' (OnClassCondition)
+
+   KafkaAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.kafka.core.KafkaTemplate' (OnClassCondition)
+
+   LdapAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.ldap.core.ContextSource' (OnClassCondition)
+
+   LdapRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.ldap.repository.LdapRepository' (OnClassCondition)
+
+   LiquibaseAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'liquibase.change.DatabaseChange' (OnClassCondition)
+
+   MailSenderAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'jakarta.mail.internet.MimeMessage' (OnClassCondition)
+
+   MailSenderValidatorAutoConfiguration:
+      Did not match:
+         - @ConditionalOnSingleCandidate did not find required type 'org.springframework.mail.javamail.JavaMailSenderImpl' (OnBeanCondition)
+
+   MessageSourceAutoConfiguration:
+      Did not match:
+         - ResourceBundle did not find bundle with basename messages (MessageSourceAutoConfiguration.ResourceBundleCondition)
+
+   MongoAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.mongodb.client.MongoClient' (OnClassCondition)
+
+   MongoDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.mongodb.client.MongoClient' (OnClassCondition)
+
+   MongoReactiveAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.mongodb.reactivestreams.client.MongoClient' (OnClassCondition)
+
+   MongoReactiveDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.mongodb.reactivestreams.client.MongoClient' (OnClassCondition)
+
+   MongoReactiveRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.mongodb.reactivestreams.client.MongoClient' (OnClassCondition)
+
+   MongoRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.mongodb.client.MongoClient' (OnClassCondition)
+
+   MustacheAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.samskivert.mustache.Mustache' (OnClassCondition)
+
+   Neo4jAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.neo4j.driver.Driver' (OnClassCondition)
+
+   Neo4jDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.neo4j.driver.Driver' (OnClassCondition)
+
+   Neo4jReactiveDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.neo4j.driver.Driver' (OnClassCondition)
+
+   Neo4jReactiveRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.neo4j.driver.Driver' (OnClassCondition)
+
+   Neo4jRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.neo4j.driver.Driver' (OnClassCondition)
+
+   NettyAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.netty.util.NettyRuntime' (OnClassCondition)
+
+   OAuth2AuthorizationServerAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.security.oauth2.server.authorization.OAuth2Authorization' (OnClassCondition)
+
+   OAuth2AuthorizationServerJwtAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.nimbusds.jose.jwk.source.JWKSource' (OnClassCondition)
+
+   OAuth2ClientAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.security.oauth2.client.registration.ClientRegistration' (OnClassCondition)
+
+   OAuth2ClientWebSecurityAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository' (OnClassCondition)
+
+   OAuth2ResourceServerAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken' (OnClassCondition)
+
+   ProjectInfoAutoConfiguration#buildProperties:
+      Did not match:
+         - @ConditionalOnResource did not find resource '${spring.info.build.location:classpath:META-INF/build-info.properties}' (OnResourceCondition)
+
+   ProjectInfoAutoConfiguration#gitProperties:
+      Did not match:
+         - GitResource did not find git info at classpath:git.properties (ProjectInfoAutoConfiguration.GitResourceAvailableCondition)
+
+   PulsarAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.apache.pulsar.client.api.PulsarClient' (OnClassCondition)
+
+   PulsarReactiveAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.apache.pulsar.client.api.PulsarClient' (OnClassCondition)
+
+   QuartzAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.quartz.Scheduler' (OnClassCondition)
+
+   R2dbcAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.r2dbc.spi.ConnectionFactory' (OnClassCondition)
+
+   R2dbcDataAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.r2dbc.core.R2dbcEntityTemplate' (OnClassCondition)
+
+   R2dbcInitializationConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required classes 'io.r2dbc.spi.ConnectionFactory', 'org.springframework.r2dbc.connection.init.DatabasePopulator' (OnClassCondition)
+
+   R2dbcProxyAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.r2dbc.proxy.ProxyConnectionFactory' (OnClassCondition)
+
+   R2dbcRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.r2dbc.spi.ConnectionFactory' (OnClassCondition)
+
+   R2dbcTransactionManagerAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.r2dbc.connection.R2dbcTransactionManager' (OnClassCondition)
+
+   RSocketGraphQlClientAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'graphql.GraphQL' (OnClassCondition)
+
+   RSocketMessagingAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.rsocket.RSocket' (OnClassCondition)
+
+   RSocketRequesterAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.rsocket.RSocket' (OnClassCondition)
+
+   RSocketSecurityAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.security.rsocket.core.SecuritySocketAcceptorInterceptor' (OnClassCondition)
+
+   RSocketServerAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.rsocket.core.RSocketServer' (OnClassCondition)
+
+   RSocketStrategiesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.netty.buffer.PooledByteBufAllocator' (OnClassCondition)
+
+   RabbitAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.rabbitmq.client.Channel' (OnClassCondition)
+
+   ReactiveElasticsearchClientAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'co.elastic.clients.transport.ElasticsearchTransport' (OnClassCondition)
+
+   ReactiveElasticsearchRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.core.publisher.Mono' (OnClassCondition)
+
+   ReactiveMultipartAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.web.reactive.config.WebFluxConfigurer' (OnClassCondition)
+
+   ReactiveOAuth2ClientAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.core.publisher.Flux' (OnClassCondition)
+
+   ReactiveOAuth2ClientWebSecurityAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.core.publisher.Flux' (OnClassCondition)
+
+   ReactiveOAuth2ResourceServerAutoConfiguration:
+      Did not match:
+         - @ConditionalOnWebApplication did not find reactive web application classes (OnWebApplicationCondition)
+
+   ReactiveSecurityAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.core.publisher.Flux' (OnClassCondition)
+
+   ReactiveUserDetailsServiceAutoConfiguration:
+      Did not match:
+         - AnyNestedCondition 0 matched 2 did not; NestedCondition on ReactiveUserDetailsServiceAutoConfiguration.RSocketEnabledOrReactiveWebApplication.ReactiveWebApplicationCondition did not find reactive web application classes; NestedCondition on ReactiveUserDetailsServiceAutoConfiguration.RSocketEnabledOrReactiveWebApplication.RSocketSecurityEnabledCondition @ConditionalOnBean (types: org.springframework.messaging.rsocket.annotation.support.RSocketMessageHandler; SearchStrategy: all) did not find any beans of type org.springframework.messaging.rsocket.annotation.support.RSocketMessageHandler (ReactiveUserDetailsServiceAutoConfiguration.RSocketEnabledOrReactiveWebApplication)
+      Matched:
+         - @ConditionalOnClass found required class 'org.springframework.security.authentication.ReactiveAuthenticationManager' (OnClassCondition)
+         - AnyNestedCondition 1 matched 2 did not; NestedCondition on ReactiveUserDetailsServiceAutoConfiguration.MissingAlternativeOrUserPropertiesConfigured.PasswordConfigured @ConditionalOnProperty (spring.security.user.password) did not find property 'spring.security.user.password'; NestedCondition on ReactiveUserDetailsServiceAutoConfiguration.MissingAlternativeOrUserPropertiesConfigured.NameConfigured @ConditionalOnProperty (spring.security.user.name) did not find property 'spring.security.user.name'; NestedCondition on ReactiveUserDetailsServiceAutoConfiguration.MissingAlternativeOrUserPropertiesConfigured.MissingAlternative @ConditionalOnMissingClass did not find unwanted classes 'org.springframework.security.oauth2.client.registration.ClientRegistrationRepository', 'org.springframework.security.oauth2.server.resource.introspection.ReactiveOpaqueTokenIntrospector' (ReactiveUserDetailsServiceAutoConfiguration.MissingAlternativeOrUserPropertiesConfigured)
+
+   ReactiveWebServerFactoryAutoConfiguration:
+      Did not match:
+         - @ConditionalOnWebApplication did not find reactive web application classes (OnWebApplicationCondition)
+
+   ReactorAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.core.publisher.Hooks' (OnClassCondition)
+
+   RedisAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.redis.core.RedisOperations' (OnClassCondition)
+
+   RedisCacheConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.redis.connection.RedisConnectionFactory' (OnClassCondition)
+
+   RedisReactiveAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.core.publisher.Flux' (OnClassCondition)
+
+   RedisRepositoriesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.redis.repository.configuration.EnableRedisRepositories' (OnClassCondition)
+
+   RepositoryRestMvcAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.data.rest.webmvc.config.RepositoryRestMvcConfiguration' (OnClassCondition)
+
+   Saml2RelyingPartyAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.security.saml2.provider.service.registration.RelyingPartyRegistrationRepository' (OnClassCondition)
+
+   SecurityDataConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.security.data.repository.query.SecurityEvaluationContextExtension' (OnClassCondition)
+
+   SendGridAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'com.sendgrid.SendGrid' (OnClassCondition)
+
+   ServletWebServerFactoryAutoConfiguration.ForwardedHeaderFilterConfiguration:
+      Did not match:
+         - @ConditionalOnProperty (server.forward-headers-strategy=framework) did not find property 'server.forward-headers-strategy' (OnPropertyCondition)
+
+   ServletWebServerFactoryConfiguration.EmbeddedJetty:
+      Did not match:
+         - @ConditionalOnClass did not find required classes 'org.eclipse.jetty.server.Server', 'org.eclipse.jetty.util.Loader', 'org.eclipse.jetty.ee10.webapp.WebAppContext' (OnClassCondition)
+
+   ServletWebServerFactoryConfiguration.EmbeddedUndertow:
+      Did not match:
+         - @ConditionalOnClass did not find required classes 'io.undertow.Undertow', 'org.xnio.SslClientAuthMode' (OnClassCondition)
+
+   SessionAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.session.Session' (OnClassCondition)
+
+   SpringApplicationAdminJmxAutoConfiguration:
+      Did not match:
+         - @ConditionalOnBooleanProperty (spring.application.admin.enabled=true) did not find property 'spring.application.admin.enabled' (OnPropertyCondition)
+
+   SpringBootWebSecurityConfiguration.SecurityFilterChainConfiguration:
+      Did not match:
+         - AllNestedConditions 1 matched 1 did not; NestedCondition on DefaultWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) found beans of type 'org.springframework.security.web.SecurityFilterChain' securityFilterChain; NestedCondition on DefaultWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity' (DefaultWebSecurityCondition)
+
+   TaskExecutorConfigurations.SimpleAsyncTaskExecutorBuilderConfiguration#simpleAsyncTaskExecutorBuilderVirtualThreads:
+      Did not match:
+         - @ConditionalOnMissingBean (types: org.springframework.boot.task.SimpleAsyncTaskExecutorBuilder; SearchStrategy: all) found beans of type 'org.springframework.boot.task.SimpleAsyncTaskExecutorBuilder' simpleAsyncTaskExecutorBuilder (OnBeanCondition)
+
+   TaskExecutorConfigurations.TaskExecutorConfiguration#applicationTaskExecutorVirtualThreads:
+      Did not match:
+         - @ConditionalOnThreading did not find VIRTUAL (OnThreadingCondition)
+
+   TaskSchedulingAutoConfiguration#scheduledBeanLazyInitializationExcludeFilter:
+      Did not match:
+         - @ConditionalOnBean (names: org.springframework.context.annotation.internalScheduledAnnotationProcessor; SearchStrategy: all) did not find any beans named org.springframework.context.annotation.internalScheduledAnnotationProcessor (OnBeanCondition)
+
+   TaskSchedulingConfigurations.SimpleAsyncTaskSchedulerBuilderConfiguration#simpleAsyncTaskSchedulerBuilderVirtualThreads:
+      Did not match:
+         - @ConditionalOnMissingBean (types: org.springframework.boot.task.SimpleAsyncTaskSchedulerBuilder; SearchStrategy: all) found beans of type 'org.springframework.boot.task.SimpleAsyncTaskSchedulerBuilder' simpleAsyncTaskSchedulerBuilder (OnBeanCondition)
+
+   TaskSchedulingConfigurations.TaskSchedulerConfiguration:
+      Did not match:
+         - @ConditionalOnBean (names: org.springframework.context.annotation.internalScheduledAnnotationProcessor; SearchStrategy: all) did not find any beans named org.springframework.context.annotation.internalScheduledAnnotationProcessor (OnBeanCondition)
+
+   ThymeleafAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.thymeleaf.spring6.SpringTemplateEngine' (OnClassCondition)
+
+   TransactionAutoConfiguration#transactionalOperator:
+      Did not match:
+         - @ConditionalOnSingleCandidate (types: org.springframework.transaction.ReactiveTransactionManager; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TransactionAutoConfiguration.AspectJTransactionManagementConfiguration:
+      Did not match:
+         - @ConditionalOnBean (types: org.springframework.transaction.aspectj.AbstractTransactionAspect; SearchStrategy: all) did not find any beans of type org.springframework.transaction.aspectj.AbstractTransactionAspect (OnBeanCondition)
+
+   TransactionAutoConfiguration.EnableTransactionManagementConfiguration.JdkDynamicAutoProxyConfiguration:
+      Did not match:
+         - @ConditionalOnBooleanProperty (spring.aop.proxy-target-class=false) did not find property 'spring.aop.proxy-target-class' (OnPropertyCondition)
+
+   UserDetailsServiceAutoConfiguration:
+      Did not match:
+         - @ConditionalOnMissingBean (types: org.springframework.security.authentication.AuthenticationManager,org.springframework.security.authentication.AuthenticationProvider,org.springframework.security.core.userdetails.UserDetailsService,org.springframework.security.authentication.AuthenticationManagerResolver,org.springframework.security.oauth2.jwt.JwtDecoder; SearchStrategy: all) found beans of type 'org.springframework.security.authentication.AuthenticationManager' authenticationManager and found beans of type 'org.springframework.security.core.userdetails.UserDetailsService' userDetailsService and found beans of type 'org.springframework.security.authentication.AuthenticationProvider' authenticationProvider (OnBeanCondition)
+      Matched:
+         - @ConditionalOnClass found required class 'org.springframework.security.authentication.AuthenticationManager' (OnClassCondition)
+         - found 'session' scope (OnWebApplicationCondition)
+         - AnyNestedCondition 1 matched 2 did not; NestedCondition on UserDetailsServiceAutoConfiguration.MissingAlternativeOrUserPropertiesConfigured.PasswordConfigured @ConditionalOnProperty (spring.security.user.password) did not find property 'spring.security.user.password'; NestedCondition on UserDetailsServiceAutoConfiguration.MissingAlternativeOrUserPropertiesConfigured.NameConfigured @ConditionalOnProperty (spring.security.user.name) did not find property 'spring.security.user.name'; NestedCondition on UserDetailsServiceAutoConfiguration.MissingAlternativeOrUserPropertiesConfigured.MissingAlternative @ConditionalOnMissingClass did not find unwanted classes 'org.springframework.security.oauth2.client.registration.ClientRegistrationRepository', 'org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector', 'org.springframework.security.saml2.provider.service.registration.RelyingPartyRegistrationRepository' (UserDetailsServiceAutoConfiguration.MissingAlternativeOrUserPropertiesConfigured)
+
+   WebClientAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.web.reactive.function.client.WebClient' (OnClassCondition)
+
+   WebFluxAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.web.reactive.config.WebFluxConfigurer' (OnClassCondition)
+
+   WebMvcAutoConfiguration#hiddenHttpMethodFilter:
+      Did not match:
+         - @ConditionalOnBooleanProperty (spring.mvc.hiddenmethod.filter.enabled=true) did not find property 'spring.mvc.hiddenmethod.filter.enabled' (OnPropertyCondition)
+
+   WebMvcAutoConfiguration.ProblemDetailsErrorHandlingConfiguration:
+      Did not match:
+         - @ConditionalOnBooleanProperty (spring.mvc.problemdetails.enabled=true) did not find property 'spring.mvc.problemdetails.enabled' (OnPropertyCondition)
+
+   WebMvcAutoConfiguration.ResourceChainCustomizerConfiguration:
+      Did not match:
+         - @ConditionalOnEnabledResourceChain did not find class org.webjars.WebJarVersionLocator (OnEnabledResourceChainCondition)
+
+   WebMvcAutoConfiguration.WebMvcAutoConfigurationAdapter#beanNameViewResolver:
+      Did not match:
+         - @ConditionalOnMissingBean (types: org.springframework.web.servlet.view.BeanNameViewResolver; SearchStrategy: all) found beans of type 'org.springframework.web.servlet.view.BeanNameViewResolver' beanNameViewResolver (OnBeanCondition)
+
+   WebServiceTemplateAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.oxm.Marshaller' (OnClassCondition)
+
+   WebServicesAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.ws.transport.http.MessageDispatcherServlet' (OnClassCondition)
+
+   WebSessionIdResolverAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'reactor.core.publisher.Mono' (OnClassCondition)
+
+   WebSocketMessagingAutoConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.springframework.web.socket.config.annotation.DelegatingWebSocketMessageBrokerConfiguration' (OnClassCondition)
+
+   WebSocketReactiveAutoConfiguration:
+      Did not match:
+         - @ConditionalOnWebApplication did not find reactive web application classes (OnWebApplicationCondition)
+
+   WebSocketServletAutoConfiguration.JettyWebSocketConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.eclipse.jetty.ee10.websocket.jakarta.server.config.JakartaWebSocketServletContainerInitializer' (OnClassCondition)
+
+   WebSocketServletAutoConfiguration.UndertowWebSocketConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'io.undertow.websockets.jsr.Bootstrap' (OnClassCondition)
+
+   XADataSourceAutoConfiguration:
+      Did not match:
+         - @ConditionalOnBean (types: org.springframework.boot.jdbc.XADataSourceWrapper; SearchStrategy: all) did not find any beans of type org.springframework.boot.jdbc.XADataSourceWrapper (OnBeanCondition)
+      Matched:
+         - @ConditionalOnClass found required classes 'javax.sql.DataSource', 'jakarta.transaction.TransactionManager', 'org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType' (OnClassCondition)
+
+
+Exclusions:
+-----------
+
+    None
+
+
+Unconditional classes:
+----------------------
+
+    org.springframework.boot.autoconfigure.context.ConfigurationPropertiesAutoConfiguration
+
+    org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration
+
+    org.springframework.boot.autoconfigure.context.LifecycleAutoConfiguration
+
+    org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration
+
+    org.springframework.boot.autoconfigure.availability.ApplicationAvailabilityAutoConfiguration
+
+    org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration
+
+
+
+2026-12-16T00:18:18.369+05:30  INFO 7488 --- [           main] c.gennext.gnspider.GnSpiderApplication   : Started GnSpiderApplication in 24.058 seconds (process running for 24.766)
+2026-12-16T00:18:18.373+05:30 DEBUG 7488 --- [           main] o.s.b.a.ApplicationAvailabilityBean      : Application availability state LivenessState changed to CORRECT
+2026-12-16T00:18:18.390+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL query [SELECT u.empid, u.name, u.email, u.password, u.role1,
+       d.department, d.designation, d.location
+FROM ua u
+LEFT JOIN (
+    SELECT TRIM(employee_id) AS employee_id,
+           MAX(department) AS department,
+           MAX(job_title) AS designation,
+           MAX(work_location) AS location
+    FROM employee_details
+    WHERE employee_id IS NOT NULL AND TRIM(employee_id) <> ''
+    GROUP BY TRIM(employee_id)
+) d ON d.employee_id = TRIM(u.empid)
+ORDER BY u.empid
+]
+2026-12-16T00:18:18.747+05:30 DEBUG 7488 --- [           main] org.hibernate.SQL                        : 
+    select
+        e1_0.employee_id,
+        e1_0.department,
+        e1_0.designation,
+        e1_0.email,
+        e1_0.location,
+        e1_0.name,
+        e1_0.password_hash,
+        e1_0.role 
+    from
+        portal_users e1_0
+2026-12-16T00:18:18.854+05:30  INFO 7488 --- [           main] c.g.g.c.LegacyEmployeeAccountImporter    : Imported 0 legacy employee account(s) into portal_users.
+2026-12-16T00:18:18.857+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL statement [CREATE TABLE IF NOT EXISTS portal_user_roles (
+    employee_id VARCHAR(32) NOT NULL,
+    role VARCHAR(32) NOT NULL,
+    PRIMARY KEY (employee_id, role),
+    CONSTRAINT fk_portal_user_roles_employee
+        FOREIGN KEY (employee_id) REFERENCES portal_users (employee_id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+]
+2026-12-16T00:18:18.864+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : SQLWarning ignored: SQL state '42S01', error code '1050', message [Table 'portal_user_roles' already exists]
+2026-12-16T00:18:18.865+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL update [INSERT INTO portal_user_roles (employee_id, role)
+SELECT p.employee_id, p.role FROM portal_users p
+WHERE NOT EXISTS (
+    SELECT 1 FROM portal_user_roles r
+    WHERE r.employee_id = p.employee_id AND r.role = p.role
+)
+]
+2026-12-16T00:18:18.873+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL query [SHOW COLUMNS FROM `portal_users`]
+2026-12-16T00:18:18.882+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL query [SELECT p.`employee_id` AS employeeId, p.`roles` AS accountRoles, p.`additional_role` AS additionalRole FROM portal_users p]
+2026-12-16T00:18:18.890+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL update
+2026-12-16T00:18:18.892+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [INSERT INTO portal_user_roles (employee_id, role)
+SELECT ?, ? WHERE NOT EXISTS (
+    SELECT 1 FROM portal_user_roles
+    WHERE employee_id = ? AND role = ?
+)
+]
+2026-12-16T00:18:18.909+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL update
+2026-12-16T00:18:18.910+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [INSERT INTO portal_user_roles (employee_id, role)
+SELECT ?, ? WHERE NOT EXISTS (
+    SELECT 1 FROM portal_user_roles
+    WHERE employee_id = ? AND role = ?
+)
+]
+2026-12-16T00:18:18.916+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL update
+2026-12-16T00:18:18.917+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [INSERT INTO portal_user_roles (employee_id, role)
+SELECT ?, ? WHERE NOT EXISTS (
+    SELECT 1 FROM portal_user_roles
+    WHERE employee_id = ? AND role = ?
+)
+]
+2026-12-16T00:18:18.921+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL update
+2026-12-16T00:18:18.922+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [INSERT INTO portal_user_roles (employee_id, role)
+SELECT ?, ? WHERE NOT EXISTS (
+    SELECT 1 FROM portal_user_roles
+    WHERE employee_id = ? AND role = ?
+)
+]
+2026-12-16T00:18:18.927+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL update
+2026-12-16T00:18:18.929+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [INSERT INTO portal_user_roles (employee_id, role)
+SELECT ?, ? WHERE NOT EXISTS (
+    SELECT 1 FROM portal_user_roles
+    WHERE employee_id = ? AND role = ?
+)
+]
+2026-12-16T00:18:18.935+05:30  INFO 7488 --- [           main] c.g.g.config.PortalUserRoleInitializer   : Synchronized 4 account role assignment(s) from portal_users.
+2026-12-16T00:18:18.942+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.943+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.columns
+WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?
+]
+2026-12-16T00:18:18.950+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.951+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.columns
+WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?
+]
+2026-12-16T00:18:18.955+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.956+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+]
+2026-12-16T00:18:18.961+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.962+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+]
+2026-12-16T00:18:18.966+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.966+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+]
+2026-12-16T00:18:18.971+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.971+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+]
+2026-12-16T00:18:18.975+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.976+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+]
+2026-12-16T00:18:18.979+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.980+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+]
+2026-12-16T00:18:18.984+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.985+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+]
+2026-12-16T00:18:18.989+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.990+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+]
+2026-12-16T00:18:18.993+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:18:18.994+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT COUNT(*) FROM information_schema.tables
+WHERE table_schema = DATABASE() AND table_name = ?
+]
+2026-12-16T00:18:18.998+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL query [SELECT COUNT(*) FROM `apply_leave` WHERE employee_id IS NULL OR TRIM(employee_id) = '']
+2026-12-16T00:18:19.002+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL update [UPDATE `apply_leave` r
+JOIN (
+    SELECT LOWER(TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), '')))) AS normalized_name,
+           MIN(TRIM(employee_id)) AS employee_id
+    FROM employee_details
+    WHERE employee_id IS NOT NULL AND TRIM(employee_id) <> ''
+    GROUP BY LOWER(TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), ''))))
+    HAVING COUNT(DISTINCT TRIM(employee_id)) = 1
+) d ON LOWER(TRIM(r.`employee_name`)) = d.normalized_name
+SET r.employee_id = d.employee_id
+WHERE (r.employee_id IS NULL OR TRIM(r.employee_id) = '')
+  AND r.`employee_name` IS NOT NULL AND TRIM(r.`employee_name`) <> ''
+]
+2026-12-16T00:18:19.236+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL query [SELECT COUNT(*) FROM `wfh` WHERE employee_id IS NULL OR TRIM(employee_id) = '']
+2026-12-16T00:18:19.241+05:30 DEBUG 7488 --- [           main] o.s.jdbc.core.JdbcTemplate               : Executing SQL update [UPDATE `wfh` r
+JOIN (
+    SELECT LOWER(TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), '')))) AS normalized_name,
+           MIN(TRIM(employee_id)) AS employee_id
+    FROM employee_details
+    WHERE employee_id IS NOT NULL AND TRIM(employee_id) <> ''
+    GROUP BY LOWER(TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), ''))))
+    HAVING COUNT(DISTINCT TRIM(employee_id)) = 1
+) d ON LOWER(TRIM(r.`employee_name`)) = d.normalized_name
+SET r.employee_id = d.employee_id
+WHERE (r.employee_id IS NULL OR TRIM(r.employee_id) = '')
+  AND r.`employee_name` IS NOT NULL AND TRIM(r.`employee_name`) <> ''
+]
+2026-12-16T00:18:19.296+05:30 DEBUG 7488 --- [           main] o.s.b.a.ApplicationAvailabilityBean      : Application availability state ReadinessState changed to ACCEPTING_TRAFFIC
+2026-12-16T00:19:22.697+05:30  INFO 7488 --- [nio-8081-exec-4] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-16T00:19:22.698+05:30  INFO 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-16T00:19:22.701+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-12-16T00:19:22.703+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-12-16T00:19:22.706+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Detected FixedThemeResolver
+2026-12-16T00:19:22.712+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@47f677a4
+2026-12-16T00:19:22.717+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.support.SessionFlashMapManager@6abca7a6
+2026-12-16T00:19:22.720+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-12-16T00:19:22.724+05:30  INFO 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Completed initialization in 22 ms
+2026-12-16T00:19:23.043+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : POST "/api/auth/login", parameters={}
+2026-12-16T00:19:23.056+05:30 DEBUG 7488 --- [nio-8081-exec-4] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.auth.AuthController#login(LoginRequest, HttpServletRequest)
+2026-12-16T00:19:23.554+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [LoginRequest[employeeId=GNS-E-0277, password=GNS-E-0277]]
+2026-12-16T00:19:24.265+05:30 DEBUG 7488 --- [nio-8081-exec-4] org.hibernate.SQL                        : 
+    select
+        e1_0.employee_id,
+        e1_0.department,
+        e1_0.designation,
+        e1_0.email,
+        e1_0.location,
+        e1_0.name,
+        e1_0.password_hash,
+        e1_0.role 
+    from
+        portal_users e1_0 
+    where
+        e1_0.employee_id=?
+2026-12-16T00:19:24.574+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:24.580+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT role FROM portal_user_roles WHERE employee_id = ? ORDER BY role]
+2026-12-16T00:19:24.712+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:24.768+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Writing [UserResponse[id=GNS-E-0277, name=Saravanan PT, email=saravanan.pt@gennextplm.com, role=MANAGER, role (truncated)...]
+2026-12-16T00:19:24.860+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:25.243+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/dsr", parameters={}
+2026-12-16T00:19:25.243+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/leave-requests", parameters={}
+2026-12-16T00:19:25.247+05:30 DEBUG 7488 --- [nio-8081-exec-2] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#dsr(Authentication, String)
+2026-12-16T00:19:25.249+05:30 DEBUG 7488 --- [nio-8081-exec-3] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#leaveRequests(Authentication, String)
+2026-12-16T00:19:25.253+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/wfh-requests", parameters={}
+2026-12-16T00:19:25.255+05:30 DEBUG 7488 --- [nio-8081-exec-5] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#wfhRequests(Authentication, String)
+2026-12-16T00:19:25.257+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2026&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:19:25.261+05:30 DEBUG 7488 --- [nio-8081-exec-6] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:19:25.257+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2027&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:19:25.261+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.261+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.263+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.266+05:30 DEBUG 7488 --- [nio-8081-exec-7] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:19:25.266+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:19:25.268+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:19:25.269+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:19:25.274+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.274+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:19:25.277+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.277+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.277+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.279+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT w.id, w.employee_id AS employeeId, w.employee_name AS employeeName,
+       w.wfh_start_date AS startDate, w.wfh_end_date AS endDate,
+       w.number_of_days AS numberOfDays, w.wfh_reason AS reason,
+       w.project_name AS projectName, w.reporting_manager AS reportingManager,
+       w.status, w.reject_reason AS rejectReason, w.created_at AS createdAt
+FROM wfh w
+ WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = w.employee_id AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?))) ORDER BY CASE WHEN LEFT(w.wfh_start_date, 7) = DATE_FORMAT(CURRENT_DATE(), '%Y-%m') THEN 0 ELSE 1 END, w.wfh_start_date DESC, w.id DESC]
+2026-12-16T00:19:25.280+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT l.id, l.employee_id AS employeeId, l.employee_name AS employeeName,
+       l.date AS startDate, l.end_date AS endDate, l.leave_type AS leaveType,
+       l.number_of_days AS numberOfDays, l.non_paid_leave AS nonPaidLeave,
+       l.leave_reason AS reason, l.status,
+       l.reject_reason AS rejectReason, l.leaves_available AS leavesAvailable
+FROM apply_leave l
+ WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = l.employee_id AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?))) ORDER BY CASE WHEN YEAR(l.date) = YEAR(CURRENT_DATE()) AND MONTH(l.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, l.date DESC, l.id DESC]
+2026-12-16T00:19:25.280+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT CASE WHEN LOWER(TRIM(COALESCE(r.reporting_manager, ''))) = LOWER(TRIM(?)) THEN TRUE ELSE FALSE END AS canApprove,        r.id, r.employee_id AS employeeId,
+       CASE WHEN LOWER(TRIM(COALESCE(r.employee_name, ''))) IN ('', 'employee', 'undefined')
+            THEN COALESCE((
+                SELECT NULLIF(TRIM(CONCAT_WS(' ',
+                    NULLIF(NULLIF(TRIM(d.first_name), ''), 'undefined'),
+                    NULLIF(NULLIF(TRIM(d.last_name), ''), 'undefined'))), '')
+                FROM employee_details d
+                WHERE UPPER(TRIM(d.employee_id)) = UPPER(TRIM(r.employee_id))
+                LIMIT 1
+            ), r.employee_id)
+            ELSE r.employee_name END AS employeeName,
+       r.date, r.created_date AS createdDate, r.reporting_manager AS reportingManager, r.project,
+       r.support_type AS supportType, r.project_task AS projectTask,
+       r.project_task_summry AS projectTaskSummary, r.activity_summary AS activitySummary,
+       r.risk, r.risk_description AS riskDescription, r.priority, r.work_hours AS workHours,
+       r.status, r.reject_reason AS rejectReason, r.reasign_reason AS reassignReason
+FROM daily_status_report r
+ WHERE LOWER(TRIM(r.reporting_manager)) = LOWER(TRIM(?)) ORDER BY CASE WHEN YEAR(r.date) = YEAR(CURRENT_DATE()) AND MONTH(r.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, r.date DESC, r.id DESC]
+2026-12-16T00:19:25.291+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.288+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:25.292+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:19:25.295+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:19:25.315+05:30 DEBUG 7488 --- [nio-8081-exec-6] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:25.316+05:30 DEBUG 7488 --- [nio-8081-exec-7] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:25.319+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:25.320+05:30 DEBUG 7488 --- [nio-8081-exec-6] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=47, date=2026-04-03, day=Friday, name=Good Friday, restricted=No, region=National}, {id=49, dat (truncated)...]
+2026-12-16T00:19:25.320+05:30 DEBUG 7488 --- [nio-8081-exec-7] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:19:25.332+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=99, employeeId=GNS-E-0299, employeeName=Anushya Bharathi MD, startDate=2025-11-11, endDate=2025 (truncated)...]
+2026-12-16T00:19:25.335+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:25.400+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:25.416+05:30 DEBUG 7488 --- [nio-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:25.418+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:25.418+05:30 DEBUG 7488 --- [nio-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:25.436+05:30 DEBUG 7488 --- [nio-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{canApprove=1, id=6409, employeeId=GNS-E-0294, employeeName=Priyadharshini S, date=2026-09-04, crea (truncated)...]
+2026-12-16T00:19:25.450+05:30 DEBUG 7488 --- [nio-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=763, employeeId=GNS-E-0286, employeeName=Dhanasekar S, startDate=2026-10-16, endDate=2026-10-16 (truncated)...]
+2026-12-16T00:19:25.496+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:25.499+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:36.060+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.web.servlet.DispatcherServlet        : POST "/api/auth/switch-role", parameters={}
+2026-12-16T00:19:36.062+05:30 DEBUG 7488 --- [nio-8081-exec-8] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.auth.AuthController#switchRole(SwitchRoleRequest, Authentication, HttpServletRequest)
+2026-12-16T00:19:36.096+05:30 DEBUG 7488 --- [nio-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [SwitchRoleRequest[role=EMPLOYEE]]
+2026-12-16T00:19:36.122+05:30 DEBUG 7488 --- [nio-8081-exec-8] org.hibernate.SQL                        : 
+    select
+        e1_0.employee_id,
+        e1_0.department,
+        e1_0.designation,
+        e1_0.email,
+        e1_0.location,
+        e1_0.name,
+        e1_0.password_hash,
+        e1_0.role 
+    from
+        portal_users e1_0 
+    where
+        e1_0.employee_id=?
+2026-12-16T00:19:36.141+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:36.143+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT role FROM portal_user_roles WHERE employee_id = ? ORDER BY role]
+2026-12-16T00:19:36.146+05:30 DEBUG 7488 --- [nio-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:36.154+05:30 DEBUG 7488 --- [nio-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Writing [UserResponse[id=GNS-E-0277, name=Saravanan PT, email=saravanan.pt@gennextplm.com, role=EMPLOYEE, rol (truncated)...]
+2026-12-16T00:19:36.160+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:36.814+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/leave-requests", parameters={}
+2026-12-16T00:19:36.816+05:30 DEBUG 7488 --- [io-8081-exec-10] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#leaveRequests(Authentication, String)
+2026-12-16T00:19:36.818+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:36.819+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT l.id, l.employee_id AS employeeId, l.employee_name AS employeeName,
+       l.date AS startDate, l.end_date AS endDate, l.leave_type AS leaveType,
+       l.number_of_days AS numberOfDays, l.non_paid_leave AS nonPaidLeave,
+       l.leave_reason AS reason, l.status,
+       l.reject_reason AS rejectReason, l.leaves_available AS leavesAvailable
+FROM apply_leave l
+ WHERE l.employee_id = ? ORDER BY CASE WHEN YEAR(l.date) = YEAR(CURRENT_DATE()) AND MONTH(l.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, l.date DESC, l.id DESC]
+2026-12-16T00:19:36.824+05:30 DEBUG 7488 --- [io-8081-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:36.826+05:30 DEBUG 7488 --- [io-8081-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:19:36.830+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:36.841+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/dsr", parameters={}
+2026-12-16T00:19:36.844+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/wfh-requests", parameters={}
+2026-12-16T00:19:36.845+05:30 DEBUG 7488 --- [nio-8081-exec-9] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#dsr(Authentication, String)
+2026-12-16T00:19:36.847+05:30 DEBUG 7488 --- [nio-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#wfhRequests(Authentication, String)
+2026-12-16T00:19:36.849+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:36.850+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:36.852+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT FALSE AS canApprove,        r.id, r.employee_id AS employeeId,
+       CASE WHEN LOWER(TRIM(COALESCE(r.employee_name, ''))) IN ('', 'employee', 'undefined')
+            THEN COALESCE((
+                SELECT NULLIF(TRIM(CONCAT_WS(' ',
+                    NULLIF(NULLIF(TRIM(d.first_name), ''), 'undefined'),
+                    NULLIF(NULLIF(TRIM(d.last_name), ''), 'undefined'))), '')
+                FROM employee_details d
+                WHERE UPPER(TRIM(d.employee_id)) = UPPER(TRIM(r.employee_id))
+                LIMIT 1
+            ), r.employee_id)
+            ELSE r.employee_name END AS employeeName,
+       r.date, r.created_date AS createdDate, r.reporting_manager AS reportingManager, r.project,
+       r.support_type AS supportType, r.project_task AS projectTask,
+       r.project_task_summry AS projectTaskSummary, r.activity_summary AS activitySummary,
+       r.risk, r.risk_description AS riskDescription, r.priority, r.work_hours AS workHours,
+       r.status, r.reject_reason AS rejectReason, r.reasign_reason AS reassignReason
+FROM daily_status_report r
+ WHERE r.employee_id = ? ORDER BY CASE WHEN YEAR(r.date) = YEAR(CURRENT_DATE()) AND MONTH(r.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, r.date DESC, r.id DESC]
+2026-12-16T00:19:36.853+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT w.id, w.employee_id AS employeeId, w.employee_name AS employeeName,
+       w.wfh_start_date AS startDate, w.wfh_end_date AS endDate,
+       w.number_of_days AS numberOfDays, w.wfh_reason AS reason,
+       w.project_name AS projectName, w.reporting_manager AS reportingManager,
+       w.status, w.reject_reason AS rejectReason, w.created_at AS createdAt
+FROM wfh w
+ WHERE w.employee_id = ? ORDER BY CASE WHEN LEFT(w.wfh_start_date, 7) = DATE_FORMAT(CURRENT_DATE(), '%Y-%m') THEN 0 ELSE 1 END, w.wfh_start_date DESC, w.id DESC]
+2026-12-16T00:19:36.859+05:30 DEBUG 7488 --- [nio-8081-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:36.861+05:30 DEBUG 7488 --- [nio-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:36.863+05:30 DEBUG 7488 --- [nio-8081-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:19:36.864+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/leave-balances", parameters={}
+2026-12-16T00:19:36.864+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2026&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:19:36.864+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2027&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:19:36.864+05:30 DEBUG 7488 --- [nio-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:19:36.867+05:30 DEBUG 7488 --- [nio-8081-exec-4] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#leaveBalances(Authentication)
+2026-12-16T00:19:36.867+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:36.867+05:30 DEBUG 7488 --- [nio-8081-exec-7] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:19:36.868+05:30 DEBUG 7488 --- [nio-8081-exec-6] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:19:36.873+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:36.875+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:36.874+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:36.874+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:36.877+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:19:36.878+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT l.employee_id AS employeeId, l.employee_name AS employeeName,
+       l.casual_leave AS casualLeave, l.sick_leave AS sickLeave,
+       l.wfh, l.total, l.closing_balance AS closingBalance, l.updated_date AS updatedAt
+FROM leaves l
+ WHERE l.employee_id = ? ORDER BY l.employee_name]
+2026-12-16T00:19:36.879+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:19:36.886+05:30 DEBUG 7488 --- [nio-8081-exec-6] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:36.888+05:30 DEBUG 7488 --- [nio-8081-exec-7] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:36.888+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:36.889+05:30 DEBUG 7488 --- [nio-8081-exec-6] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:19:36.890+05:30 DEBUG 7488 --- [nio-8081-exec-7] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=47, date=2026-04-03, day=Friday, name=Good Friday, restricted=No, region=National}, {id=49, dat (truncated)...]
+2026-12-16T00:19:36.891+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:19:36.895+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:36.896+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:36.897+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:45.956+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.web.servlet.DispatcherServlet        : POST "/api/auth/switch-role", parameters={}
+2026-12-16T00:19:45.962+05:30 DEBUG 7488 --- [nio-8081-exec-5] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.auth.AuthController#switchRole(SwitchRoleRequest, Authentication, HttpServletRequest)
+2026-12-16T00:19:45.966+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [SwitchRoleRequest[role=TEAM_MANAGER]]
+2026-12-16T00:19:45.974+05:30 DEBUG 7488 --- [nio-8081-exec-5] org.hibernate.SQL                        : 
+    select
+        e1_0.employee_id,
+        e1_0.department,
+        e1_0.designation,
+        e1_0.email,
+        e1_0.location,
+        e1_0.name,
+        e1_0.password_hash,
+        e1_0.role 
+    from
+        portal_users e1_0 
+    where
+        e1_0.employee_id=?
+2026-12-16T00:19:45.982+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:45.990+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT role FROM portal_user_roles WHERE employee_id = ? ORDER BY role]
+2026-12-16T00:19:45.999+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:46.003+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Writing [UserResponse[id=GNS-E-0277, name=Saravanan PT, email=saravanan.pt@gennextplm.com, role=TEAM_MANAGER, (truncated)...]
+2026-12-16T00:19:46.011+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:46.447+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/leave-requests", parameters={}
+2026-12-16T00:19:46.449+05:30 DEBUG 7488 --- [nio-8081-exec-3] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#leaveRequests(Authentication, String)
+2026-12-16T00:19:46.449+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.449+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:19:46.449+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.449+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT l.id, l.employee_id AS employeeId, l.employee_name AS employeeName,
+       l.date AS startDate, l.end_date AS endDate, l.leave_type AS leaveType,
+       l.number_of_days AS numberOfDays, l.non_paid_leave AS nonPaidLeave,
+       l.leave_reason AS reason, l.status,
+       l.reject_reason AS rejectReason, l.leaves_available AS leavesAvailable
+FROM apply_leave l
+ WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = l.employee_id AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?))) ORDER BY CASE WHEN YEAR(l.date) = YEAR(CURRENT_DATE()) AND MONTH(l.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, l.date DESC, l.id DESC]
+2026-12-16T00:19:46.488+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/dsr", parameters={}
+2026-12-16T00:19:46.494+05:30 DEBUG 7488 --- [nio-8081-exec-2] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#dsr(Authentication, String)
+2026-12-16T00:19:46.494+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/wfh-requests", parameters={}
+2026-12-16T00:19:46.494+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.494+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2026&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:19:46.510+05:30 DEBUG 7488 --- [io-8081-exec-10] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:19:46.500+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2027&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:19:46.500+05:30 DEBUG 7488 --- [nio-8081-exec-8] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#wfhRequests(Authentication, String)
+2026-12-16T00:19:46.520+05:30 DEBUG 7488 --- [nio-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:46.500+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:19:46.516+05:30 DEBUG 7488 --- [nio-8081-exec-9] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:19:46.516+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.521+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.527+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:19:46.529+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.531+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:19:46.527+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.532+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:19:46.534+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:19:46.536+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.538+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT w.id, w.employee_id AS employeeId, w.employee_name AS employeeName,
+       w.wfh_start_date AS startDate, w.wfh_end_date AS endDate,
+       w.number_of_days AS numberOfDays, w.wfh_reason AS reason,
+       w.project_name AS projectName, w.reporting_manager AS reportingManager,
+       w.status, w.reject_reason AS rejectReason, w.created_at AS createdAt
+FROM wfh w
+ WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = w.employee_id AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?))) ORDER BY CASE WHEN LEFT(w.wfh_start_date, 7) = DATE_FORMAT(CURRENT_DATE(), '%Y-%m') THEN 0 ELSE 1 END, w.wfh_start_date DESC, w.id DESC]
+2026-12-16T00:19:46.539+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:19:46.542+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT CASE WHEN LOWER(TRIM(COALESCE(r.reporting_manager, ''))) = LOWER(TRIM(?)) THEN TRUE ELSE FALSE END AS canApprove,        r.id, r.employee_id AS employeeId,
+       CASE WHEN LOWER(TRIM(COALESCE(r.employee_name, ''))) IN ('', 'employee', 'undefined')
+            THEN COALESCE((
+                SELECT NULLIF(TRIM(CONCAT_WS(' ',
+                    NULLIF(NULLIF(TRIM(d.first_name), ''), 'undefined'),
+                    NULLIF(NULLIF(TRIM(d.last_name), ''), 'undefined'))), '')
+                FROM employee_details d
+                WHERE UPPER(TRIM(d.employee_id)) = UPPER(TRIM(r.employee_id))
+                LIMIT 1
+            ), r.employee_id)
+            ELSE r.employee_name END AS employeeName,
+       r.date, r.created_date AS createdDate, r.reporting_manager AS reportingManager, r.project,
+       r.support_type AS supportType, r.project_task AS projectTask,
+       r.project_task_summry AS projectTaskSummary, r.activity_summary AS activitySummary,
+       r.risk, r.risk_description AS riskDescription, r.priority, r.work_hours AS workHours,
+       r.status, r.reject_reason AS rejectReason, r.reasign_reason AS reassignReason
+FROM daily_status_report r
+ WHERE LOWER(TRIM(r.reporting_manager)) = LOWER(TRIM(?)) ORDER BY CASE WHEN YEAR(r.date) = YEAR(CURRENT_DATE()) AND MONTH(r.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, r.date DESC, r.id DESC]
+2026-12-16T00:19:46.543+05:30 DEBUG 7488 --- [nio-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=763, employeeId=GNS-E-0286, employeeName=Dhanasekar S, startDate=2026-10-16, endDate=2026-10-16 (truncated)...]
+2026-12-16T00:19:46.544+05:30 DEBUG 7488 --- [nio-8081-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:46.544+05:30 DEBUG 7488 --- [io-8081-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:46.550+05:30 DEBUG 7488 --- [nio-8081-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:19:46.551+05:30 DEBUG 7488 --- [io-8081-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=47, date=2026-04-03, day=Friday, name=Good Friday, restricted=No, region=National}, {id=49, dat (truncated)...]
+2026-12-16T00:19:46.562+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:46.562+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:46.567+05:30 DEBUG 7488 --- [nio-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:46.574+05:30 DEBUG 7488 --- [nio-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=99, employeeId=GNS-E-0299, employeeName=Anushya Bharathi MD, startDate=2025-11-11, endDate=2025 (truncated)...]
+2026-12-16T00:19:46.578+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:46.587+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:19:46.607+05:30 DEBUG 7488 --- [nio-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:19:46.617+05:30 DEBUG 7488 --- [nio-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{canApprove=1, id=6409, employeeId=GNS-E-0294, employeeName=Priyadharshini S, date=2026-09-04, crea (truncated)...]
+2026-12-16T00:19:46.634+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:20:36.295+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : GET "/api/auth/me", parameters={}
+2026-12-16T00:20:36.298+05:30 DEBUG 7488 --- [nio-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.auth.AuthController#currentUser(Authentication)
+2026-12-16T00:20:36.301+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:36.302+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT role FROM portal_user_roles WHERE employee_id = ? ORDER BY role]
+2026-12-16T00:20:36.307+05:30 DEBUG 7488 --- [nio-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:20:36.308+05:30 DEBUG 7488 --- [nio-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Writing [UserResponse[id=GNS-E-0277, name=Saravanan PT, email=saravanan.pt@gennextplm.com, role=TEAM_MANAGER, (truncated)...]
+2026-12-16T00:20:36.311+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:20:37.107+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/leave-requests", parameters={}
+2026-12-16T00:20:37.110+05:30 DEBUG 7488 --- [nio-8081-exec-6] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#leaveRequests(Authentication, String)
+2026-12-16T00:20:37.110+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/dsr", parameters={}
+2026-12-16T00:20:37.112+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.113+05:30 DEBUG 7488 --- [nio-8081-exec-7] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#dsr(Authentication, String)
+2026-12-16T00:20:37.114+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:20:37.114+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/wfh-requests", parameters={}
+2026-12-16T00:20:37.117+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.117+05:30 DEBUG 7488 --- [nio-8081-exec-4] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#wfhRequests(Authentication, String)
+2026-12-16T00:20:37.118+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:20:37.120+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.121+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:20:37.121+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.123+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2026&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:20:37.123+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT l.id, l.employee_id AS employeeId, l.employee_name AS employeeName,
+       l.date AS startDate, l.end_date AS endDate, l.leave_type AS leaveType,
+       l.number_of_days AS numberOfDays, l.non_paid_leave AS nonPaidLeave,
+       l.leave_reason AS reason, l.status,
+       l.reject_reason AS rejectReason, l.leaves_available AS leavesAvailable
+FROM apply_leave l
+ WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = l.employee_id AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?))) ORDER BY CASE WHEN YEAR(l.date) = YEAR(CURRENT_DATE()) AND MONTH(l.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, l.date DESC, l.id DESC]
+2026-12-16T00:20:37.124+05:30 DEBUG 7488 --- [nio-8081-exec-5] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:20:37.125+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.126+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT w.id, w.employee_id AS employeeId, w.employee_name AS employeeName,
+       w.wfh_start_date AS startDate, w.wfh_end_date AS endDate,
+       w.number_of_days AS numberOfDays, w.wfh_reason AS reason,
+       w.project_name AS projectName, w.reporting_manager AS reportingManager,
+       w.status, w.reject_reason AS rejectReason, w.created_at AS createdAt
+FROM wfh w
+ WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = w.employee_id AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?))) ORDER BY CASE WHEN LEFT(w.wfh_start_date, 7) = DATE_FORMAT(CURRENT_DATE(), '%Y-%m') THEN 0 ELSE 1 END, w.wfh_start_date DESC, w.id DESC]
+2026-12-16T00:20:37.127+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.128+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:20:37.127+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.127+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2027&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:20:37.132+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.132+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT CASE WHEN LOWER(TRIM(COALESCE(r.reporting_manager, ''))) = LOWER(TRIM(?)) THEN TRUE ELSE FALSE END AS canApprove,        r.id, r.employee_id AS employeeId,
+       CASE WHEN LOWER(TRIM(COALESCE(r.employee_name, ''))) IN ('', 'employee', 'undefined')
+            THEN COALESCE((
+                SELECT NULLIF(TRIM(CONCAT_WS(' ',
+                    NULLIF(NULLIF(TRIM(d.first_name), ''), 'undefined'),
+                    NULLIF(NULLIF(TRIM(d.last_name), ''), 'undefined'))), '')
+                FROM employee_details d
+                WHERE UPPER(TRIM(d.employee_id)) = UPPER(TRIM(r.employee_id))
+                LIMIT 1
+            ), r.employee_id)
+            ELSE r.employee_name END AS employeeName,
+       r.date, r.created_date AS createdDate, r.reporting_manager AS reportingManager, r.project,
+       r.support_type AS supportType, r.project_task AS projectTask,
+       r.project_task_summry AS projectTaskSummary, r.activity_summary AS activitySummary,
+       r.risk, r.risk_description AS riskDescription, r.priority, r.work_hours AS workHours,
+       r.status, r.reject_reason AS rejectReason, r.reasign_reason AS reassignReason
+FROM daily_status_report r
+ WHERE LOWER(TRIM(r.reporting_manager)) = LOWER(TRIM(?)) ORDER BY CASE WHEN YEAR(r.date) = YEAR(CURRENT_DATE()) AND MONTH(r.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, r.date DESC, r.id DESC]
+2026-12-16T00:20:37.134+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:20:37.130+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:20:37.132+05:30 DEBUG 7488 --- [io-8081-exec-10] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:20:37.136+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=99, employeeId=GNS-E-0299, employeeName=Anushya Bharathi MD, startDate=2025-11-11, endDate=2025 (truncated)...]
+2026-12-16T00:20:37.139+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:20:37.142+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:20:37.143+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:20:37.141+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:20:37.143+05:30 DEBUG 7488 --- [nio-8081-exec-6] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:20:37.145+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=47, date=2026-04-03, day=Friday, name=Good Friday, restricted=No, region=National}, {id=49, dat (truncated)...]
+2026-12-16T00:20:37.150+05:30 DEBUG 7488 --- [nio-8081-exec-6] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=763, employeeId=GNS-E-0286, employeeName=Dhanasekar S, startDate=2026-10-16, endDate=2026-10-16 (truncated)...]
+2026-12-16T00:20:37.150+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:20:37.151+05:30 DEBUG 7488 --- [io-8081-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:20:37.153+05:30 DEBUG 7488 --- [io-8081-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:20:37.156+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:20:37.157+05:30 DEBUG 7488 --- [nio-8081-exec-6] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:20:37.185+05:30 DEBUG 7488 --- [nio-8081-exec-7] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:20:37.188+05:30 DEBUG 7488 --- [nio-8081-exec-7] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{canApprove=1, id=6409, employeeId=GNS-E-0294, employeeName=Priyadharshini S, date=2026-09-04, crea (truncated)...]
+2026-12-16T00:20:37.199+05:30 DEBUG 7488 --- [nio-8081-exec-7] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:22:04.075+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.web.servlet.DispatcherServlet        : GET "/api/auth/me", parameters={}
+2026-12-16T00:22:04.078+05:30 DEBUG 7488 --- [nio-8081-exec-9] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.auth.AuthController#currentUser(Authentication)
+2026-12-16T00:22:04.078+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.078+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT role FROM portal_user_roles WHERE employee_id = ? ORDER BY role]
+2026-12-16T00:22:04.086+05:30 DEBUG 7488 --- [nio-8081-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:22:04.086+05:30 DEBUG 7488 --- [nio-8081-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Writing [UserResponse[id=GNS-E-0277, name=Saravanan PT, email=saravanan.pt@gennextplm.com, role=TEAM_MANAGER, (truncated)...]
+2026-12-16T00:22:04.094+05:30 DEBUG 7488 --- [nio-8081-exec-9] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:22:04.502+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/dsr", parameters={}
+2026-12-16T00:22:04.502+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/leave-requests", parameters={}
+2026-12-16T00:22:04.502+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2026&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:22:04.502+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : GET "/api/holidays?year=2027&region=India+North%2FWest", parameters={masked}
+2026-12-16T00:22:04.502+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : GET "/api/workforce/wfh-requests", parameters={}
+2026-12-16T00:22:04.504+05:30 DEBUG 7488 --- [nio-8081-exec-8] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#dsr(Authentication, String)
+2026-12-16T00:22:04.504+05:30 DEBUG 7488 --- [nio-8081-exec-3] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#leaveRequests(Authentication, String)
+2026-12-16T00:22:04.504+05:30 DEBUG 7488 --- [nio-8081-exec-2] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:22:04.508+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.508+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.508+05:30 DEBUG 7488 --- [nio-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.employee.HolidayController#list(Integer, String)
+2026-12-16T00:22:04.508+05:30 DEBUG 7488 --- [nio-8081-exec-4] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.WorkforceDataController#wfhRequests(Authentication, String)
+2026-12-16T00:22:04.514+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.508+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.508+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:22:04.508+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:22:04.514+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.514+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id,
+       DATE_FORMAT(holiday_date, '%Y-%m-%d') AS date,
+       COALESCE(NULLIF(holiday_day, ''), DATE_FORMAT(holiday_date, '%W')) AS day,
+       COALESCE(name, '') AS name,
+       COALESCE(restricted, 'No') AS restricted,
+       COALESCE(region, '') AS region
+FROM holidays
+WHERE holiday_date IS NOT NULL
+ AND YEAR(holiday_date) = ? AND LOWER(TRIM(region)) IN ('india north/west', 'india north-west', 'national') ORDER BY holiday_date, name]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT l.id, l.employee_id AS employeeId, l.employee_name AS employeeName,
+       l.date AS startDate, l.end_date AS endDate, l.leave_type AS leaveType,
+       l.number_of_days AS numberOfDays, l.non_paid_leave AS nonPaidLeave,
+       l.leave_reason AS reason, l.status,
+       l.reject_reason AS rejectReason, l.leaves_available AS leavesAvailable
+FROM apply_leave l
+ WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = l.employee_id AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?))) ORDER BY CASE WHEN YEAR(l.date) = YEAR(CURRENT_DATE()) AND MONTH(l.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, l.date DESC, l.id DESC]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=47, date=2026-04-03, day=Friday, name=Good Friday, restricted=No, region=National}, {id=49, dat (truncated)...]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT w.id, w.employee_id AS employeeId, w.employee_name AS employeeName,
+       w.wfh_start_date AS startDate, w.wfh_end_date AS endDate,
+       w.number_of_days AS numberOfDays, w.wfh_reason AS reason,
+       w.project_name AS projectName, w.reporting_manager AS reportingManager,
+       w.status, w.reject_reason AS rejectReason, w.created_at AS createdAt
+FROM wfh w
+ WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = w.employee_id AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?))) ORDER BY CASE WHEN LEFT(w.wfh_start_date, 7) = DATE_FORMAT(CURRENT_DATE(), '%Y-%m') THEN 0 ELSE 1 END, w.wfh_start_date DESC, w.id DESC]
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:22:04.516+05:30 DEBUG 7488 --- [nio-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Writing [[]]
+2026-12-16T00:22:04.530+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:04.532+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT CASE WHEN LOWER(TRIM(COALESCE(r.reporting_manager, ''))) = LOWER(TRIM(?)) THEN TRUE ELSE FALSE END AS canApprove,        r.id, r.employee_id AS employeeId,
+       CASE WHEN LOWER(TRIM(COALESCE(r.employee_name, ''))) IN ('', 'employee', 'undefined')
+            THEN COALESCE((
+                SELECT NULLIF(TRIM(CONCAT_WS(' ',
+                    NULLIF(NULLIF(TRIM(d.first_name), ''), 'undefined'),
+                    NULLIF(NULLIF(TRIM(d.last_name), ''), 'undefined'))), '')
+                FROM employee_details d
+                WHERE UPPER(TRIM(d.employee_id)) = UPPER(TRIM(r.employee_id))
+                LIMIT 1
+            ), r.employee_id)
+            ELSE r.employee_name END AS employeeName,
+       r.date, r.created_date AS createdDate, r.reporting_manager AS reportingManager, r.project,
+       r.support_type AS supportType, r.project_task AS projectTask,
+       r.project_task_summry AS projectTaskSummary, r.activity_summary AS activitySummary,
+       r.risk, r.risk_description AS riskDescription, r.priority, r.work_hours AS workHours,
+       r.status, r.reject_reason AS rejectReason, r.reasign_reason AS reassignReason
+FROM daily_status_report r
+ WHERE LOWER(TRIM(r.reporting_manager)) = LOWER(TRIM(?)) ORDER BY CASE WHEN YEAR(r.date) = YEAR(CURRENT_DATE()) AND MONTH(r.date) = MONTH(CURRENT_DATE()) THEN 0 ELSE 1 END, r.date DESC, r.id DESC]
+2026-12-16T00:22:04.532+05:30 DEBUG 7488 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:22:04.534+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:22:04.536+05:30 DEBUG 7488 --- [nio-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=99, employeeId=GNS-E-0299, employeeName=Anushya Bharathi MD, startDate=2025-11-11, endDate=2025 (truncated)...]
+2026-12-16T00:22:04.536+05:30 DEBUG 7488 --- [nio-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:22:04.536+05:30 DEBUG 7488 --- [nio-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:22:04.542+05:30 DEBUG 7488 --- [nio-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=763, employeeId=GNS-E-0286, employeeName=Dhanasekar S, startDate=2026-10-16, endDate=2026-10-16 (truncated)...]
+2026-12-16T00:22:04.549+05:30 DEBUG 7488 --- [nio-8081-exec-3] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:22:04.570+05:30 DEBUG 7488 --- [nio-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:22:04.600+05:30 DEBUG 7488 --- [nio-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{canApprove=1, id=6409, employeeId=GNS-E-0294, employeeName=Priyadharshini S, date=2026-09-04, crea (truncated)...]
+2026-12-16T00:22:04.612+05:30 DEBUG 7488 --- [nio-8081-exec-8] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:22:35.607+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.web.servlet.DispatcherServlet        : GET "/api/legacy/release-notes", parameters={}
+2026-12-16T00:22:35.607+05:30 DEBUG 7488 --- [nio-8081-exec-5] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.LegacyModuleDataController#list(String, Authentication)
+2026-12-16T00:22:35.621+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:35.621+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:22:35.621+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:22:35.628+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id, product_name AS product, ev AS oldVersion, nv AS version, DATE_FORMAT(release_date, '%Y-%m-%d') AS date, heighlights AS highlights, new_features AS newFeatures, improvements, bug_fixes AS bugFixes, deprecations, updated_by AS updatedBy FROM hrms_release_notes ORDER BY release_date DESC, id DESC]
+2026-12-16T00:22:35.636+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:22:35.636+05:30 DEBUG 7488 --- [nio-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=30, product=GNSpider, oldVersion=1.0.7, version=1.0.7, date=2025-12-29, highlights=Improvements (truncated)...]
+2026-12-16T00:22:35.645+05:30 DEBUG 7488 --- [nio-8081-exec-5] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-16T00:23:23.935+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.web.servlet.DispatcherServlet        : GET "/api/legacy/tickets", parameters={}
+2026-12-16T00:23:23.951+05:30 DEBUG 7488 --- [io-8081-exec-10] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.gennext.gnspider.workforce.LegacyModuleDataController#list(String, Authentication)
+2026-12-16T00:23:23.956+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:23:23.956+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT name FROM portal_users WHERE employee_id = ?]
+2026-12-16T00:23:23.960+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL query
+2026-12-16T00:23:23.960+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.jdbc.core.JdbcTemplate               : Executing prepared SQL statement [SELECT id, ticket_number AS number, ticket_type AS type, ticket_priority AS priority, ticket_description AS description, ticket_created_employee_name AS createdBy, ticket_created_employee_id AS employeeId, ticket_assign_to AS assignTo, reporting_manager AS manager, hr_remarks AS hrRemarks, manager_remarks AS managerRemarks, employee_remarks AS employeeRemarks, resolver_remarks AS supportComments, ticket_status AS status, ticket_image AS image, created_at AS created, updated_at AS updated FROM helpdesk WHERE LOWER(TRIM(reporting_manager)) = LOWER(TRIM(?)) ORDER BY created_at DESC, id DESC]
+2026-12-16T00:23:23.975+05:30 DEBUG 7488 --- [io-8081-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-16T00:23:23.975+05:30 DEBUG 7488 --- [io-8081-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Writing [[{id=17, number=TK-011, type=Leaves, priority=Medium, description=Jayakumar has applied sick leave.  (truncated)...]
+2026-12-16T00:23:23.975+05:30 DEBUG 7488 --- [io-8081-exec-10] o.s.web.servlet.DispatcherServlet        : Completed 200 OK

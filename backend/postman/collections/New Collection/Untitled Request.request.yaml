@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: ""
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \  \"employeeId\": \"GNS-E-0287\",\r
+
+    \  \"password\": \"GNS-E-0287\"\r
+
+    }"
+order: 1000
