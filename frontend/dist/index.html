@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#16d0e8" />
+    <meta name="description" content="GNSpider 2.0 — GenNext employee workforce portal" />
+    <title>GNSpider 2.0 · GenNext</title>
+    <script>
+      /* Apply the saved theme before first paint to avoid a light/dark flash. */
+      (function () {
+        try {
+          var mode = localStorage.getItem('gnspider-theme') || 'light';
+          if (mode === 'system') mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', mode);
+          document.documentElement.style.colorScheme = mode;
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-Bs6rsN6w.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-XKyaHtl9.js">
+    <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-C3cWAN_r.js">
+    <link rel="modulepreload" crossorigin href="/assets/axios-BpJLZl4q.js">
+    <link rel="modulepreload" crossorigin href="/assets/Box-B9CE7IsF.js">
+    <link rel="modulepreload" crossorigin href="/assets/CircularProgress-BRzTZtoP.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CrL6fW_v.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
