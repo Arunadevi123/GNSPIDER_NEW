@@ -11,6 +11,7 @@ import DataTable, { type Column } from '../../components/ui/DataTable';
 import StatusChip from '../../components/ui/StatusChip';
 import { InsightCard } from '../../components/ui/smart';
 import { panelSx, panelTitle } from '../../components/ui/smartKit';
+import { splitManagers } from './projectManagers';
 
 type Activity = ProjectExecutionActivity & { key: string };
 const STATUSES = ['Open', 'In-Progress', 'Completed', 'On Hold'];
@@ -73,7 +74,7 @@ export default function ExecutionPlanPage() {
   const project = projects.find((p) => p.id === selectedId);
   const projIndex = projects.findIndex((p) => p.id === selectedId);
   const managerName = plan?.projectManager || project?.projectManager || '';
-  const canEdit = user?.role === 'ADMIN' || (['PROJECT_MANAGER', 'TEAM_MANAGER', 'MANAGER'].includes(user?.role ?? '') && managerName.trim().toLowerCase() === (user?.name ?? '').trim().toLowerCase());
+  const canEdit = user?.role === 'ADMIN' || (['PROJECT_MANAGER', 'TEAM_MANAGER', 'MANAGER'].includes(user?.role ?? '') && splitManagers(managerName).some((name) => name.toLowerCase() === (user?.name ?? '').trim().toLowerCase()));
   const switchProject = (id: number) => { if (dirty) setConfirmLeave(id); else setSelectedId(id); };
 
   /* ---------- Smart analysis ---------- */
@@ -209,7 +210,7 @@ export default function ExecutionPlanPage() {
           {[['Start', fmt(pStart)], ['End', fmt(pEnd)], ['Manager', managerName || '—'], ['Milestones', String(msOptions.length || plan?.milestones || '—').replace('undefined', '—')]].map(([l, v]) => (
             <Box key={l} sx={{ p: 1.4, borderRadius: '14px', bgcolor: 'var(--gn-surface-2)' }}>
               <Typography sx={{ fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-3)', textTransform: 'uppercase', letterSpacing: '.06em' }}>{l}</Typography>
-              <Typography noWrap sx={{ fontWeight: 800, fontSize: 15 }}>{planLoading ? '…' : v}</Typography>
+              <Typography noWrap title={v} sx={{ fontWeight: 800, fontSize: 15 }}>{planLoading ? '…' : v}</Typography>
             </Box>
           ))}
         </Box>

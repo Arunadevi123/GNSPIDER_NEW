@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
+  Alert, Box, Button, Checkbox, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
   IconButton, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, TextField, Typography,
 } from '@mui/material';
 import { Plus, Trash2, X } from 'lucide-react';
 import { useAuth } from '../../contexts/useAuth';
 import SmartProjects from './SmartProjects';
+import { joinManagers, splitManagers } from './projectManagers';
 import { projectApi, type AssignedProject, type ProjectExecutionPlan, type ProjectPayload } from '../../api/authApi';
 
 const emptyProject: ProjectPayload = {
@@ -15,9 +16,9 @@ const emptyProject: ProjectPayload = {
   startDate: '', endDate: '', contactPerson: '', phoneNumber: '', emailAddress: '',
   milestonesJson: '', risksJson: '', wfhEligible: 'No',
 };
-type MilestoneRow = { number: string; name: string; deliverables: string; startDate: string; endDate: string; status: string; timeline: string };
+type MilestoneRow = { number: string; name: string; deliverables: string; startDate: string; endDate: string; status: string; timeline: string; managers?: string };
 type RiskRow = { risk: string; description: string; support: string };
-const newMilestone = (): MilestoneRow => ({ number: '', name: '', deliverables: '', startDate: '', endDate: '', status: '', timeline: '' });
+const newMilestone = (): MilestoneRow => ({ number: '', name: '', deliverables: '', startDate: '', endDate: '', status: '', timeline: '', managers: '' });
 const newRisk = (): RiskRow => ({ risk: '', description: '', support: '' });
 function parseRows<T>(raw: string | undefined, fallback: T[], legacyRow: (value: string) => T): T[] {
   if (!raw) return fallback;
@@ -154,9 +155,16 @@ function ProjectAccessAdminPage() {
   }, []);
 
   const projectManagerOptions = useMemo(
-    () => [...new Set([...projectManagers.map((manager) => manager.employeeName.trim()), ...projects.map((project) => project.projectManager?.trim() ?? '')].filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    () => [...new Set([...projectManagers.map((manager) => manager.employeeName.trim()), ...projects.flatMap((project) => splitManagers(project.projectManager))].filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [projectManagers, projects],
   );
+
+  const selectedManagers = splitManagers(draft.projectManager);
+  const changeManagers = (names: string[]) => {
+    setDraft((current) => ({ ...current, projectManager: joinManagers(names) }));
+    // A manager taken off the project no longer works on its milestones.
+    setMilestones((items) => items.map((item) => ({ ...item, managers: joinManagers(splitManagers(item.managers).filter((name) => names.includes(name))) })));
+  };
 
   const openAdd = useCallback(() => {
     setEditing(null);
@@ -200,8 +208,8 @@ function ProjectAccessAdminPage() {
     try {
       const payload = {
         ...draft,
-        milestonesJson: JSON.stringify(milestones.filter((row) => Object.values(row).some((value) => value.trim()))),
-        risksJson: JSON.stringify(risks.filter((row) => Object.values(row).some((value) => value.trim()))),
+        milestonesJson: JSON.stringify(milestones.filter((row) => Object.values(row).some((value) => value?.trim()))),
+        risksJson: JSON.stringify(risks.filter((row) => Object.values(row).some((value) => value?.trim()))),
       };
       const saved = editing
         ? await projectApi.update(editing.id, payload)
@@ -261,10 +269,9 @@ function ProjectAccessAdminPage() {
                   <Typography sx={{ ml: 1, mb: .35, color: 'var(--gn-text-2)', fontSize: 12, lineHeight: 1 }}>End Date</Typography>
                   <TextField fullWidth size="small" type="date" value={draft.endDate} onChange={(event) => setDraft({ ...draft, endDate: event.target.value })} slotProps={{ htmlInput: { 'aria-label': 'End Date' } }} />
                 </Box>
-                <TextField select size="small" label="Project Manager" required value={draft.projectManager} onChange={(event) => setDraft({ ...draft, projectManager: event.target.value })} sx={{ gridColumn: { md: 'span 2' } }}>
-                  <MenuItem value="">Select project manager</MenuItem>
-                  {projectManagerOptions.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
-                  {draft.projectManager && !projectManagerOptions.includes(draft.projectManager) && <MenuItem value={draft.projectManager}>{draft.projectManager}</MenuItem>}
+                <TextField select size="small" label="Project Managers" required value={selectedManagers} onChange={(event) => changeManagers(event.target.value as unknown as string[])} sx={{ gridColumn: { md: 'span 2' } }}
+                  slotProps={{ select: { multiple: true, renderValue: (value) => { const names = value as string[]; return names.length > 1 ? `${names.length} · ${names.join(', ')}` : names.join(', '); } } }}>
+                  {[...new Set([...projectManagerOptions, ...selectedManagers])].map((name) => <MenuItem key={name} value={name} dense><Checkbox size="small" checked={selectedManagers.includes(name)} sx={{ p: 0.5, mr: 0.5 }} />{name}</MenuItem>)}
                 </TextField>
                 <TextField select size="small" label="Engagement Type" value={draft.engagementType} onChange={(event) => setDraft({ ...draft, engagementType: event.target.value })} sx={{ gridColumn: { md: 'span 2' } }}>
                   {['OnSite', 'OffSite', 'Hybrid'].map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
@@ -285,12 +292,16 @@ function ProjectAccessAdminPage() {
             <Box>
               <Typography sx={{ mb: 1, color: 'var(--gn-text)', fontSize: 15, fontWeight: 700 }}>Milestone Details...</Typography>
               <TableContainer sx={{ border: '1px solid var(--gn-border)', overflowX: 'auto' }}>
-                <Table size="small" sx={{ minWidth: 920, '& th': { bgcolor: 'var(--gn-primary-soft-2) !important', color: 'var(--gn-text) !important', fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap', borderRight: '1px solid #8ce7f1' }, '& .MuiTableHead-root .MuiTableCell-root': { backgroundColor: 'var(--gn-primary-soft-2) !important', color: 'var(--gn-text) !important' }, '& td': { p: .7, borderRight: '1px solid var(--gn-border)' } }}>
-                  <TableHead><TableRow>{['MS/WP#', 'MS/WP Name', 'Deliverables', 'Start Date', 'End Date', 'MS/WP Status', 'Timeline (M)', 'Action'].map((label) => <TableCell key={label} align="center">{label}</TableCell>)}</TableRow></TableHead>
+                <Table size="small" sx={{ minWidth: 1110, '& th': { bgcolor: 'var(--gn-primary-soft-2) !important', color: 'var(--gn-text) !important', fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap', borderRight: '1px solid #8ce7f1' }, '& .MuiTableHead-root .MuiTableCell-root': { backgroundColor: 'var(--gn-primary-soft-2) !important', color: 'var(--gn-text) !important' }, '& td': { p: .7, borderRight: '1px solid var(--gn-border)' } }}>
+                  <TableHead><TableRow>{['MS/WP#', 'MS/WP Name', 'Deliverables', 'Project Managers', 'Start Date', 'End Date', 'MS/WP Status', 'Timeline (M)', 'Action'].map((label) => <TableCell key={label} align="center">{label}</TableCell>)}</TableRow></TableHead>
                   <TableBody>{milestones.map((row, index) => <TableRow key={index}>
                     <TableCell><TextField size="small" placeholder="MS/WP#" value={row.number} onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, number: event.target.value } : item))} sx={{ minWidth: 78 }} /></TableCell>
                     <TableCell><TextField size="small" placeholder="MS/WP Name" value={row.name} onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, name: event.target.value } : item))} sx={{ minWidth: 120 }} /></TableCell>
                     <TableCell><TextField size="small" placeholder="Deliverables" value={row.deliverables} onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, deliverables: event.target.value } : item))} sx={{ minWidth: 115 }} /></TableCell>
+                    <TableCell><TextField select size="small" value={splitManagers(row.managers)} onChange={(event) => { const names = event.target.value as unknown as string[]; setMilestones((items) => items.map((item, i) => i === index ? { ...item, managers: joinManagers(names) } : item)); }} sx={{ width: 180 }}
+                      slotProps={{ select: { multiple: true, displayEmpty: true, 'aria-label': 'Milestone project managers', renderValue: (value) => { const names = value as string[]; return names.length ? `${names.length} · ${names.join(', ')}` : 'Select'; } } }}>
+                      {selectedManagers.length ? [...new Set([...selectedManagers, ...splitManagers(row.managers)])].map((name) => <MenuItem key={name} value={name} dense><Checkbox size="small" checked={splitManagers(row.managers).includes(name)} sx={{ p: 0.5, mr: 0.5 }} />{name}</MenuItem>) : <MenuItem disabled value="">Select project managers above first</MenuItem>}
+                    </TextField></TableCell>
                     <TableCell><TextField size="small" type="date" value={row.startDate} onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, startDate: event.target.value } : item))} sx={{ minWidth: 125 }} /></TableCell>
                     <TableCell><TextField size="small" type="date" value={row.endDate} onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, endDate: event.target.value } : item))} sx={{ minWidth: 125 }} /></TableCell>
                     <TableCell><TextField select size="small" value={row.status} onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, status: event.target.value } : item))} sx={{ minWidth: 115 }}>{['Not-Started', 'In-Progress', 'Completed'].map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField></TableCell>

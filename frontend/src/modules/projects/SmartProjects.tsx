@@ -8,6 +8,7 @@ import type { AssignedProject } from '../../api/authApi';
 import PageHeader from '../../components/ui/PageHeader';
 import DataTable, { type Column } from '../../components/ui/DataTable';
 import StatusChip, { NameCell } from '../../components/ui/StatusChip';
+import { splitManagers } from './projectManagers';
 
 /* ===================== Smart analysis ===================== */
 type Health = 'On track' | 'Ending soon' | 'Overdue' | 'Needs info';
@@ -38,6 +39,16 @@ const milestoneSummary = (raw?: string) => {
   } catch { /* Keep legacy text as entered. */ }
   return raw;
 };
+const managersOf = (project: AssignedProject) => splitManagers(project.projectManager).filter((name) => !blank(name));
+const managerLabel = (project: AssignedProject) => { const names = managersOf(project); return names.length > 1 ? `${names.length} managers: ${names.join(', ')}` : names[0] ?? ''; };
+interface MilestoneDetail { number?: string; name?: string; deliverables?: string; startDate?: string; endDate?: string; status?: string; managers?: string }
+const milestoneRows = (raw?: string): MilestoneDetail[] | null => {
+  if (!raw) return null;
+  try {
+    const rows: unknown = JSON.parse(raw);
+    return Array.isArray(rows) && rows.length > 0 && rows.every((row) => row && typeof row === 'object') ? rows as MilestoneDetail[] : null;
+  } catch { return null; /* Legacy text is shown as entered. */ }
+};
 const isDone = (s?: string) => /complet|closed|done|delivered/i.test(s ?? '');
 
 interface ProjectInsight { project: AssignedProject; health: Health; missing: string[]; progress: number | null; daysLeft: number | null }
@@ -48,7 +59,7 @@ function analyse(project: AssignedProject): ProjectInsight {
   const end = project.endDate?.slice(0, 10);
   const missing: string[] = [];
   if (blank(project.customerName)) missing.push('customer');
-  if (blank(project.projectManager)) missing.push('manager');
+  if (!managersOf(project).length) missing.push('manager');
   if (blank(project.location)) missing.push('location');
   if (!start || !end) missing.push('dates');
   const daysLeft = end ? dayDiff(today, end) : null;
@@ -83,7 +94,7 @@ function understand(query: string, projects: AssignedProject[]): Token[] {
   };
   vocab('engagement', 'Engagement', projects.map((p) => p.engagementType));
   vocab('location', 'Location', projects.map((p) => p.location));
-  vocab('manager', 'Manager', projects.map((p) => p.projectManager));
+  vocab('manager', 'Manager', projects.flatMap(managersOf));
   vocab('status', 'Status', projects.map((p) => p.status));
   vocab('customer', 'Customer', projects.map((p) => p.customerName));
   const leftover = rest.replace(/\b(projects?|in|at|by|with|for|the|and|managed|show|me|all|which|are|is)\b/g, ' ').trim();
@@ -96,7 +107,7 @@ function matches(i: ProjectInsight, tokens: Token[]) {
     const p = i.project;
     switch (t.key) {
       case 'health': return i.health === t.value;
-      case 'manager': return p.projectManager?.trim() === t.value;
+      case 'manager': return managersOf(p).includes(t.value);
       case 'location': return p.location?.trim() === t.value;
       case 'engagement': return p.engagementType?.trim() === t.value;
       case 'status': return p.status?.trim() === t.value;
@@ -131,6 +142,29 @@ function Timeline({ i }: { i: ProjectInsight }) {
       <Box sx={{ height: 7, borderRadius: 9, bgcolor: 'var(--gn-surface-3)', overflow: 'hidden' }}>
         <Box sx={{ width: `${i.progress}%`, height: '100%', borderRadius: 9, background: i.health === 'On track' || i.health === 'Needs info' ? 'var(--gn-gradient)' : tone, transition: 'width .6s ease' }} />
       </Box>
+    </Box>
+  );
+}
+
+function MilestoneList({ raw }: { raw?: string }) {
+  const rows = milestoneRows(raw);
+  if (!rows) return <Typography sx={{ mt: .3, fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{raw && raw !== '[]' ? raw : '—'}</Typography>;
+  return (
+    <Box sx={{ display: 'grid', gap: 1, mt: .8 }}>
+      {rows.map((row, index) => {
+        const names = splitManagers(row.managers);
+        return (
+          <Box key={index} sx={{ p: 1.2, borderRadius: 2, bgcolor: 'var(--gn-surface)', border: '1px solid var(--gn-border)' }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 800 }}>{[row.number, row.name].filter(Boolean).join(' · ') || `Milestone ${index + 1}`}</Typography>
+              {row.status && <StatusChip label={row.status} />}
+              <Typography sx={{ ml: 'auto', fontSize: 12.5, color: 'var(--gn-text-3)' }}>{fmt(row.startDate)} → {fmt(row.endDate)}</Typography>
+            </Box>
+            {row.deliverables && <Typography sx={{ mt: .4, fontSize: 13 }}>Deliverables: {row.deliverables}</Typography>}
+            <Typography sx={{ mt: .4, fontSize: 13, fontWeight: 650 }}>Project managers ({names.length}): {names.join(', ') || 'Not assigned'}</Typography>
+          </Box>
+        );
+      })}
     </Box>
   );
 }
@@ -179,7 +213,7 @@ function SmartProjects({ projects, loading, canEdit, defaultView = 'cards', onAd
   const count = (h: Health) => insights.filter((i) => i.health === h).length;
   const managers = useMemo(() => {
     const m = new Map<string, number>();
-    projects.forEach((p) => { if (!blank(p.projectManager)) m.set(p.projectManager!.trim(), (m.get(p.projectManager!.trim()) ?? 0) + 1); });
+    projects.forEach((p) => managersOf(p).forEach((name) => m.set(name, (m.get(name) ?? 0) + 1)));
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [projects]);
   const engagement = useMemo(() => {
@@ -224,7 +258,7 @@ function SmartProjects({ projects, loading, canEdit, defaultView = 'cards', onAd
         </Box>
         {!compact && (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mt: 1.6 }}>
-            {[[UserRound, p.projectManager], [MapPin, p.location], [FolderKanban, p.engagementType]].map(([Icon, v], k) => {
+            {[[UserRound, managerLabel(p)], [MapPin, p.location], [FolderKanban, p.engagementType]].map(([Icon, v], k) => {
               const I = Icon as LucideIcon;
               return <Box key={k} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.4, borderRadius: '9px', fontSize: 12.5, fontWeight: 650, color: blank(v as string) ? 'var(--gn-text-muted)' : 'var(--gn-text-2)', bgcolor: 'var(--gn-surface-2)', border: '1px solid var(--gn-border)' }}><I size={13} />{blank(v as string) ? '—' : (v as string)}</Box>;
             })}
@@ -240,10 +274,15 @@ function SmartProjects({ projects, loading, canEdit, defaultView = 'cards', onAd
     );
   };
 
-  const groupKey = (i: ProjectInsight) => (groupBy === 'health' ? i.health : (blank(i.project[groupBy]) ? 'Not set' : i.project[groupBy]!.trim()));
+  // A project with several managers is listed under each of them.
+  const groupKeys = (i: ProjectInsight): string[] => {
+    if (groupBy === 'health') return [i.health];
+    if (groupBy === 'projectManager') { const names = managersOf(i.project); return names.length ? names : ['Not set']; }
+    return [blank(i.project[groupBy]) ? 'Not set' : i.project[groupBy]!.trim()];
+  };
   const groups = useMemo(() => {
     const m = new Map<string, ProjectInsight[]>();
-    shown.forEach((i) => { const k = groupKey(i); m.set(k, [...(m.get(k) ?? []), i]); });
+    shown.forEach((i) => groupKeys(i).forEach((k) => m.set(k, [...(m.get(k) ?? []), i])));
     const order = groupBy === 'health' ? ['Overdue', 'Ending soon', 'Needs info', 'On track'] : [];
     return [...m.entries()].sort((a, b) => (order.length ? order.indexOf(a[0]) - order.indexOf(b[0]) : b[1].length - a[1].length));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -251,7 +290,7 @@ function SmartProjects({ projects, loading, canEdit, defaultView = 'cards', onAd
 
   const columns: Column<ProjectInsight>[] = [
     { key: 'name', label: 'Project Short Code', value: (i) => i.project.projectName || i.project.projectId || '', render: (i) => <Box><Box component="button" type="button" onClick={() => setSelectedProject(i.project)} sx={{ p: 0, border: 0, bgcolor: 'transparent', color: 'var(--gn-text)', font: 'inherit', fontWeight: 800, textAlign: 'left', cursor: 'pointer', '&:hover': { color: 'var(--gn-primary-strong)', textDecoration: 'underline' } }}>{i.project.projectName || '—'}</Box></Box> },
-    { key: 'manager', label: 'Project Manager', value: (i) => i.project.projectManager ?? '', render: (i) => (blank(i.project.projectManager) ? '—' : <NameCell name={i.project.projectManager!} />) },
+    { key: 'manager', label: 'Project Managers', value: (i) => managersOf(i.project).join(', '), render: (i) => { const names = managersOf(i.project); return names.length ? <Box sx={{ display: 'grid', gap: 0.6 }}>{names.length > 1 && <Typography sx={{ fontSize: 12, fontWeight: 800, color: 'var(--gn-primary-strong)' }}>{names.length} project managers</Typography>}{names.map((name) => <NameCell key={name} name={name} />)}</Box> : '—'; } },
     { key: 'location', label: 'Project Location', value: (i) => i.project.location ?? '' },
     { key: 'engagement', label: 'Engagement Type', value: (i) => i.project.engagementType ?? '' },
     { key: 'milestone', label: 'Milestone Detail', value: (i) => milestoneSummary(i.project.milestonesJson), long: true },
@@ -370,7 +409,7 @@ function SmartProjects({ projects, loading, canEdit, defaultView = 'cards', onAd
             {[
               ['Project ID / SOW', selectedProject.projectId || selectedProject.sowNumber],
               ['Customer', selectedProject.customerName],
-              ['Project manager', selectedProject.projectManager],
+              [`Project managers (${managersOf(selectedProject).length})`, managersOf(selectedProject).join(', ')],
               ['Status', selectedProject.status],
               ['Location', selectedProject.location],
               ['Engagement', selectedProject.engagementType],
@@ -382,7 +421,7 @@ function SmartProjects({ projects, loading, canEdit, defaultView = 'cards', onAd
               ['Email', selectedProject.emailAddress],
               ['WFH eligible', selectedProject.wfhEligible],
             ].map(([label, value]) => <Box key={label} sx={{ p: 1.2, borderRadius: 2, bgcolor: 'var(--gn-surface-2)' }}><Typography sx={{ fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-3)' }}>{label}</Typography><Typography sx={{ mt: .3, fontSize: 13.5, fontWeight: 650, overflowWrap: 'anywhere' }}>{value || '—'}</Typography></Box>)}
-            <Box sx={{ gridColumn: '1 / -1', p: 1.2, borderRadius: 2, bgcolor: 'var(--gn-surface-2)' }}><Typography sx={{ fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-3)' }}>Milestones</Typography><Typography sx={{ mt: .3, fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{selectedProject.milestonesJson || '—'}</Typography></Box>
+            <Box sx={{ gridColumn: '1 / -1', p: 1.2, borderRadius: 2, bgcolor: 'var(--gn-surface-2)' }}><Typography sx={{ fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-3)' }}>Milestones</Typography><MilestoneList raw={selectedProject.milestonesJson} /></Box>
             <Box sx={{ gridColumn: '1 / -1', p: 1.2, borderRadius: 2, bgcolor: 'var(--gn-surface-2)' }}><Typography sx={{ fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-3)' }}>Risks</Typography><Typography sx={{ mt: .3, fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{selectedProject.risksJson || '—'}</Typography></Box>
           </Box>}
         </DialogContent>

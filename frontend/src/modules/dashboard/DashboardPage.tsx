@@ -1,22 +1,22 @@
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Alert, Box, Button, Tooltip, Typography } from '@mui/material';
 import {
-  Activity, AlarmClock, ArrowRight, BriefcaseBusiness, CalendarDays, CalendarHeart, CircleCheck, ClipboardCheck,
-  FileText, FolderKanban, History, Hourglass, Lightbulb, Megaphone, NotebookText, Pin, Plane, TicketCheck, TrendingUp,
-  UserRoundX, UsersRound, type LucideIcon,
+  Activity, ArrowRight, BriefcaseBusiness, CalendarDays, ClipboardCheck,
+  FileText, FolderKanban, History, Lightbulb, Megaphone, Pin, Plane, TicketCheck,
+  UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/useAuth';
 import { employeeDocumentsApi, getDsrReminderFromReports, holidayApi, profileChangeRequestApi, projectApi, workforceApi, type DsrReminder, type HolidayRecord, type WorkforceRecord } from '../../api/authApi';
 import { readRecentPaths, useNavItems } from '../../contexts/nav-context';
 import ActivityFeed from './ActivityFeed';
+import CelebrationsPanel from './CelebrationsPanel';
 import { buildFeed } from './feedData';
 import type { ProfileChangeRequest } from '../../api/authApi';
 import { flattenNavigation } from '../../config/navigation';
 import { iconRegistry } from '../../config/icons';
 import { firstName, roleLabel } from '../../components/layout/userDisplay';
 import { togglePin, usePins } from '../../contexts/ui-context';
-import { NameCell } from '../../components/ui/StatusChip';
 
 type DashboardTile = { title: string; icon: LucideIcon; path: string };
 
@@ -42,49 +42,28 @@ const adminTiles: DashboardTile[] = [
   { title: 'Employee Details', icon: UsersRound, path: '/employees' },
   { title: 'Leave Request', icon: Plane, path: '/leave-approvals' },
   { title: 'WFH Request', icon: BriefcaseBusiness, path: '/wfh-approvals' },
-  { title: 'DSR', icon: FileText, path: '/reports' },
   { title: 'Leave Balance Report', icon: CalendarDays, path: '/balance-leaves' },
-  { title: 'DSR Summary', icon: ClipboardCheck, path: '/dsr-summary' },
   { title: 'Leave / LOP Report', icon: CalendarDays, path: '/leave-lop' },
   { title: 'Ticket Request', icon: TicketCheck, path: '/tickets' },
-  { title: 'Ticket Summary', icon: TicketCheck, path: '/ticket-summary' },
-  { title: 'Announcements', icon: Megaphone, path: '/announcements' },
-  { title: 'PMS', icon: Activity, path: '/performance' },
 ];
 
 const employeeTiles: DashboardTile[] = [
   { title: 'My Profile', icon: UsersRound, path: '/profile' },
+  { title: 'My Attendance', icon: CalendarDays, path: '/attendance' },
   { title: 'Projects', icon: FolderKanban, path: '/projects' },
-  { title: 'Apply Leave', icon: Plane, path: '/leave' },
-  { title: 'WFH', icon: BriefcaseBusiness, path: '/wfh-request' },
-  { title: 'Leave Summary', icon: CalendarDays, path: '/leave-summary' },
-  { title: 'DSR Summary', icon: ClipboardCheck, path: '/dsr-summary' },
   { title: 'Daily Status Report', icon: FileText, path: '/reports' },
   { title: 'Create Ticket', icon: TicketCheck, path: '/create-ticket' },
-  { title: 'Ticket Request', icon: TicketCheck, path: '/tickets' },
-  { title: 'Ticket Summary', icon: TicketCheck, path: '/ticket-summary' },
-  { title: 'PMS', icon: Activity, path: '/performance' },
-  { title: 'My Attendance', icon: CalendarDays, path: '/attendance' },
-  { title: 'Policies', icon: NotebookText, path: '/policies' },
-  { title: 'Release Notes', icon: NotebookText, path: '/settings' },
-  { title: 'Resource Request', icon: BriefcaseBusiness, path: '/resource-request' },
-  { title: 'Recruitment Report', icon: FileText, path: '/recruitment-report' },
-  { title: 'Employee Info', icon: UsersRound, path: '/employees' },
+  { title: 'Apply Leave', icon: Plane, path: '/leave' },
+  { title: 'WFH', icon: BriefcaseBusiness, path: '/wfh-request' },
 ];
 
 const deliveryManagerTiles: DashboardTile[] = [
+  { title: 'Attendance', icon: CalendarDays, path: '/attendance' },
+  { title: 'Projects', icon: FolderKanban, path: '/projects' },
   { title: 'Leave Request', icon: Plane, path: '/leave-approvals' },
   { title: 'WFH Request', icon: BriefcaseBusiness, path: '/wfh-approvals' },
-  { title: 'Projects', icon: FolderKanban, path: '/projects' },
-  { title: 'Resource Utilization', icon: Activity, path: '/project-utilization' },
   { title: 'Daily Status Report', icon: FileText, path: '/reports' },
-  { title: 'DSR Review', icon: FileText, path: '/dsr' },
-  { title: 'Daily Summary', icon: ClipboardCheck, path: '/dsr-summary' },
-  { title: 'Recruitment Process', icon: UsersRound, path: '/recruitment' },
-  { title: 'Resource Request', icon: BriefcaseBusiness, path: '/resource-request' },
-  { title: 'Recruitment Report', icon: FileText, path: '/recruitment-report' },
   { title: 'Ticket Request', icon: TicketCheck, path: '/tickets' },
-  { title: 'Announcements', icon: Megaphone, path: '/announcements' },
 ];
 
 const projectManagerTiles: DashboardTile[] = [
@@ -237,29 +216,6 @@ function StatusDonut({ approved, pending, rejected }: { approved: number; pendin
 }
 
 /** Last six months of leave requests as bars. */
-function TrendBars({ data }: { data: { key: string; label: string; value: number; current: boolean }[] }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: { xs: 1, sm: 1.6 }, height: 230, pt: 2 }}>
-      {data.map((d, i) => (
-        <Tooltip key={d.key} title={`${d.label}: ${d.value} request${d.value === 1 ? '' : 's'}`} placement="top">
-          <Box sx={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', gap: 0.8, cursor: 'default', '&:hover .gn-bar': { filter: 'brightness(1.12)', transform: 'scaleY(1.03)' } }}>
-            <Typography sx={{ fontSize: 12, fontWeight: 800, color: d.current ? 'var(--gn-side-active-text)' : 'var(--gn-text-3)' }}>{d.value}</Typography>
-            <Box className="gn-bar" sx={{
-              width: '100%', maxWidth: 46, height: `${Math.max(4, (d.value / max) * 100)}%`, borderRadius: '12px 12px 6px 6px', transformOrigin: 'bottom',
-              background: d.current ? 'var(--gn-gradient)' : 'color-mix(in srgb, var(--gn-primary) 50%, var(--gn-surface-3))',
-              boxShadow: d.current ? 'var(--gn-shadow-primary)' : 'none',
-              animation: 'gn-grow .7s cubic-bezier(.2,.8,.2,1) both', animationDelay: `${i * 70}ms`, transition: 'filter .2s, transform .2s',
-              '@keyframes gn-grow': { from: { transform: 'scaleY(0)' }, to: { transform: 'scaleY(1)' } },
-            }} />
-            <Typography sx={{ fontSize: 12, fontWeight: 700, color: d.current ? 'var(--gn-text)' : 'var(--gn-text-muted)' }}>{d.label}</Typography>
-          </Box>
-        </Tooltip>
-      ))}
-    </Box>
-  );
-}
-
 function MonthCalendar({ today, holidays, onOpen }: { today: Date; holidays: HolidayRecord[]; onOpen?: () => void }) {
   const year = today.getFullYear(); const month = today.getMonth();
   const first = new Date(year, month, 1).getDay();
@@ -291,8 +247,6 @@ function MonthCalendar({ today, holidays, onOpen }: { today: Date; holidays: Hol
     </Box>
   );
 }
-
-interface Insight { key: string; icon: LucideIcon; tone: string; title: ReactNode; detail: ReactNode; action?: { label: string; path: string }; extra?: ReactNode }
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -394,16 +348,6 @@ export default function DashboardPage() {
   }
   if (nextHoliday && holidayIn !== null) brief.push({ text: holidayIn === 0 ? `Today is ${nextHoliday.name}!` : `${nextHoliday.name} in ${holidayIn} day${holidayIn > 1 ? 's' : ''}`, tone: 'var(--gn-pink)', path: canOpen('/holidays') ? '/holidays' : undefined });
 
-  /* ---------- insights ---------- */
-  const insights: Insight[] = [];
-  if (role === 'EMPLOYEE' && dsrReminder?.overdue) insights.push({ key: 'dsr', icon: AlarmClock, tone: 'var(--gn-warning)', title: 'Your daily status report is pending', detail: dsrReminder.lastSubmitted ? `Last submitted on ${dsrReminder.lastSubmitted}. A quick update keeps your manager in the loop.` : 'No DSR on record yet - it takes about a minute.', action: { label: 'Submit DSR', path: '/reports' } });
-  if (role !== 'EMPLOYEE' && pendingDsr) insights.push({ key: 'dsr-review', icon: ClipboardCheck, tone: 'var(--gn-primary)', title: `${pendingDsr} DSR entries are waiting for a decision`, detail: 'Approving them promptly keeps monthly reporting accurate.', action: { label: 'Review', path: isManager ? '/dsr' : '/dsr-summary' } });
-  if (facts.pending) insights.push({ key: 'pending', icon: Hourglass, tone: 'var(--gn-warning)', title: `${facts.pending} leave request${facts.pending > 1 ? 's are' : ' is'} still pending`, detail: facts.oldestPending ? `The oldest has been waiting since ${parseDay(facts.oldestPending).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} (${Math.max(0, daysBetween(parseDay(facts.oldestPending), parseDay(today)))} days).` : 'Pending requests need a decision.', action: { label: 'Open', path: leavePath } });
-  if (facts.outToday.length) insights.push({ key: 'out', icon: UserRoundX, tone: 'var(--gn-accent)', title: `${facts.outToday.length} ${facts.outToday.length > 1 ? 'people are' : 'person is'} on leave today`, detail: 'Plan meetings and hand-offs around them.',
-    extra: <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.2 }}>{facts.outToday.slice(0, 4).map((r, i) => <Box key={i} sx={{ px: 1, py: 0.6, borderRadius: '12px', bgcolor: 'var(--gn-surface-2)', border: '1px solid var(--gn-border)' }}><NameCell name={String(r.employeeName ?? '')} sub={String(r.leaveType ?? '')} /></Box>)}{facts.outToday.length > 4 && <Box sx={{ alignSelf: 'center', fontSize: 13, fontWeight: 700, color: 'var(--gn-text-3)' }}>+{facts.outToday.length - 4} more</Box>}</Box> });
-  if (nextHoliday && holidayIn !== null && holidayIn <= 45) insights.push({ key: 'holiday', icon: CalendarHeart, tone: 'var(--gn-pink)', title: holidayIn === 0 ? `Happy ${nextHoliday.name}!` : `${nextHoliday.name} is ${holidayIn} day${holidayIn > 1 ? 's' : ''} away`, detail: `${nextHoliday.day}, ${parseDay(nextHoliday.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}. Good time to plan leave around it.`, action: canOpen('/holidays') ? { label: 'Calendar', path: '/holidays' } : undefined });
-  if (facts.busiest && facts.busiest.value > 0 && facts.total > 5) insights.push({ key: 'trend', icon: TrendingUp, tone: 'var(--gn-violet)', title: `${facts.busiest.label} was the busiest month for leave`, detail: `${facts.busiest.value} requests - useful for project planning.` });
-  if (insights.length === 0 && leaves) insights.push({ key: 'calm', icon: CircleCheck, tone: 'var(--gn-success)', title: 'All clear', detail: 'Nothing needs your attention right now. Enjoy the calm.' });
 
   const feed = useMemo(() => buildFeed({
     leaves: leaves ?? [], wfh: wfhRows, dsr: dsrRows, profiles: profileRows, selfName: user?.name,
@@ -454,6 +398,9 @@ export default function DashboardPage() {
         {leaves ? <StatusDonut approved={facts.approved} pending={facts.pending} rejected={facts.rejected} /> : <Box sx={{ height: 140, borderRadius: '18px', bgcolor: 'var(--gn-surface-2)' }} />}
       </Box>
 
+      {/* ===== Celebrations & motivation ===== */}
+      <CelebrationsPanel />
+
       {/* ===== Live activity ===== */}
       <Box sx={{ ...bento, gridColumn: { lg: 'span 12' }, p: { xs: 2, sm: 2.6 } }}>
         <ActivityFeed events={feed} holidays={holidays} onOpen={(path) => navigate(canOpen(path) ? path : '/dashboard')} />
@@ -487,39 +434,6 @@ export default function DashboardPage() {
             );
           })}
         </Box>
-      </Box>
-
-      {/* ===== Insights ===== */}
-      <Box sx={{ ...bento, gridColumn: { lg: 'span 7' }, animation: 'gn-fade-up .5s .2s ease both' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.6 }}>
-          <Typography sx={label}><Lightbulb size={14} /> Smart insights</Typography>
-          <Typography sx={{ fontSize: 12, fontWeight: 700, color: 'var(--gn-text-muted)' }}>From your live data</Typography>
-        </Box>
-        <Box sx={{ display: 'grid', gap: 1.2 }}>
-          {!leaves && Array.from({ length: 3 }, (_, i) => <Box key={i} sx={{ height: 74, borderRadius: '18px', background: 'linear-gradient(90deg,var(--gn-surface-2) 25%,var(--gn-surface-3) 50%,var(--gn-surface-2) 75%)', backgroundSize: '200% 100%', animation: 'gn-shimmer 1.3s linear infinite' }} />)}
-          {insights.map(({ key, icon: Icon, tone, title, detail, action, extra }, i) => (
-            <Box key={key} sx={{ display: 'flex', gap: 1.6, p: 1.6, borderRadius: '18px', bgcolor: 'var(--gn-surface-2)', border: '1px solid var(--gn-border)', borderLeft: `4px solid ${tone}`, animation: 'gn-fade-up .4s ease both', animationDelay: `${250 + i * 70}ms`, transition: 'transform .2s, box-shadow .2s', '&:hover': { transform: 'translateX(3px)', boxShadow: 'var(--gn-shadow-sm)' } }}>
-              <Box sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: '12px', display: 'grid', placeItems: 'center', color: tone, bgcolor: `color-mix(in srgb, ${tone} 14%, transparent)` }}><Icon size={19} /></Box>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography sx={{ fontSize: 14.5, fontWeight: 800, color: 'var(--gn-text)' }}>{title}</Typography>
-                <Typography sx={{ mt: 0.3, fontSize: 13, color: 'var(--gn-text-3)', lineHeight: 1.5 }}>{detail}</Typography>
-                {extra}
-              </Box>
-              {action && canOpen(action.path) && (
-                <Box component="button" type="button" onClick={() => navigate(action.path)} sx={{ alignSelf: 'center', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 0.5, height: 34, px: 1.4, border: 0, borderRadius: '10px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 750, color: '#fff', bgcolor: tone, transition: 'transform .15s', '&:hover': { transform: 'translateY(-1px)' } }}>{action.label}<ArrowRight size={14} /></Box>
-              )}
-            </Box>
-          ))}
-        </Box>
-      </Box>
-
-      {/* ===== Trend ===== */}
-      <Box sx={{ ...bento, gridColumn: { lg: 'span 5' }, animation: 'gn-fade-up .5s .26s ease both' }}>
-        <Typography sx={label}><Activity size={14} /> Leave trend | last 6 months</Typography>
-        <Typography sx={{ mt: 1, fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--gn-text)' }}>
-          {facts.months.reduce((sum, m) => sum + m.value, 0)}<Box component="span" sx={{ ml: 1, fontSize: 14, fontWeight: 700, color: 'var(--gn-text-3)' }}>requests | {facts.months[5]?.value ?? 0} this month</Box>
-        </Typography>
-        <TrendBars data={facts.months} />
       </Box>
 
       {/* ===== Calendar ===== */}

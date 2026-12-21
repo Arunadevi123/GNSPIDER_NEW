@@ -29,3 +29,14 @@ spring:
 app:
   cors:
     allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173,http://127.0.0.1:5173,http://192.168.201.135:5173,http://192.168.10.121:5173}
+
+# Attendance rules (all times IST). Full day >= full-day-hours, half day >= half-day-hours, late after late-after.
+attendance:
+  full-day-hours: ${ATTENDANCE_FULL_DAY_HOURS:8}
+  half-day-hours: ${ATTENDANCE_HALF_DAY_HOURS:4}
+  late-after: ${ATTENDANCE_LATE_AFTER:09:45}
+
+# Company details for the dashboard celebrations. founded-date is MM-DD (anniversary day) or YYYY-MM-DD (also shows the year count).
+company:
+  name: ${COMPANY_NAME:GenNext PLM}
+  founded-date: ${COMPANY_FOUNDED_DATE:01-01}

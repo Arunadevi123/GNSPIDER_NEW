@@ -177,7 +177,7 @@ public class WorkforceDataController {
         if (hasRole(auth, "ROLE_ADMIN")) {
             projects = jdbc.queryForList("SELECT DISTINCT TRIM(project_name) FROM projects WHERE project_name IS NOT NULL AND TRIM(project_name) <> '' ORDER BY TRIM(project_name)", String.class);
         } else if (hasRole(auth, "ROLE_PROJECT_MANAGER")) {
-            projects = jdbc.queryForList("SELECT DISTINCT TRIM(project_name) FROM projects WHERE LOWER(TRIM(project_manager)) = LOWER(TRIM(?)) AND project_name IS NOT NULL AND TRIM(project_name) <> '' ORDER BY TRIM(project_name)", String.class, currentName(auth));
+            projects = jdbc.queryForList("SELECT DISTINCT TRIM(project_name) FROM projects WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(project_manager)), ', ', ',')) > 0 AND project_name IS NOT NULL AND TRIM(project_name) <> '' ORDER BY TRIM(project_name)", String.class, currentName(auth));
         } else {
             projects = jdbc.queryForList("SELECT DISTINCT TRIM(project_name) FROM projects WHERE TRIM(employee_id) = TRIM(?) AND project_name IS NOT NULL AND TRIM(project_name) <> '' ORDER BY TRIM(project_name)", String.class, auth.getName());
         }
@@ -654,7 +654,7 @@ public class WorkforceDataController {
             return new Scope(" WHERE EXISTS (SELECT 1 FROM employee_details d WHERE d.employee_id = " + alias + "." + employeeIdColumn + " AND LOWER(TRIM(d.reporting_manager)) = LOWER(TRIM(?)))", new Object[] { name });
         }
         if (hasRole(auth, "ROLE_PROJECT_MANAGER")) {
-            return new Scope(" WHERE EXISTS (SELECT 1 FROM projects p WHERE LOWER(TRIM(p.project_manager)) = LOWER(TRIM(?)) AND TRIM(p.employee_id) = TRIM(" + alias + "." + employeeIdColumn + "))", new Object[] { name });
+            return new Scope(" WHERE EXISTS (SELECT 1 FROM projects p WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(p.project_manager)), ', ', ',')) > 0 AND TRIM(p.employee_id) = TRIM(" + alias + "." + employeeIdColumn + "))", new Object[] { name });
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have access to this workforce data.");
     }
@@ -731,7 +731,7 @@ public class WorkforceDataController {
         String sql;
         Object[] params;
         if (hasRole(auth, "ROLE_PROJECT_MANAGER")) {
-            sql = "SELECT COUNT(*) FROM projects WHERE LOWER(TRIM(project_name)) = LOWER(TRIM(?)) AND LOWER(TRIM(project_manager)) = LOWER(TRIM(?))";
+            sql = "SELECT COUNT(*) FROM projects WHERE LOWER(TRIM(project_name)) = LOWER(TRIM(?)) AND FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(project_manager)), ', ', ',')) > 0";
             params = new Object[] { projectName, currentName(auth) };
         } else {
             sql = "SELECT COUNT(*) FROM projects WHERE LOWER(TRIM(project_name)) = LOWER(TRIM(?)) AND TRIM(employee_id) = TRIM(?)";

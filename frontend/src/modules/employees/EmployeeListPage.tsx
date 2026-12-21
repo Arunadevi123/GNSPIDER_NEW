@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Alert, Avatar, Box, Button, MenuItem, Skeleton, TextField, Tooltip, Typography } from '@mui/material';
-import { AlertTriangle, Briefcase, LayoutGrid, Mail, MapPin, Rows3, Sparkle, UserPlus, Users } from 'lucide-react';
+import { AlertTriangle, Briefcase, LayoutGrid, Mail, MapPin, Rows3, Sparkle, UserCheck, UserMinus, UserPlus, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { employeeApi, employeeDetailsApi } from '../../api/authApi';
 import type { UserRole } from '../../config/navigation';
@@ -14,7 +14,7 @@ import { panelSx, panelTitle, understandQuery, type SmartToken } from '../../com
 
 interface Employee {
   id: string; firstName: string; email: string; department: string; designation: string; location: string;
-  joinDate: string; joinIso: string; status: 'Active' | 'On Leave' | 'Inactive';
+  joinDate: string; joinIso: string; status: 'Working' | 'Resigned'; lastDay: string;
 }
 
 const blank = { employeeId: '', firstName: '', email: '', password: '', department: 'Engineering', designation: '', location: 'Chennai', role: 'EMPLOYEE' as UserRole };
@@ -28,6 +28,7 @@ const dateLabel = (value: unknown) => {
 };
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
 const tones = ['var(--gn-t1)', 'var(--gn-t2)', 'var(--gn-t3)', 'var(--gn-t4)', 'var(--gn-t5)', 'var(--gn-t6)'];
+const statusTone = (e: Employee) => (e.status === 'Resigned' ? 'danger' : 'success') as 'danger' | 'success';
 const toneOfName = (n: string) => tones[[...n].reduce((s, c) => s + c.charCodeAt(0), 0) % tones.length];
 const tenure = (iso: string) => {
   if (!iso) return '';
@@ -59,13 +60,15 @@ export default function EmployeeListPage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [removed, setRemoved] = useState<string[]>([]);
-  const [focus, setFocus] = useState<'' | 'new' | 'missing'>('');
+  const [focus, setFocus] = useState<'' | 'working' | 'resigned' | 'new' | 'missing'>('');
   const [view, setView] = useState<'people' | 'table'>('people');
   const [shownCount, setShownCount] = useState(24);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState(blank);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [leaving, setLeaving] = useState<Employee | null>(null);
+  const [lastDay, setLastDay] = useState('');
   const [loadError, setLoadError] = useState('');
 
   const refreshEmployees = () => employeeDetailsApi.directory().then((records) => {
@@ -80,7 +83,8 @@ export default function EmployeeListPage() {
         location: text(record.baseLocation || record.base_location || ((record.workLocation || record.work_location || '').toString().trim().toLowerCase() !== 'office' ? record.workLocation || record.work_location : '')),
         joinDate: dateLabel(joinRaw),
         joinIso: toIso(joinRaw),
-        status: record.status === 'On Leave' || record.status === 'Inactive' ? record.status : 'Active',
+        status: record.status === 'Resigned' ? 'Resigned' : 'Working',
+        lastDay: text(record.lastWorkingDay, ''),
       };
     });
     const uniqueEmployees = deduplicateEmployees(mapped);
@@ -96,7 +100,7 @@ export default function EmployeeListPage() {
     { key: 'designation', label: 'Designation', values: employees.map((e) => e.designation) },
     { key: 'department', label: 'Department', values: employees.map((e) => e.department) },
     { key: 'location', label: 'Location', values: employees.map((e) => e.location) },
-    { key: 'status', label: 'Status', values: ['Active', 'On Leave', 'Inactive'] },
+    ...(isAdmin ? [{ key: 'status', label: 'Status', values: ['Working', 'Resigned'] }] : []),
     { key: 'name', label: 'Person', values: employees.map((e) => e.firstName), firstNameMatch: true },
   ], [
     { re: /\b(new joiners?|joined recently|new hires?|freshers?)\b/, key: 'focus', label: 'Show', value: 'New joiners' },
@@ -104,7 +108,7 @@ export default function EmployeeListPage() {
     { re: /\b(gmail)( users)?\b/, key: 'gmail', label: 'Email', value: 'Personal Gmail' },
     { re: /\bnames? starting with ([a-z])\b/, key: 'starts', label: 'Starts with', value: '' },
   ]).map((t) => (t.key === 'starts' ? { ...t, value: (query.toLowerCase().match(/\bnames? starting with ([a-z])\b/)?.[1] ?? '').toUpperCase() } : t))
-    .filter((t) => !removed.includes(`${t.key}:${t.value}`)), [query, employees, removed]);
+    .filter((t) => !removed.includes(`${t.key}:${t.value}`)), [query, employees, removed, isAdmin]);
 
   const tokenFocus = tokens.find((t) => t.key === 'focus')?.value;
   const activeFocus = focus || (tokenFocus === 'New joiners' ? 'new' : tokenFocus === 'Missing details' ? 'missing' : '');
@@ -121,11 +125,12 @@ export default function EmployeeListPage() {
       case 'focus': return true;
       default: return `${e.firstName} ${e.id} ${e.email} ${e.designation} ${e.department} ${e.location}`.toLowerCase().includes(t.value);
     }
-  }) && (activeFocus === 'new' ? e.joinIso >= ninetyDaysAgo : activeFocus === 'missing' ? isMissing(e) : true)),
+  }) && (activeFocus === 'working' ? e.status === 'Working' : activeFocus === 'resigned' ? e.status === 'Resigned' : activeFocus === 'new' ? e.joinIso >= ninetyDaysAgo : activeFocus === 'missing' ? isMissing(e) : true)),
   [employees, tokens, activeFocus, ninetyDaysAgo]);
 
   useEffect(() => setShownCount(24), [query, activeFocus]);
 
+  const resigned = employees.filter((e) => e.status === 'Resigned').length;
   const newJoiners = employees.filter((e) => e.joinIso >= ninetyDaysAgo).length;
   const missing = employees.filter(isMissing).length;
   const roleMix = useMemo(() => {
@@ -155,14 +160,38 @@ export default function EmployeeListPage() {
     finally { setSaving(false); }
   };
 
+  const openLeaving = (e: Employee) => { setSaveError(''); setLastDay(e.lastDay); setLeaving(e); };
+  const saveLeaving = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!leaving) return;
+    setSaving(true); setSaveError('');
+    try {
+      await employeeDetailsApi.markResigned(leaving.id, lastDay);
+      await refreshEmployees(); setLeaving(null);
+    } catch (error) { setSaveError(error instanceof Error ? error.message : 'Unable to save the resignation.'); }
+    finally { setSaving(false); }
+  };
+  const markWorking = async (e: Employee) => {
+    setLoadError('');
+    try { await employeeDetailsApi.markWorking(e.id); await refreshEmployees(); }
+    catch (error) { setLoadError(error instanceof Error ? error.message : 'Unable to change this employee back to working.'); }
+  };
+
   const columns: Column<Employee>[] = [
-    { key: 'name', label: 'Employee', value: (e) => e.firstName, render: (e) => <NameCell name={e.firstName} sub={e.email} /> },
+    { key: 'name', label: 'Employee', value: (e) => e.firstName, render: (e) => canOpen(e)
+      ? <Box component="button" type="button" title={`Open ${e.firstName}'s profile`} onClick={(ev) => { ev.stopPropagation(); openProfile(e); }}
+          sx={{ p: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: 'inherit', '&:hover > div > div:last-of-type > div:first-of-type': { color: 'var(--gn-primary-strong)', textDecoration: 'underline' }, '&:focus-visible': { outline: '2px solid var(--gn-primary)', borderRadius: '8px' } }}>
+          <NameCell name={e.firstName} sub={e.email} />
+        </Box>
+      : <NameCell name={e.firstName} sub={e.email} /> },
     { key: 'id', label: 'Employee ID', value: (e) => e.id, render: (e) => <Box sx={{ fontWeight: 700 }}>{e.id}</Box> },
     { key: 'department', label: 'Department', value: (e) => e.department },
     { key: 'designation', label: 'Designation', value: (e) => e.designation },
     { key: 'location', label: 'Location', value: (e) => e.location },
     { key: 'join', label: 'Joined', value: (e) => e.joinIso || e.joinDate, render: (e) => e.joinDate },
-    { key: 'status', label: 'Status', value: (e) => e.status, render: (e) => <StatusChip label={e.status} /> },
+    // Only administrators see who has resigned.
+    ...(isAdmin ? [{ key: 'status', label: 'Status', value: (e) => e.status, render: (e) => <StatusChip label={e.status} tone={statusTone(e)} /> },
+    { key: 'lastDay', label: 'Last working day', value: (e) => e.lastDay, render: (e) => (e.lastDay ? dateLabel(e.lastDay) : '—') }] satisfies Column<Employee>[] : []),
   ];
 
   const field = (label: string, key: keyof typeof blank, extra: Record<string, unknown> = {}) => (
@@ -171,7 +200,7 @@ export default function EmployeeListPage() {
 
   return (
     <>
-      <PageHeader icon={Users} title="People directory" subtitle={loading ? 'Gathering everyone…' : `${employees.length} people · ${new Set(employees.map((e) => e.location).filter((l) => l !== NOT_SET)).size} locations`}
+      <PageHeader icon={Users} title="Employee directory" subtitle={loading ? 'Loading employees…' : `${employees.length} employees · ${new Set(employees.map((e) => e.location).filter((l) => l !== NOT_SET)).size} locations`}
         actions={isAdmin ? <Button variant="contained" startIcon={<UserPlus size={17} />} onClick={() => { setSaveError(''); setDialogOpen(true); }}>Add employee</Button> : undefined}>
         <SmartSearch query={query} onChange={(v) => { setQuery(v); setRemoved([]); }} tokens={tokens} matches={shown.length}
           onRemove={(t: SmartToken) => setRemoved((r) => [...r, `${t.key}:${t.value}`])}
@@ -180,8 +209,11 @@ export default function EmployeeListPage() {
       </PageHeader>
       {loadError && <Alert severity="error" sx={{ mb: 2 }}>{loadError}</Alert>}
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)', lg: 'repeat(3,1fr)' }, gap: 1.6, mb: 2.4 }}>
-        <InsightCard icon={Users} tone="var(--gn-primary)" title={`${employees.filter((e) => e.status === 'Active').length} active people`} detail={`${employees.filter((e) => e.status === 'On Leave').length} on leave right now`} active={!activeFocus} onClick={() => setFocus('')} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)', lg: isAdmin ? 'repeat(4,1fr)' : 'repeat(3,1fr)' }, gap: 1.6, mb: 2.4 }}>
+        {isAdmin ? <>
+        <InsightCard icon={UserCheck} tone="var(--gn-primary)" title={`${employees.length - resigned} working`} detail="Currently in the company" active={activeFocus === 'working'} onClick={() => setFocus((f) => (f === 'working' ? '' : 'working'))} />
+        <InsightCard icon={UserMinus} tone="var(--gn-danger)" title={`${resigned} resigned`} detail="Last working day is over" active={activeFocus === 'resigned'} onClick={() => setFocus((f) => (f === 'resigned' ? '' : 'resigned'))} />
+        </> : <InsightCard icon={Users} tone="var(--gn-primary)" title={`${employees.length} Employees`} detail="All employees in the directory" active={!activeFocus} onClick={() => setFocus('')} />}
         <InsightCard icon={Sparkle} tone="var(--gn-success)" title={`${newJoiners} new joiners`} detail="Joined in the last 90 days" active={activeFocus === 'new'} onClick={() => setFocus((f) => (f === 'new' ? '' : 'new'))} />
         <InsightCard icon={AlertTriangle} tone="var(--gn-warning)" title={`${missing} profiles incomplete`} detail="Missing designation, department, location or email" active={activeFocus === 'missing'} onClick={() => setFocus((f) => (f === 'missing' ? '' : 'missing'))} />
       </Box>
@@ -192,7 +224,7 @@ export default function EmployeeListPage() {
           {roleMix.length ? <BarList items={roleMix} active={activeRole} onPick={(r) => { setRemoved([]); setQuery(activeRole === r ? '' : r.toLowerCase()); }} format={(v) => `${v}`} /> : <Typography sx={{ color: 'var(--gn-text-3)' }}>No designations recorded.</Typography>}
         </Box>
         <Box sx={panelSx}>
-          <Typography sx={panelTitle}><MapPin size={14} /> Where people are</Typography>
+          <Typography sx={panelTitle}><MapPin size={14} /> Where employees are</Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {locMix.map(([loc, n], i) => (
               <Box key={loc} component="button" type="button" onClick={() => { setRemoved([]); setQuery(loc.toLowerCase()); }}
@@ -207,10 +239,10 @@ export default function EmployeeListPage() {
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.6 }}>
-        <Typography sx={{ fontWeight: 800, fontSize: 16 }}>{shown.length} {shown.length === 1 ? 'person' : 'people'}</Typography>
+        <Typography sx={{ fontWeight: 800, fontSize: 16 }}>{shown.length} {shown.length === 1 ? 'Employee' : 'Employees'}</Typography>
         <Box sx={{ flex: 1 }} />
         <Box sx={{ display: 'flex', p: 0.4, borderRadius: '12px', border: '1px solid var(--gn-border)', bgcolor: 'var(--gn-surface)' }}>
-          {([['people', LayoutGrid, 'People'], ['table', Rows3, 'Table']] as const).map(([v, Icon, l]) => (
+          {([['people', LayoutGrid, 'Employees'], ['table', Rows3, 'Table']] as const).map(([v, Icon, l]) => (
             <Box key={v} component="button" type="button" onClick={() => setView(v)} sx={{ display: 'flex', alignItems: 'center', gap: 0.6, px: 1.4, py: 0.7, border: 0, borderRadius: '9px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 750, fontSize: 13, color: view === v ? '#fff' : 'var(--gn-text-2)', background: view === v ? 'var(--gn-gradient)' : 'transparent' }}><Icon size={15} />{l}</Box>
           ))}
         </Box>
@@ -218,8 +250,13 @@ export default function EmployeeListPage() {
 
       {view === 'table' ? (
         <DataTable rows={shown} columns={columns} loading={loading} exportName="employee-directory" getKey={(e, i) => `${e.id}-${i}`}
-          filters={[{ key: 'designation', label: 'Designation', value: (e) => e.designation }, { key: 'location', label: 'Location', value: (e) => e.location }, { key: 'status', label: 'Status', value: (e) => e.status }]}
-          rowActions={(e) => canOpen(e) ? <Button size="small" onClick={() => openProfile(e)}>Profile</Button> : null}
+          filters={[{ key: 'designation', label: 'Designation', value: (e) => e.designation }, { key: 'location', label: 'Location', value: (e) => e.location }, ...(isAdmin ? [{ key: 'status', label: 'Status', value: (e: Employee) => e.status }] : [])]}
+          rowActions={isAdmin ? (e) => (e.id === 'Unknown ID' ? null : (
+            <Box sx={{ display: 'flex', gap: 0.5 }}>
+              <Button size="small" onClick={() => openLeaving(e)}>{e.lastDay ? 'Change date' : 'Mark resigned'}</Button>
+              {e.lastDay && <Button size="small" onClick={() => void markWorking(e)}>Mark working</Button>}
+            </Box>
+          )) : undefined}
           emptyTitle="No one matches" emptyHint="Remove a chip from the smart search above." />
       ) : (
         <>
@@ -235,7 +272,7 @@ export default function EmployeeListPage() {
                     <Box sx={{ position: 'absolute', inset: '0 0 auto 0', height: 54, background: `linear-gradient(120deg, color-mix(in srgb, ${tone} 28%, transparent), transparent)` }} />
                     <Box sx={{ position: 'relative', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                       <Avatar sx={{ width: 56, height: 56, fontSize: 19, fontWeight: 800, bgcolor: tone, color: '#fff', border: '3px solid var(--gn-surface)' }}>{initials(e.firstName)}</Avatar>
-                      <StatusChip label={e.status} />
+                      {isAdmin && <StatusChip label={e.status} tone={statusTone(e)} />}
                     </Box>
                     <Typography noWrap sx={{ mt: 1.2, fontSize: 16, fontWeight: 800 }}>{e.firstName}</Typography>
                     <Typography noWrap sx={{ fontSize: 13, fontWeight: 650, color: e.designation === NOT_SET ? 'var(--gn-warning)' : 'var(--gn-text-2)' }}>{e.designation === NOT_SET ? 'Designation not set' : e.designation}</Typography>
@@ -256,6 +293,12 @@ export default function EmployeeListPage() {
         </>
       )}
 
+      {leaving && (
+        <FormDialog open onClose={() => setLeaving(null)} onSubmit={saveLeaving} title="Mark resigned" subtitle={`${leaving.firstName} · ${leaving.id}`} icon={UserMinus} submitLabel={saving ? 'Saving…' : 'Save'}>
+          {saveError && <Alert severity="error" sx={{ gridColumn: '1 / -1' }}>{saveError}</Alert>}
+          <TextField className="full" required type="date" label="Last working day" value={lastDay} onChange={(e) => setLastDay(e.target.value)} helperText="They show as Working until this day is over, then as Resigned." slotProps={{ inputLabel: { shrink: true } }} fullWidth />
+        </FormDialog>
+      )}
       {isAdmin && (
         <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onSubmit={save} title="Add employee" subtitle="They can sign in with the employee ID and this password" icon={UserPlus} submitLabel={saving ? 'Saving…' : 'Save employee'}>
           {saveError && <Alert severity="error" sx={{ gridColumn: '1 / -1' }}>{saveError}</Alert>}

@@ -248,6 +248,20 @@ export const employeeDetailsApi = {
     const response = await cachedGet<EmployeeDetails>(`/employee-details/by-employee/${encodeURIComponent(employeeId)}`);
     return response.data;
   },
+  async markResigned(employeeId: string, lastWorkingDay: string) {
+    try {
+      await client.put(`/employee-details/by-employee/${encodeURIComponent(employeeId)}/exit`, { lastWorkingDay });
+    } catch (error) {
+      throw new Error(messageFrom(error, 'Unable to save the resignation.'), { cause: error });
+    }
+  },
+  async markWorking(employeeId: string) {
+    try {
+      await client.delete(`/employee-details/by-employee/${encodeURIComponent(employeeId)}/exit`);
+    } catch (error) {
+      throw new Error(messageFrom(error, 'Unable to change this employee back to working.'), { cause: error });
+    }
+  },
   async update(recordId: number, changes: Record<string, string>) {
     try {
       const response = await client.put<EmployeeDetails>(`/employee-details/${recordId}`, changes);

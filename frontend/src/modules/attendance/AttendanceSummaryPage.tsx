@@ -1,35 +1,118 @@
-import { useEffect, useState } from 'react';
-import { Alert } from '@mui/material';
-import { ChartColumn } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Box, Button, CircularProgress, Tooltip, Typography } from '@mui/material';
+import { AlarmClock, ChartColumn, ChevronLeft, ChevronRight, FileSpreadsheet, House, Sparkles, Timer, TriangleAlert, Users } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import DataTable, { type Column } from '../../components/ui/DataTable';
-import { workforceApi, type WorkforceRecord } from '../../api/authApi';
+import { NameCell } from '../../components/ui/StatusChip';
+import { BarList, InsightCard } from '../../components/ui/smart';
+import { panelSx, panelTitle } from '../../components/ui/smartKit';
+import { attendanceApi, duration, istNow, monthName, shiftMonth, type Summary, type SummaryPerson } from './attendanceApi';
 
-type Row = Record<string, string>;
-const columns: Column<Row>[] = [
-  { key: 'employee', label: 'Employee', value: (r) => r['employeeName'] ?? '' },
-  { key: 'employeeId', label: 'Employee ID', value: (r) => r['employeeId'] ?? '', hidden: true },
-  { key: 'supportType', label: 'Work mode', value: (r) => r['workMode'] ?? '' },
-  { key: 'date', label: 'Date', value: (r) => r['date'] ?? '' },
-  { key: 'login', label: 'Login', value: (r) => r['loginTime'] ?? '' },
-  { key: 'logout', label: 'Logout', value: (r) => r['logoutTime'] ?? '' },
-  { key: 'hours', label: 'Hours', value: (r) => r['workHours'] ?? '' },
-  { key: 'status', label: 'Status', value: (r) => r['status'] ?? '', status: true },
-];
+type Focus = '' | 'late' | 'missed' | 'pending' | 'none';
+
+const num = (value: number, tone?: string) => <Box sx={{ fontWeight: 800, color: value ? tone ?? 'var(--gn-text)' : 'var(--gn-text-muted)' }}>{value}</Box>;
 
 export default function AttendanceSummaryPage() {
-  const [rows, setRows] = useState<Row[]>([]);
+  const [month, setMonth] = useState(() => istNow().date.slice(0, 7));
+  const [data, setData] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => { workforceApi.attendance().then((data: WorkforceRecord[]) => setRows(data as Row[])).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Unable to load attendance summary.')).finally(() => setLoading(false)); }, []);
-  
+  const [focus, setFocus] = useState<Focus>('');
+
+  const load = useCallback((m: string) => {
+    return attendanceApi.summary(m).then((s) => { setData(s); setError(''); })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Unable to load the summary.')).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => { void load(month); }, [month, load]);
+
+  const people = useMemo(() => data?.people ?? [], [data]);
+  const active = people.filter((p) => p.daysRecorded > 0);
+  const shown = useMemo(() => people.filter((p) => {
+    switch (focus) {
+      case 'late': return p.lateDays > 0;
+      case 'missed': return p.missedPunchOut > 0;
+      case 'pending': return p.pending > 0;
+      case 'none': return p.daysRecorded === 0;
+      default: return true;
+    }
+  }), [people, focus]);
+
+  const totals = useMemo(() => {
+    const worked = active.filter((p) => p.avgMinutes > 0);
+    return {
+      avg: worked.length ? Math.round(worked.reduce((s, p) => s + p.avgMinutes, 0) / worked.length) : 0,
+      late: people.reduce((s, p) => s + p.lateDays, 0),
+      missed: people.reduce((s, p) => s + p.missedPunchOut, 0),
+      pending: people.reduce((s, p) => s + p.pending, 0),
+      modes: [
+        { label: 'Office', value: people.reduce((s, p) => s + p.office, 0) },
+        { label: 'Client / Onsite', value: people.reduce((s, p) => s + p.onsite, 0) },
+        { label: 'WFH', value: people.reduce((s, p) => s + p.wfh, 0) },
+      ],
+    };
+  }, [people, active]);
+  const lateLeaders = [...people].filter((p) => p.lateDays > 0).sort((a, b) => b.lateDays - a.lateDays).slice(0, 5);
+
+  const exportExcel = async () => {
+    setExporting(true);
+    try { await attendanceApi.exportSummary(month); } catch (e) { setError(e instanceof Error ? e.message : 'Unable to export.'); } finally { setExporting(false); }
+  };
+
+  const columns: Column<SummaryPerson>[] = [
+    { key: 'employee', label: 'Employee', value: (p) => p.employeeName, render: (p) => <NameCell name={p.employeeName} sub={`${p.employeeId}${p.designation ? ` · ${p.designation}` : ''}`} /> },
+    { key: 'days', label: 'Days', value: (p) => p.daysRecorded, align: 'center', render: (p) => num(p.daysRecorded) },
+    { key: 'present', label: 'Present', value: (p) => p.present, align: 'center', render: (p) => num(p.present, 'var(--gn-success)') },
+    { key: 'office', label: 'Office', value: (p) => p.office, align: 'center', render: (p) => num(p.office, 'var(--gn-info)') },
+    { key: 'wfh', label: 'WFH', value: (p) => p.wfh, align: 'center', render: (p) => num(p.wfh, 'var(--gn-violet)') },
+    { key: 'onsite', label: 'Onsite', value: (p) => p.onsite, align: 'center', render: (p) => num(p.onsite, 'var(--gn-warning)') },
+    { key: 'half', label: 'Half day', value: (p) => p.halfDay, align: 'center', render: (p) => num(p.halfDay, 'var(--gn-warning)') },
+    { key: 'absent', label: 'Absent', value: (p) => p.absent, align: 'center', render: (p) => num(p.absent, 'var(--gn-danger)') },
+    { key: 'late', label: 'Late days', value: (p) => p.lateDays, align: 'center', render: (p) => <Tooltip title={p.lateInsight}><span>{num(p.lateDays, 'var(--gn-warning)')}</span></Tooltip> },
+    { key: 'avg', label: 'Avg hours', value: (p) => duration(p.avgMinutes || null), render: (p) => <Box sx={{ fontWeight: 800, color: p.avgMinutes && p.avgMinutes < (data?.settings.fullDayHours ?? 8) * 60 ? 'var(--gn-warning)' : 'var(--gn-primary-strong)' }}>{p.avgMinutes ? duration(p.avgMinutes) : '—'}</Box> },
+    { key: 'missed', label: 'Missed out', value: (p) => p.missedPunchOut, align: 'center', render: (p) => num(p.missedPunchOut, 'var(--gn-danger)') },
+    { key: 'pending', label: 'Pending', value: (p) => p.pending, align: 'center', hidden: true },
+    { key: 'insight', label: 'Late pattern', value: (p) => p.lateInsight, long: true, width: 200 },
+    { key: 'total', label: 'Total hours', value: (p) => duration(p.totalMinutes || null), hidden: true },
+  ];
+
   return (
     <>
-      <PageHeader icon={ChartColumn} title="Attendance summary" subtitle="Team attendance with work mode and hours." tone="var(--gn-success)"  />
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      <DataTable rows={rows} columns={columns} loading={loading} getKey={(r, i) => r.__id ?? String(r.id ?? i)} exportName="attendance-summary"
-        filters={[{ key: 'employee', label: 'Employee', value: (r) => String(r['employee'] ?? '') }]} dateFilter={{ label: 'Date range', value: (r) => r['date'] ?? '' }}
-        emptyTitle="No attendance to summarise" emptyHint="Attendance records for the selected period will appear here."  />
+      <PageHeader icon={ChartColumn} title="Attendance Summary" tone="var(--gn-success)"
+        subtitle={`${monthName(month)} · ${active.length} of ${people.length} people punched in at least once`}
+        actions={<>
+          <Button variant="contained" startIcon={<ChevronLeft size={16} />} onClick={() => { setLoading(true); setMonth((m) => shiftMonth(m, -1)); }}>Previous</Button>
+          <Button variant="contained" endIcon={<ChevronRight size={16} />} disabled={month >= istNow().date.slice(0, 7)} onClick={() => { setLoading(true); setMonth((m) => shiftMonth(m, 1)); }}>Next</Button>
+          <Button variant="contained" color="success" disabled={exporting || loading} onClick={() => void exportExcel()} startIcon={exporting ? <CircularProgress size={15} color="inherit" /> : <FileSpreadsheet size={17} />}>Export to Excel</Button>
+        </>} />
+
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)', lg: 'repeat(4,1fr)' }, gap: 1.6, mb: 2.4 }}>
+        <InsightCard icon={Timer} tone="var(--gn-primary)" title={`${duration(totals.avg || null)} team average`} detail={`Full day ≥ ${data?.settings.fullDayHours ?? 8}h · half day ≥ ${data?.settings.halfDayHours ?? 4}h`} active={focus === ''} onClick={() => setFocus('')} />
+        <InsightCard icon={AlarmClock} tone="var(--gn-warning)" title={`${totals.late} late arrivals`} detail={`After ${data?.settings.lateAfter ?? '09:45'} IST · click to filter`} active={focus === 'late'} onClick={() => setFocus((f) => (f === 'late' ? '' : 'late'))} />
+        <InsightCard icon={TriangleAlert} tone="var(--gn-danger)" title={`${totals.missed} missed punch-outs`} detail={`${totals.pending} correction${totals.pending === 1 ? '' : 's'} pending`} active={focus === 'missed'} onClick={() => setFocus((f) => (f === 'missed' ? '' : 'missed'))} />
+        <InsightCard icon={Users} tone="var(--gn-text-3)" title={`${people.length - active.length} with no punches`} detail="Not punched in this month" active={focus === 'none'} onClick={() => setFocus((f) => (f === 'none' ? '' : 'none'))} />
+      </Box>
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.6, mb: 2.4 }}>
+        <Box sx={panelSx}>
+          <Typography sx={panelTitle}><House size={14} /> Work mode split (days)</Typography>
+          <BarList items={totals.modes} />
+        </Box>
+        <Box sx={panelSx}>
+          <Typography sx={panelTitle}><Sparkles size={14} /> Late patterns</Typography>
+          {lateLeaders.length ? lateLeaders.map((p, i) => (
+            <Box key={p.employeeId} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, py: 0.6, borderTop: i ? '1px dashed var(--gn-border)' : 0 }}>
+              <Typography sx={{ fontWeight: 750, fontSize: 13.5, color: 'var(--gn-text)' }}>{p.employeeName}</Typography>
+              <Typography sx={{ fontSize: 13, color: 'var(--gn-warning)', fontWeight: 700, textAlign: 'right' }}>{p.lateInsight}</Typography>
+            </Box>)) : <Typography sx={{ fontSize: 13, color: 'var(--gn-text-muted)' }}>Nobody was late this month.</Typography>}
+        </Box>
+      </Box>
+
+      <DataTable rows={shown} columns={columns} loading={loading} getKey={(p) => p.employeeId} exportName={`attendance-summary-${month}`} exportLabel="CSV"
+        filters={[{ key: 'designation', label: 'Designation', value: (p) => p.designation ?? '' }]} pageSizes={[25, 50, 100]}
+        searchPlaceholder="Search employee or designation…" emptyTitle="No attendance for this month" emptyHint="Use Previous to look at an earlier month." />
     </>
   );
 }

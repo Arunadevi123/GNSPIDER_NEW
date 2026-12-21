@@ -1,6 +1,8 @@
 package com.gennext.gnspider.employee;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -79,7 +81,7 @@ public class ProjectAccessController {
                        contact_person AS contactPerson, phone_number AS phoneNumber,
                        email_address AS emailAddress, milestones AS milestonesJson,
                        risks AS risksJson, wfh_eligible AS wfhEligible
-                FROM projects WHERE LOWER(TRIM(project_manager)) = LOWER(TRIM(?))
+                FROM projects WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(project_manager)), ', ', ',')) > 0
                 ORDER BY project_name, id
                 """, managerName);
     }
@@ -132,7 +134,7 @@ public class ProjectAccessController {
                     SELECT id, project_id AS projectId, project_name AS projectName,
                            project_start_date AS startDate, project_end_date AS endDate,
                            project_manager AS projectManager, number_of_milestones AS milestones
-                    FROM projects WHERE id = ? AND LOWER(TRIM(project_manager)) = LOWER(TRIM(?))
+                    FROM projects WHERE id = ? AND FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(project_manager)), ', ', ',')) > 0
                     """, id, currentName(authentication));
             if (assigned.isEmpty()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This project is not assigned to your account.");
             project = assigned.get(0);
@@ -163,7 +165,8 @@ public class ProjectAccessController {
         }
         Map<String, Object> project = findProject(id);
         String managerName = currentName(authentication);
-        if (!admin && !String.valueOf(project.getOrDefault("projectManager", "")).trim().equalsIgnoreCase(managerName.trim())) {
+        if (!admin && managerNames(String.valueOf(project.getOrDefault("projectManager", ""))).stream()
+                .noneMatch(name -> name.equalsIgnoreCase(managerName.trim()))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only update a project assigned to you.");
         }
         Object raw = body.get("activities");
@@ -210,7 +213,10 @@ public class ProjectAccessController {
     @Transactional
     public Map<String, Object> create(@RequestBody Map<String, String> body, Authentication authentication) {
         requireProjectEditor(authentication);
-        String projectManager = required(body, "projectManager");
+        String projectManager = normalizedManagers(required(body, "projectManager"));
+        if (projectManager.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "projectManager is required.");
+        }
         jdbc.update("""
                 INSERT INTO projects (project_type, project_id, order_id, project_name, project_scope,
                     project_location, project_start_date, project_end_date, project_manager, engagement_type,
@@ -244,7 +250,7 @@ public class ProjectAccessController {
                 WHERE id = ?
                 """, value(body, "projectType"), value(body, "projectId"), value(body, "sowNumber"),
                 required(body, "projectName"), value(body, "fullName"), value(body, "location"),
-                value(body, "startDate"), value(body, "endDate"), value(body, "projectManager"),
+                value(body, "startDate"), value(body, "endDate"), normalizedManagers(value(body, "projectManager")),
                 value(body, "engagementType"), value(body, "customerName"), value(body, "contactPerson"),
                 value(body, "phoneNumber"), value(body, "emailAddress"), value(body, "milestonesJson"),
                 value(body, "risksJson"), defaultValue(body, "status", "In-Progress"), value(body, "wfhEligible"), id) == 0) {
@@ -274,6 +280,23 @@ public class ProjectAccessController {
                        risks AS risksJson, wfh_eligible AS wfhEligible
                 FROM projects WHERE id = ?
                 """, id);
+    }
+
+    /** A project can have several managers, stored as "Name A, Name B" in project_manager. */
+    public static List<String> managerNames(String value) {
+        Map<String, String> names = new LinkedHashMap<>();
+        for (String name : value.split(",")) {
+            if (!name.isBlank()) names.putIfAbsent(name.trim().toLowerCase(Locale.ROOT), name.trim());
+        }
+        return List.copyOf(names.values());
+    }
+
+    private static String normalizedManagers(String value) {
+        String joined = String.join(", ", managerNames(value));
+        if (joined.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Too many project managers selected for one project.");
+        }
+        return joined;
     }
 
     private void requireProjectEditor(Authentication authentication) {
@@ -326,7 +349,7 @@ public class ProjectAccessController {
     private boolean isAssigned(int projectId, String managerName) {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM projects
-                WHERE id = ? AND LOWER(TRIM(project_manager)) = LOWER(TRIM(?))
+                WHERE id = ? AND FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(project_manager)), ', ', ',')) > 0
                 """, Integer.class, projectId, managerName);
         return count != null && count > 0;
     }

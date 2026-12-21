@@ -1,7 +1,10 @@
 package com.gennext.gnspider.employee;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,7 +52,12 @@ public class ReportingStructureController {
                             WHERE project_manager IS NOT NULL AND TRIM(project_manager) <> ''
                         ) available_managers
                         ORDER BY managerName
-                        """, String.class);
+                        """, String.class).stream()
+                // A project can have several managers stored as "Name A, Name B".
+                .flatMap(names -> Arrays.stream(names.split(",")))
+                .map(String::trim).filter(name -> !name.isEmpty())
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toCollection(() -> new TreeSet<>(String.CASE_INSENSITIVE_ORDER)), List::copyOf));
         List<String> managers = admin || managerRole
                 ? availableManagers
                 : employeeRole
@@ -91,7 +99,7 @@ public class ReportingStructureController {
                                     FROM projects p
                                     WHERE p.project_name IS NOT NULL AND TRIM(p.project_name) <> ''
                                       AND (TRIM(p.employee_id) = TRIM(d.employee_id)
-                                        OR LOWER(TRIM(p.project_manager)) = LOWER(TRIM(?)))),
+                                        OR FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(p.project_manager)), ', ', ',')) > 0)),
                                    (SELECT GROUP_CONCAT(DISTINCT TRIM(ep.project_name)
                                        ORDER BY TRIM(ep.project_name) SEPARATOR ', ')
                                     FROM employee_projects ep
@@ -180,7 +188,7 @@ public class ReportingStructureController {
                            p.project_name AS projectName
                     FROM projects p
                     LEFT JOIN employee_details d ON TRIM(d.employee_id) = TRIM(p.employee_id)
-                    WHERE LOWER(TRIM(p.project_manager)) = LOWER(TRIM(?))
+                    WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(p.project_manager)), ', ', ',')) > 0
                       AND ((p.employee_id IS NOT NULL AND TRIM(p.employee_id) <> '')
                            OR (p.employee_name IS NOT NULL AND TRIM(p.employee_name) <> ''))
                     ORDER BY employeeName, p.project_name

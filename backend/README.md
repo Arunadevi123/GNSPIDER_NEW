@@ -52,9 +52,9 @@ CREATE TABLE IF NOT EXISTS portal_users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
-If the database has legacy role names, run `role-based-login-migration.sql` once before deploying. This normalizes authentication roles without copying employee/profile records.
+If the database has legacy role names, run `DB/migrations/role-based-login-migration.sql` once before deploying. This normalizes authentication roles without copying employee/profile records.
 
-Run `workforce-access-migration.sql` once as well before using the workforce endpoints. It adds an employee ID to legacy leave requests and backfills only unambiguous employee-name matches. Unmatched records remain unavailable to employee and manager queries until their IDs are corrected.
+Run `DB/migrations/workforce-access-migration.sql` once as well before using the workforce endpoints. It adds an employee ID to legacy leave requests and backfills only unambiguous employee-name matches. Unmatched records remain unavailable to employee and manager queries until their IDs are corrected.
 
 Then start the backend with your local MySQL credentials in PowerShell:
 

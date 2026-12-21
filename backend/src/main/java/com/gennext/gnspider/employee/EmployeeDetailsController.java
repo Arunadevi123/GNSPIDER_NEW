@@ -1,9 +1,15 @@
 package com.gennext.gnspider.employee;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -176,14 +182,16 @@ public class EmployeeDetailsController {
         }
         if (hasRole(authentication, "ROLE_PROJECT_MANAGER")) {
             return jdbc.queryForList(LIST_SELECT.replace("ORDER BY d.first_name, d.last_name, d.id",
-                    "WHERE EXISTS (SELECT 1 FROM projects p WHERE LOWER(TRIM(p.project_manager)) = LOWER(TRIM(?)) AND (TRIM(p.employee_id) = TRIM(d.employee_id) OR (NULLIF(TRIM(p.employee_id), '') IS NULL AND LOWER(TRIM(p.employee_name)) = LOWER(TRIM(CONCAT_WS(' ', d.first_name, d.last_name)))))) ORDER BY d.first_name, d.last_name, d.id"), ownName);
+                    "WHERE EXISTS (SELECT 1 FROM projects p WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(p.project_manager)), ', ', ',')) > 0 AND (TRIM(p.employee_id) = TRIM(d.employee_id) OR (NULLIF(TRIM(p.employee_id), '') IS NULL AND LOWER(TRIM(p.employee_name)) = LOWER(TRIM(CONCAT_WS(' ', d.first_name, d.last_name)))))) ORDER BY d.first_name, d.last_name, d.id"), ownName);
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have permission to view employee profiles.");
     }
 
     @GetMapping("/directory")
     public List<Map<String, Object>> directory(Authentication authentication) {
-        if (hasRole(authentication, "ROLE_ADMIN") || hasRole(authentication, "ROLE_EMPLOYEE")
+        // Only administrators are told who has resigned.
+        if (hasRole(authentication, "ROLE_ADMIN")) return withWorkStatus(jdbc.queryForList(DIRECTORY_SELECT));
+        if (hasRole(authentication, "ROLE_EMPLOYEE")
                 || hasRole(authentication, "ROLE_MANAGER") || hasRole(authentication, "ROLE_TEAM_MANAGER")) {
             return jdbc.queryForList(DIRECTORY_SELECT);
         }
@@ -194,9 +202,37 @@ public class EmployeeDetailsController {
         }
         if (hasRole(authentication, "ROLE_PROJECT_MANAGER")) {
             return jdbc.queryForList(DIRECTORY_SELECT.replace("ORDER BY d.first_name, d.last_name, d.id",
-                    "WHERE EXISTS (SELECT 1 FROM projects p WHERE LOWER(TRIM(p.project_manager)) = LOWER(TRIM(?)) AND (TRIM(p.employee_id) = TRIM(d.employee_id) OR (NULLIF(TRIM(p.employee_id), '') IS NULL AND LOWER(TRIM(p.employee_name)) = LOWER(TRIM(CONCAT_WS(' ', d.first_name, d.last_name)))))) ORDER BY d.first_name, d.last_name, d.id"), ownName);
+                    "WHERE EXISTS (SELECT 1 FROM projects p WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(p.project_manager)), ', ', ',')) > 0 AND (TRIM(p.employee_id) = TRIM(d.employee_id) OR (NULLIF(TRIM(p.employee_id), '') IS NULL AND LOWER(TRIM(p.employee_name)) = LOWER(TRIM(CONCAT_WS(' ', d.first_name, d.last_name)))))) ORDER BY d.first_name, d.last_name, d.id"), ownName);
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have permission to view the employee directory.");
+    }
+
+    /** Records that an employee resigned. They count as working until their last working day is over. */
+    @PutMapping("/by-employee/{employeeId}/exit")
+    public Map<String, Object> markResigned(@PathVariable String employeeId, @RequestBody ExitRequest body,
+            Authentication authentication) {
+        requireAdmin(authentication);
+        Integer found = jdbc.queryForObject("SELECT COUNT(*) FROM employee_details WHERE TRIM(employee_id) = TRIM(?)",
+                Integer.class, employeeId);
+        if (found == null || found == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found.");
+        LocalDate lastDay;
+        try {
+            lastDay = LocalDate.parse(body.lastWorkingDay() == null ? "" : body.lastWorkingDay().trim());
+        } catch (DateTimeParseException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid last working day.");
+        }
+        jdbc.update("""
+                INSERT INTO employee_exits (employee_id, last_working_day, updated_by) VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE last_working_day = VALUES(last_working_day), updated_by = VALUES(updated_by)
+                """, employeeId.trim(), lastDay.toString(), authentication.getName());
+        return Map.of("status", workStatus(lastDay), "lastWorkingDay", lastDay.toString());
+    }
+
+    /** Undoes a resignation, for a mistake or someone who came back. */
+    @DeleteMapping("/by-employee/{employeeId}/exit")
+    public void markWorking(@PathVariable String employeeId, Authentication authentication) {
+        requireAdmin(authentication);
+        jdbc.update("DELETE FROM employee_exits WHERE employee_id = ?", employeeId.trim());
     }
 
     @GetMapping("/{recordId}")
@@ -243,6 +279,32 @@ public class EmployeeDetailsController {
         return authorizedDetails(jdbc.queryForList(DETAIL_SELECT + " WHERE d.id = ?", recordId), authentication);
     }
 
+    public record ExitRequest(String lastWorkingDay) {}
+
+    private List<Map<String, Object>> withWorkStatus(List<Map<String, Object>> rows) {
+        Map<String, LocalDate> exits = new HashMap<>();
+        jdbc.query("SELECT employee_id, DATE_FORMAT(last_working_day, '%Y-%m-%d') AS last_day FROM employee_exits", rs -> {
+            exits.put(rs.getString("employee_id").trim().toLowerCase(Locale.ROOT), LocalDate.parse(rs.getString("last_day")));
+        });
+        rows.forEach(row -> {
+            Object id = row.get("employeeId");
+            LocalDate lastDay = id == null ? null : exits.get(id.toString().trim().toLowerCase(Locale.ROOT));
+            row.put("status", workStatus(lastDay));
+            row.put("lastWorkingDay", lastDay == null ? null : lastDay.toString());
+        });
+        return rows;
+    }
+
+    private static String workStatus(LocalDate lastDay) {
+        return lastDay != null && lastDay.isBefore(LocalDate.now(ZoneId.of("Asia/Kolkata"))) ? "Resigned" : "Working";
+    }
+
+    private void requireAdmin(Authentication authentication) {
+        if (!hasRole(authentication, "ROLE_ADMIN")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only administrators can change who has resigned.");
+        }
+    }
+
     private Object normalizeValue(String field, Object value) {
         if (value == null) return null;
         String text = value.toString().trim();
@@ -282,7 +344,7 @@ public class EmployeeDetailsController {
     private boolean isAssignedProjectMember(Map<String, Object> employee, String managerName) {
         return !jdbc.queryForList("""
                 SELECT 1 FROM projects p
-                WHERE LOWER(TRIM(p.project_manager)) = LOWER(TRIM(?))
+                WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(p.project_manager)), ', ', ',')) > 0
                   AND (TRIM(p.employee_id) = TRIM(?) OR
                        (NULLIF(TRIM(p.employee_id), '') IS NULL AND LOWER(TRIM(p.employee_name)) = LOWER(TRIM(?))))
                 LIMIT 1

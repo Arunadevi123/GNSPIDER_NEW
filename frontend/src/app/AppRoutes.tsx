@@ -31,6 +31,7 @@ const TicketSummaryPage = lazy(() => import('../modules/tickets/TicketSummaryPag
 const PmsPage = lazy(() => import('../modules/performance/PmsPage'));
 const PmsReportPage = lazy(() => import('../modules/performance/PmsReportPage'));
 const ReleaseNotesPage = lazy(() => import('../modules/settings/ReleaseNotesPage'));
+const MyAttendancePage = lazy(() => import('../modules/attendance/MyAttendancePage'));
 const AttendanceRequestPage = lazy(() => import('../modules/attendance/AttendanceRequestPage'));
 const DailyAttendanceTrackerPage = lazy(() => import('../modules/attendance/DailyAttendanceTrackerPage'));
 const AttendanceSummaryPage = lazy(() => import('../modules/attendance/AttendanceSummaryPage'));
@@ -46,6 +47,9 @@ const OnboardingPage = lazy(() => import('../modules/employees/OnboardingPage'))
 const ProjectAccessPage = lazy(() => import('../modules/projects/ProjectAccessPage'));
 const ResourceUtilizationPage = lazy(() => import('../modules/projects/ResourceUtilizationPage'));
 const ExecutionPlanPage = lazy(() => import('../modules/projects/ExecutionPlanPage'));
+const ProjectActivityPage = lazy(() => import('../modules/projectTasks/ProjectActivityPage'));
+const ProjectViewActivityPage = lazy(() => import('../modules/projectTasks/ProjectViewActivityPage'));
+const ProjectTrackingPage = lazy(() => import('../modules/projectTasks/ProjectTrackingPage'));
 const ReportingStructurePage = lazy(() => import('../modules/employees/ReportingStructurePage'));
 import { useAuth } from '../contexts/useAuth';
 
@@ -63,15 +67,15 @@ function ProtectedLayout() {
   const home = '/dashboard';
   const rolePages: Record<string, string[]> = {
     EMPLOYEE: [
-      '/dashboard', '/profile', '/employees', '/create-ticket', '/announcements', '/policies', '/create-ticket', '/attendance', '/holidays', '/leave', '/wfh-request',
+      '/dashboard', '/profile', '/employees', '/create-ticket', '/announcements', '/policies', '/create-ticket', '/attendance', '/holidays', '/leave', '/wfh-request', '/attendance-request',
       '/leave-summary', '/wfh-summary', '/tickets', '/ticket-summary', '/performance', '/dsr-summary',
       '/reports', '/settings', '/manage-release-notes', '/projects', '/resource-request', '/recruitment-report', '/job-opportunity',
-      '/employee-referrals', '/interview-process',
+      '/employee-referrals', '/interview-process', '/project-view-activity', '/project-tracking',
     ],
-    HR: ['/dashboard', '/profile', '/create-ticket', '/tickets', '/ticket-summary', '/employee-profile', '/profile-change-approvals', '/holidays', '/leave', '/wfh-request', '/leave-lop', '/leave-summary', '/wfh-summary', '/tickets', '/ticket-summary', '/announcements', '/policies', '/manage-release-notes'],
-    MANAGER: ['/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/employees', '/employee-profile', '/leave-approvals', '/wfh-approvals', '/wfh-summary', '/holidays', '/leave-lop', '/projects', '/project-execution-plan', '/project-utilization', '/reporting-structure', '/announcements', '/policies', '/dsr', '/reports', '/dsr-summary', '/resource-request', '/job-opportunity', '/recruitment-report', '/manage-release-notes'],
-    TEAM_MANAGER: ['/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/projects', '/project-execution-plan', '/project-utilization', '/dsr-summary', '/leave-approvals', '/wfh-approvals', '/leave-lop', '/leave-summary', '/wfh-summary', '/reports', '/reporting-structure', '/tickets', '/ticket-summary', '/performance', '/employees', '/employee-profile', '/manage-release-notes', '/resource-request', '/recruitment-report'],
-    PROJECT_MANAGER: ['/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/leave-lop', '/projects', '/project-execution-plan', '/project-utilization', '/reporting-structure', '/announcements', '/policies', '/dsr', '/reports', '/dsr-summary', '/resource-request', '/job-opportunity', '/recruitment-report'],
+    HR: ['/dashboard', '/profile', '/create-ticket', '/tickets', '/ticket-summary', '/employee-profile', '/profile-change-approvals', '/holidays', '/leave', '/wfh-request', '/leave-lop', '/leave-summary', '/wfh-summary', '/tickets', '/ticket-summary', '/announcements', '/policies', '/manage-release-notes', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
+    MANAGER: ['/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/employees', '/employee-profile', '/leave-approvals', '/wfh-approvals', '/wfh-summary', '/holidays', '/leave-lop', '/projects', '/project-execution-plan', '/project-utilization', '/reporting-structure', '/announcements', '/policies', '/dsr', '/reports', '/dsr-summary', '/resource-request', '/job-opportunity', '/recruitment-report', '/manage-release-notes', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
+    TEAM_MANAGER: ['/project-activity', '/project-view-activity', '/project-tracking', '/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/projects', '/project-execution-plan', '/project-utilization', '/dsr-summary', '/leave-approvals', '/wfh-approvals', '/leave-lop', '/leave-summary', '/wfh-summary', '/reports', '/reporting-structure', '/tickets', '/ticket-summary', '/performance', '/employees', '/employee-profile', '/manage-release-notes', '/resource-request', '/recruitment-report', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
+    PROJECT_MANAGER: ['/project-activity', '/project-view-activity', '/project-tracking', '/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/leave-lop', '/projects', '/project-execution-plan', '/project-utilization', '/reporting-structure', '/announcements', '/policies', '/dsr', '/reports', '/dsr-summary', '/resource-request', '/job-opportunity', '/recruitment-report', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
   };
   if (user.role !== 'ADMIN') {
     const allowed = (rolePages[user.role] ?? []).some(
@@ -142,15 +146,19 @@ export default function AppRoutes() {
         <Route path="/profile" element={<ProfileRoute />} />
         <Route path="/profile-change-approvals" element={<HrOrAdmin><ProfileChangeApprovalsPage /></HrOrAdmin>} />
         <Route path="/projects" element={<ProjectAccessPage />} />
+        <Route path="/project-activity" element={<ProjectActivityPage />} />
+        <Route path="/project-view-activity" element={<ProjectViewActivityPage />} />
+        <Route path="/project-tracking" element={<ProjectTrackingPage />} />
         <Route path="/project-utilization" element={<ResourceUtilizationPage />} />
         <Route path="/employee-profile/:employeeId" element={<EmployeeProfilePage />} />
         <Route path="/reporting-structure" element={<ReportingStructurePage />} />
         <Route path="/settings" element={<ReleaseNotesPage />} />
         <Route path="/manage-release-notes" element={<ReleaseNotesPage />} />
-        <Route path="/attendance" element={<AttendanceRequestPage />} />
+        <Route path="/attendance" element={<MyAttendancePage />} />
+        <Route path="/attendance-request" element={<AttendanceRequestPage />} />
         <Route path="/attendance-daily-tracker" element={<DailyAttendanceTrackerPage />} />
         <Route path="/attendance-summary" element={<AttendanceSummaryPage />} />
-        <Route path="/attendance-master" element={<AttendanceMasterPage />} />
+        <Route path="/attendance-master" element={<AdminOnly><AttendanceMasterPage /></AdminOnly>} />
         <Route path="/resource-request" element={<ResourceRequestPage />} />
         <Route path="/job-opportunity" element={<JobOpportunityPage />} />
         <Route path="/employee-referrals" element={<EmployeeReferralsPage />} />
@@ -165,6 +173,11 @@ export default function AppRoutes() {
     </Routes>
     </Suspense>
   );
+}
+
+function AdminOnly({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return user?.role === 'ADMIN' ? <>{children}</> : <Navigate to="/attendance" replace />;
 }
 
 function HrOrAdmin({ children }: { children: ReactNode }) {

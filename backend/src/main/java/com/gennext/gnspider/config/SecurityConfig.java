@@ -64,6 +64,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/employee-profile-change-requests", "/api/employee-profile-change-requests/**").hasAnyRole("ADMIN", "HR", "EMPLOYEE")
                         .requestMatchers("/api/projects/assigned").hasAnyRole("ADMIN", "PROJECT_MANAGER", "MANAGER", "TEAM_MANAGER", "EMPLOYEE")
                         .requestMatchers("/api/projects/*/team").hasAnyRole("ADMIN", "PROJECT_MANAGER", "MANAGER", "TEAM_MANAGER")
+                        .requestMatchers("/api/project-tasks/**").hasAnyRole("ADMIN", "MANAGER", "TEAM_MANAGER", "PROJECT_MANAGER", "EMPLOYEE")
                         .requestMatchers("/api/holidays/**").hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_MANAGER", "PROJECT_MANAGER", "EMPLOYEE")
                         .requestMatchers("/api/settings/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/workforce/leave-lop-report").hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_MANAGER", "PROJECT_MANAGER")
