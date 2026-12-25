@@ -1,5 +1,7 @@
 package com.gennext.gnspider.employee;
 
+import com.gennext.gnspider.auth.CurrentUser;
+
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
@@ -170,7 +172,8 @@ public class EmployeeDetailsController {
 
     @GetMapping
     public List<Map<String, Object>> list(Authentication authentication) {
-        if (hasRole(authentication, "ROLE_ADMIN")) return jdbc.queryForList(LIST_SELECT);
+        // HR sees every employee's details (view only), like admins.
+        if (hasRole(authentication, "ROLE_ADMIN") || hasRole(authentication, "ROLE_HR")) return jdbc.queryForList(LIST_SELECT);
         String ownName = currentName(authentication);
         if (hasRole(authentication, "ROLE_EMPLOYEE")) {
             return jdbc.queryForList(LIST_SELECT.replace("ORDER BY d.first_name, d.last_name, d.id",
@@ -189,8 +192,8 @@ public class EmployeeDetailsController {
 
     @GetMapping("/directory")
     public List<Map<String, Object>> directory(Authentication authentication) {
-        // Only administrators are told who has resigned.
-        if (hasRole(authentication, "ROLE_ADMIN")) return withWorkStatus(jdbc.queryForList(DIRECTORY_SELECT));
+        // Only administrators and HR are told who has resigned.
+        if (hasRole(authentication, "ROLE_ADMIN") || hasRole(authentication, "ROLE_HR")) return withWorkStatus(jdbc.queryForList(DIRECTORY_SELECT));
         if (hasRole(authentication, "ROLE_EMPLOYEE")
                 || hasRole(authentication, "ROLE_MANAGER") || hasRole(authentication, "ROLE_TEAM_MANAGER")) {
             return jdbc.queryForList(DIRECTORY_SELECT);
@@ -252,7 +255,7 @@ public class EmployeeDetailsController {
     public Map<String, Object> update(@PathVariable int recordId, @RequestBody Map<String, Object> changes,
             Authentication authentication) {
         boolean employee = authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_EMPLOYEE"));
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_EMPLOYEE") || authority.getAuthority().equals("ROLE_HR"));
         if (employee) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "Employees must submit profile changes for HR approval.");
@@ -318,7 +321,7 @@ public class EmployeeDetailsController {
         }
 
         Map<String, Object> employee = result.get(0);
-        boolean admin = hasRole(authentication, "ROLE_ADMIN");
+        boolean admin = hasRole(authentication, "ROLE_ADMIN") || hasRole(authentication, "ROLE_HR");
         boolean self = employee.get("employeeId") != null
                 && employee.get("employeeId").toString().equalsIgnoreCase(authentication.getName());
         boolean manager = (hasRole(authentication, "ROLE_MANAGER") || hasRole(authentication, "ROLE_TEAM_MANAGER"))
@@ -352,6 +355,8 @@ public class EmployeeDetailsController {
     }
 
     private String currentName(Authentication authentication) {
+        String sessionName = CurrentUser.name(authentication);
+        if (sessionName != null) return sessionName;
         return jdbc.query("SELECT name FROM portal_users WHERE employee_id = ?", rs ->
                 rs.next() ? rs.getString("name") : authentication.getName(), authentication.getName());
     }

@@ -6,7 +6,8 @@ import DataTable, { type Column } from '../../components/ui/DataTable';
 import StatusChip, { NameCell } from '../../components/ui/StatusChip';
 import { InsightCard, SmartSearch } from '../../components/ui/smart';
 import { panelSx, panelTitle, understandQuery, type SmartToken } from '../../components/ui/smartKit';
-import GpsLink from './GpsLink';
+import DeviceLocation from './DeviceLocation';
+import LocationPopover from './LocationPopover';
 import { attendanceApi, duration, istNow, modeTone, prettyDate, statusTone, time12, type Tracker, type TrackerPerson } from './attendanceApi';
 
 type Focus = '' | 'Working' | 'Logged Out' | 'Not Logged In';
@@ -77,13 +78,25 @@ export default function DailyAttendanceTrackerPage() {
     { key: 'name', label: 'Employee name', value: (p) => p.employeeName, render: (p) => <NameCell name={p.employeeName} sub={p.designation || undefined} /> },
     { key: 'designation', label: 'Designation', value: (p) => p.designation ?? '', hidden: true },
     { key: 'status', label: 'Status', value: (p) => p.status, render: (p) => <StatusChip label={p.status} tone={statusTone(p.status)} /> },
-    { key: 'location', label: 'Location / mode', value: (p) => `${p.location ?? ''} ${p.mode ?? ''}`, render: (p) => (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, whiteSpace: 'nowrap' }}>
-        <MapPin size={14} color="var(--gn-text-3)" />{p.location || '—'}
-        {p.mode && <Box component="span" sx={{ px: 0.8, py: 0.2, borderRadius: '7px', fontSize: 11, fontWeight: 800, color: modeTone(p.mode), bgcolor: `color-mix(in srgb, ${modeTone(p.mode)} 13%, transparent)` }}>{p.mode === 'Onsite' ? 'CLIENT_SITE' : p.mode.toUpperCase()}</Box>}
-        <GpsLink gps={p.checkInGps} label="Punch-in location" />
-      </Box>) },
-    { key: 'outLocation', label: 'Punch-out location', value: (p) => p.checkOutLocation ?? '', render: (p) => <Box sx={{ whiteSpace: 'nowrap' }}>{p.checkOutLocation || '—'}<GpsLink gps={p.checkOutGps} label="Punch-out location" /></Box> },
+    { key: 'location', label: 'Location / mode', value: (p) => `${p.location ?? ''} ${p.mode ?? ''}`, render: (p) => {
+      const cell = (
+        <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.8, whiteSpace: 'nowrap' }}>
+          <MapPin size={14} color={p.checkInGps ? 'var(--gn-success)' : 'var(--gn-text-3)'} />{p.location || '—'}
+          {p.mode && <Box component="span" sx={{ px: 0.8, py: 0.2, borderRadius: '7px', fontSize: 11, fontWeight: 800, color: modeTone(p.mode), bgcolor: `color-mix(in srgb, ${modeTone(p.mode)} 13%, transparent)` }}>{p.mode === 'Onsite' ? 'CLIENT_SITE' : p.mode.toUpperCase()}</Box>}
+        </Box>);
+      return p.loginTime
+        ? <Tooltip title="Click to see the current location address"><span><LocationPopover title="Punch-in location" entered={p.location} mode={p.mode} time={time12(p.loginTime)} gps={p.checkInGps} address={p.checkInAddress}>{cell}</LocationPopover></span></Tooltip>
+        : cell;
+    } },
+    { key: 'outLocation', label: 'Punch-out location', value: (p) => p.checkOutLocation ?? '', render: (p) => (p.logoutTime
+      ? <LocationPopover title="Punch-out location" entered={p.checkOutLocation} time={time12(p.logoutTime)} gps={p.checkOutGps} address={p.checkOutAddress}>
+          <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.8, whiteSpace: 'nowrap' }}><MapPin size={14} color={p.checkOutGps ? 'var(--gn-success)' : 'var(--gn-text-3)'} />{p.checkOutLocation || '—'}</Box>
+        </LocationPopover>
+      : '—') },
+    { key: 'inCurrent', label: 'Punch-in current location', value: (p) => p.checkInAddress ?? '', hidden: true,
+      render: (p) => (p.loginTime ? <DeviceLocation gps={p.checkInGps} address={p.checkInAddress} label="Punch-in current location" /> : '—') },
+    { key: 'outCurrent', label: 'Punch-out current location', value: (p) => p.checkOutAddress ?? '', hidden: true,
+      render: (p) => (p.logoutTime ? <DeviceLocation gps={p.checkOutGps} address={p.checkOutAddress} label="Punch-out current location" /> : '—') },
     { key: 'in', label: 'Punch in', value: (p) => time12(p.loginTime), render: (p) => (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: p.late ? 'var(--gn-warning)' : 'inherit' }}>
         <Clock size={13} />{time12(p.loginTime)}{p.late && <Tooltip title={`After ${data?.settings.lateAfter ?? '09:45'} IST`}><Box component="span" sx={{ fontSize: 10.5, fontWeight: 800 }}>LATE</Box></Tooltip>}

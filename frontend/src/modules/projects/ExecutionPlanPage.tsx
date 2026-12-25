@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import ProjectActivityPage from '../projectTasks/ProjectActivityPage';
+import type { ProjectTask } from '../projectTasks/projectTaskApi';
 import { Alert, Autocomplete, Avatar, Box, Button, Chip, CircularProgress, Dialog, IconButton, InputBase, MenuItem, Skeleton, TextField, Tooltip, Typography } from '@mui/material';
 import {
   AlarmClock, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Columns3, Copy, Flag, GanttChart, Pencil,
@@ -49,9 +51,12 @@ export default function ExecutionPlanPage() {
   const [directory, setDirectory] = useState<string[]>([]);
   const [editing, setEditing] = useState<Activity | null>(null);
   const [confirmLeave, setConfirmLeave] = useState<number | null>(null);
+  /** The chosen project's tasks (from the Project activity table below), counted in the summary when there is no plan. */
+  const [projectTasks, setProjectTasks] = useState<ProjectTask[]>([]);
+  const takeTasks = useCallback((list: ProjectTask[]) => setProjectTasks(list), []);
 
   useEffect(() => {
-    projectApi.assigned()
+    projectApi.mine()
       .then((items) => {
         const sorted = [...items].sort((a, b) => String(a.projectId ?? '').localeCompare(String(b.projectId ?? ''), undefined, { numeric: true }));
         setProjects(sorted);
@@ -64,7 +69,7 @@ export default function ExecutionPlanPage() {
 
   useEffect(() => {
     if (selectedId == null) return;
-    setPlanLoading(true); setError(''); setNotice(''); setFocus(''); setQuery('');
+    setPlanLoading(true); setError(''); setNotice(''); setFocus(''); setQuery(''); setProjectTasks([]);
     projectApi.executionPlan(selectedId)
       .then((p) => { setPlan(p); setRows((p.activities ?? []).map(withKey)); setDirty(false); })
       .catch((e: unknown) => { setPlan(null); setRows([]); setError(e instanceof Error ? e.message : 'Unable to load the execution plan.'); })
@@ -74,6 +79,8 @@ export default function ExecutionPlanPage() {
   const project = projects.find((p) => p.id === selectedId);
   const projIndex = projects.findIndex((p) => p.id === selectedId);
   const managerName = plan?.projectManager || project?.projectManager || '';
+  /** Project Activity (giving project tasks to the team) is part of this page for these roles. */
+  const canAssignActivity = ['ADMIN', 'PROJECT_MANAGER', 'TEAM_MANAGER'].includes(user?.role ?? '');
   const canEdit = user?.role === 'ADMIN' || (['PROJECT_MANAGER', 'TEAM_MANAGER', 'MANAGER'].includes(user?.role ?? '') && splitManagers(managerName).some((name) => name.toLowerCase() === (user?.name ?? '').trim().toLowerCase()));
   const switchProject = (id: number) => { if (dirty) setConfirmLeave(id); else setSelectedId(id); };
 
@@ -95,6 +102,28 @@ export default function ExecutionPlanPage() {
   const verdict = !total ? 'No activities planned yet — add the first one to start tracking.'
     : overdue.length ? `${overdue.length} activit${overdue.length === 1 ? 'y is' : 'ies are'} past due (worst: ${Math.max(...overdue.map(lateBy))} days late). ${progress < elapsed ? 'Progress is behind the calendar.' : ''}`
     : progress >= elapsed ? 'On track — completed work is keeping pace with the calendar.' : 'No overdue items, but completion is behind the calendar.';
+
+  /*
+   * No plan activities yet but tasks were given on the project: the summary counts those tasks instead,
+   * so the cards above and the table below tell the same story.
+   */
+  const taskMode = canAssignActivity && !rows.length && projectTasks.length > 0;
+  const tTotal = projectTasks.length;
+  const tDone = projectTasks.filter((t) => t.status === 'Completed').length;
+  const tOverdue = projectTasks.filter((t) => t.status !== 'Completed' && iso(t.dueDate) && iso(t.dueDate) < today()).length;
+  const tProgress = tTotal ? Math.round((tDone / tTotal) * 100) : 0;
+  const tPeople = [...new Set(projectTasks.map((t) => t.employeeName).filter(Boolean))];
+  const tWorkload = useMemo(() => {
+    const m = new Map<string, number>();
+    projectTasks.filter((t) => t.status !== 'Completed').forEach((t) => m.set(t.employeeName, (m.get(t.employeeName) ?? 0) + loadNum(t.resourceLoading ?? '')));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [projectTasks]);
+  const tOverloaded = tWorkload.filter(([, v]) => v > 100);
+  const tVerdict = `${tTotal} task${tTotal === 1 ? '' : 's'} given on this project — ${tDone} completed${tOverdue ? `, ${tOverdue} past due` : ''}.${tProgress < elapsed && tDone < tTotal ? ' Completion is behind the calendar.' : ''}`;
+  const projectMilestones = (() => { try { const list: unknown = JSON.parse(project?.milestonesJson || '[]'); return Array.isArray(list) ? list.length : 0; } catch { return 0; } })();
+  const sum = taskMode
+    ? { verdict: tVerdict, progress: tProgress, done: tDone, total: tTotal, overdue: tOverdue, workload: tWorkload, overloaded: tOverloaded }
+    : { verdict, progress, done, total, overdue: overdue.length, workload, overloaded };
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -123,10 +152,6 @@ export default function ExecutionPlanPage() {
     const base = (plan?.projectName || project?.projectName || 'ACT').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase();
     const n = rows.filter((r) => r.milestoneNumber === ms).length + 1;
     return `${base}-M${ms || 0}-${String(n).padStart(3, '0')}`;
-  };
-  const newActivity = (): Activity => {
-    const ms = msOptions.length ? msOptions[msOptions.length - 1][0] : '1';
-    return withKey({ milestoneNumber: ms, milestoneName: msOptions.find(([n]) => n === ms)?.[1] ?? '', activityId: suggestId(ms), activity: '', teamMember: '', deliverable: '', startDate: today(), endDate: addDays(today(), 14), resourceLoading: '50%', delay: '0 Days', activityStatus: 'Open' });
   };
   const commit = (a: Activity) => {
     const fixed = { ...a, delay: isOverdue(a) ? `${lateBy(a)} Days` : a.delay || '0 Days' };
@@ -195,9 +220,9 @@ export default function ExecutionPlanPage() {
       <Box sx={{ ...panelSx, mb: 2.4, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.3fr 1fr' }, gap: 3, alignItems: 'center' }}>
         <Box>
           <Typography sx={panelTitle}><Wand2 size={14} /> Plan health</Typography>
-          <Typography sx={{ fontSize: 17, fontWeight: 750, lineHeight: 1.4 }}>{planLoading ? 'Reading the plan…' : verdict}</Typography>
+          <Typography sx={{ fontSize: 17, fontWeight: 750, lineHeight: 1.4 }}>{planLoading ? 'Reading the plan…' : sum.verdict}</Typography>
           <Box sx={{ mt: 2, display: 'grid', gap: 1 }}>
-            {[['Work completed', progress, 'var(--gn-gradient)'], ['Calendar elapsed', elapsed, 'var(--gn-border-strong)']].map(([l, v, bg]) => (
+            {[['Work completed', sum.progress, 'var(--gn-gradient)'], ['Calendar elapsed', elapsed, 'var(--gn-border-strong)']].map(([l, v, bg]) => (
               <Box key={l as string} sx={{ display: 'grid', gridTemplateColumns: '130px 1fr 44px', alignItems: 'center', gap: 1.2 }}>
                 <Typography sx={{ fontSize: 13, fontWeight: 700, color: 'var(--gn-text-2)' }}>{l}</Typography>
                 <Box sx={{ height: 10, borderRadius: 9, bgcolor: 'var(--gn-surface-3)', overflow: 'hidden' }}><Box sx={{ width: `${v}%`, height: '100%', borderRadius: 9, background: bg as string, transition: 'width .7s ease' }} /></Box>
@@ -207,7 +232,7 @@ export default function ExecutionPlanPage() {
           </Box>
         </Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1.2 }}>
-          {[['Start', fmt(pStart)], ['End', fmt(pEnd)], ['Manager', managerName || '—'], ['Milestones', String(msOptions.length || plan?.milestones || '—').replace('undefined', '—')]].map(([l, v]) => (
+          {[['Start', fmt(pStart)], ['End', fmt(pEnd)], ['Manager', managerName || '—'], ['Milestones', String(msOptions.length || plan?.milestones || projectMilestones || '—').replace('undefined', '—')]].map(([l, v]) => (
             <Box key={l} sx={{ p: 1.4, borderRadius: '14px', bgcolor: 'var(--gn-surface-2)' }}>
               <Typography sx={{ fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-3)', textTransform: 'uppercase', letterSpacing: '.06em' }}>{l}</Typography>
               <Typography noWrap title={v} sx={{ fontWeight: 800, fontSize: 15 }}>{planLoading ? '…' : v}</Typography>
@@ -217,14 +242,17 @@ export default function ExecutionPlanPage() {
       </Box>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)', lg: 'repeat(4,1fr)' }, gap: 1.6, mb: 2.4 }}>
-        <InsightCard icon={CheckCircle2} tone="var(--gn-success)" title={`${done} of ${total} completed`} detail={`${progress}% of planned activities`} active={focus === 'done'} onClick={() => setFocus((f) => (f === 'done' ? '' : 'done'))} />
-        <InsightCard icon={AlarmClock} tone="var(--gn-danger)" title={`${overdue.length} overdue`} detail="Past end date and not completed" active={focus === 'overdue'} onClick={() => setFocus((f) => (f === 'overdue' ? '' : 'overdue'))} />
-        <InsightCard icon={UserX} tone="var(--gn-warning)" title={`${unassigned.length} unassigned`} detail="No team member yet" active={focus === 'unassigned'} onClick={() => setFocus((f) => (f === 'unassigned' ? '' : 'unassigned'))} />
-        <InsightCard icon={TrendingUp} tone="var(--gn-t4, var(--gn-primary))" title={overloaded.length ? `${overloaded.length} over 100% loaded` : 'Load is balanced'} detail={overloaded.length ? overloaded.slice(0, 2).map(([p, v]) => `${p.split(' ')[0]} ${v}%`).join(' · ') : workload[0] ? `Busiest: ${workload[0][0]} (${workload[0][1]}%)` : 'No open work'} />
+        {/* Clicking Completed / Overdue also filters the Project activity table when the summary counts tasks. */}
+        <InsightCard icon={CheckCircle2} tone="var(--gn-success)" title={`${sum.done} of ${sum.total} completed`} detail={`${sum.progress}% of ${taskMode ? 'assigned tasks' : 'planned activities'}`} active={focus === 'done'} onClick={() => setFocus((f) => (f === 'done' ? '' : 'done'))} />
+        <InsightCard icon={AlarmClock} tone="var(--gn-danger)" title={`${sum.overdue} overdue`} detail="Past end date and not completed" active={focus === 'overdue'} onClick={() => setFocus((f) => (f === 'overdue' ? '' : 'overdue'))} />
+        {taskMode
+          ? <InsightCard icon={Users} tone="var(--gn-warning)" title={`${tPeople.length} team member${tPeople.length === 1 ? '' : 's'}`} detail={tPeople.slice(0, 2).join(', ') + (tPeople.length > 2 ? ` +${tPeople.length - 2}` : '')} />
+          : <InsightCard icon={UserX} tone="var(--gn-warning)" title={`${unassigned.length} unassigned`} detail="No team member yet" active={focus === 'unassigned'} onClick={() => setFocus((f) => (f === 'unassigned' ? '' : 'unassigned'))} />}
+        <InsightCard icon={TrendingUp} tone="var(--gn-t4, var(--gn-primary))" title={sum.overloaded.length ? `${sum.overloaded.length} over 100% loaded` : 'Load is balanced'} detail={sum.overloaded.length ? sum.overloaded.slice(0, 2).map(([p, v]) => `${p.split(' ')[0]} ${v}%`).join(' · ') : sum.workload[0] ? `Busiest: ${sum.workload[0][0]} (${sum.workload[0][1]}%)` : 'No open work'} />
       </Box>
 
-      {/* Toolbar */}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.2, mb: 1.8 }}>
+      {/* Toolbar (for the plan); hidden when the project's tasks fill the box, which bring their own. */}
+      {!(canAssignActivity && project && !rows.length && !planLoading) && <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.2, mb: 1.8 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: '1 1 260px', maxWidth: 420, height: 42, px: 1.4, borderRadius: '12px', border: '1px solid var(--gn-border)', bgcolor: 'var(--gn-surface)' }}>
           <Search size={16} color="var(--gn-text-3)" />
           <InputBase value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search activity, person, deliverable…" fullWidth sx={{ fontSize: 14 }} />
@@ -236,14 +264,16 @@ export default function ExecutionPlanPage() {
           ))}
         </Box>
         <Box sx={{ flex: 1 }} />
-        {canEdit && <Button variant="outlined" startIcon={<Plus size={16} />} onClick={() => setEditing(newActivity())} disabled={selectedId == null}>Add activity</Button>}
-      </Box>
+      </Box>}
 
-      {planLoading ? <Skeleton variant="rounded" height={320} sx={{ borderRadius: '22px' }} /> : view === 'table' ? (
+      {/* No plan activities yet: the project's tasks and Assign task take this place (no separate empty box). */}
+      {planLoading ? <Skeleton variant="rounded" height={320} sx={{ borderRadius: '22px' }} /> : canAssignActivity && project && !rows.length ? (
+        <ProjectActivityPage embedded projectRef={project.id} onTasks={takeTasks} focus={focus === 'done' || focus === 'overdue' ? focus : ''} />
+      ) : view === 'table' ? (
         <DataTable rows={shown} columns={columns} exportName={`execution-plan-${project?.projectId ?? ''}`} getKey={(r) => r.key}
           filters={[{ key: 'ms', label: 'Milestone', value: (r) => `M${r.milestoneNumber} ${r.milestoneName ?? ''}` }, { key: 'status', label: 'Status', value: (r) => r.activityStatus || 'Open' }]}
           rowActions={(r) => <Tooltip title={canEdit ? 'Edit' : 'View'}><IconButton size="small" onClick={() => setEditing(r)}><Pencil size={16} /></IconButton></Tooltip>}
-          emptyTitle="No activities" emptyAction={canEdit ? <Button variant="contained" startIcon={<Plus size={16} />} onClick={() => setEditing(newActivity())}>Add activity</Button> : undefined} />
+          emptyTitle="No activities" />
       ) : view === 'board' ? (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: `repeat(${STATUSES.length}, minmax(0,1fr))` }, gap: 1.6 }}>
           {STATUSES.map((s) => {
@@ -263,7 +293,6 @@ export default function ExecutionPlanPage() {
               <ClipboardList size={36} color="var(--gn-primary)" />
               <Typography sx={{ mt: 1, fontWeight: 800, fontSize: 18 }}>{rows.length ? 'Nothing matches' : 'No activities planned yet'}</Typography>
               <Typography sx={{ color: 'var(--gn-text-3)', mb: 2 }}>{rows.length ? 'Clear the search or the selected card.' : 'Break the project into milestones and activities.'}</Typography>
-              {canEdit && !rows.length && <Button variant="contained" startIcon={<Plus size={16} />} onClick={() => setEditing(newActivity())}>Add first activity</Button>}
             </Box>
           ) : (
             <>
@@ -328,6 +357,11 @@ export default function ExecutionPlanPage() {
           suggestId={suggestId} onClose={() => setEditing(null)} onNavigate={setEditing}
           onSave={(a, next) => { commit(a); setEditing(next ?? null); }} onDelete={() => remove(editing.key)}
           onDuplicate={(a) => { const copy = withKey({ ...a, activityId: suggestId(a.milestoneNumber ?? ''), activityStatus: 'Open' }); commit(copy); setEditing(copy); }} />
+      )}
+
+      {/* With plan activities, the project's tasks and Assign task follow straight after the plan. */}
+      {canAssignActivity && project && rows.length > 0 && !planLoading && (
+        <Box sx={{ mt: 2.4 }}><ProjectActivityPage embedded projectRef={project.id} onTasks={takeTasks} /></Box>
       )}
 
       <Dialog open={confirmLeave != null} onClose={() => setConfirmLeave(null)} maxWidth="xs" fullWidth slotProps={{ paper: { sx: { borderRadius: '22px' } } }}>

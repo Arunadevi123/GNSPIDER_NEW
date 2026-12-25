@@ -1,6 +1,6 @@
-import { useState, type ChangeEvent, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react';
+import { useState, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react';
 import { Alert, Box, Button, CircularProgress, Collapse, Dialog, IconButton, MenuItem, Switch, TextField, Tooltip, Typography } from '@mui/material';
-import { CalendarDays, Check, ClipboardList, Clock, FolderKanban, Minus, Plus, ShieldAlert, Sparkles, UserRound, X } from 'lucide-react';
+import { CalendarDays, Check, ClipboardList, Clock, FolderKanban, Lock, ShieldAlert, Sparkles, UserRound, X } from 'lucide-react';
 
 export interface DsrDraft {
   date: string; project: string; projectTask: string; manualTask: boolean; summary: string; priority: string;
@@ -15,18 +15,26 @@ interface DsrFormDialogProps {
   projects: string[];
   tasks: string[];
   manager: string;
+  /** Hours from attendance for the report date: undefined while loading, null when there is no punch-in. */
+  attendanceHours?: number | null;
+  /** LEAVE / NOT_PUNCHED_IN block the report: a day with no punch-in is leave. */
+  attendanceStatus?: 'PRESENT' | 'NOT_PUNCHED_IN' | 'LEAVE' | 'NOT_TRACKED';
   error?: string;
   onProjectChange: (project: string) => void;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 }
 
-const SUPPORT_TYPES = ['Onsite', 'Offsite', 'Onsite (out of Bangalore)', 'Remote'];
+/** Where the work was done; saved as the DSR's support type. */
+const SUPPORT_TYPES = ['Bangalore', 'Pune', 'Client location', 'Remote'];
 const PRIORITIES: { value: string; tone: string }[] = [
   { value: 'Low', tone: 'var(--gn-success)' },
   { value: 'Medium', tone: 'var(--gn-warning)' },
   { value: 'High', tone: 'var(--gn-danger)' },
 ];
+
+/** Most work hours a DSR day can carry; the same number goes on the timesheet. */
+export const MAX_DSR_HOURS = 9;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -65,7 +73,7 @@ function Pill({ active, onClick, children, tone = 'var(--gn-primary)' }: { activ
 }
 
 /** Redesigned add / edit DSR form: grouped sections, quick picks, live completeness. */
-export default function DsrFormDialog({ open, editing, draft, setDraft, projects, tasks, manager, error, onProjectChange, onClose, onSubmit }: DsrFormDialogProps) {
+export default function DsrFormDialog({ open, editing, draft, setDraft, projects, tasks, manager, attendanceHours, attendanceStatus, error, onProjectChange, onClose, onSubmit }: DsrFormDialogProps) {
   const [saving, setSaving] = useState(false);
   const [riskOpen, setRiskOpen] = useState(false);
   const showRisk = riskOpen || Boolean(draft.risk || draft.riskDescription);
@@ -73,18 +81,20 @@ export default function DsrFormDialog({ open, editing, draft, setDraft, projects
 
   const required = [
     { label: 'Date', done: Boolean(draft.date) },
-    { label: 'Hours', done: Number(draft.hours) > 0 },
+    { label: 'Hours', done: Number(draft.hours) > 0 && Number(draft.hours) <= MAX_DSR_HOURS },
     { label: 'Project', done: Boolean(draft.project) },
     { label: 'Summary', done: draft.summary.trim().length > 0 },
   ];
   const doneCount = required.filter((r) => r.done).length;
   const hours = Number(draft.hours) || 0;
   const today = isoDay(new Date());
+  // Hours come only from attendance: no submitting while they load, on a leave day, or with no hours.
+  const blockedByAttendance = attendanceHours === undefined || attendanceStatus === 'LEAVE' || attendanceStatus === 'NOT_PUNCHED_IN' || !(hours > 0);
   const needsManualTask = draft.manualTask || (draft.project !== '' && tasks.length === 0);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || blockedByAttendance) return;
     setSaving(true);
     try { await onSubmit(event); } finally { setSaving(false); }
   };
@@ -111,6 +121,12 @@ export default function DsrFormDialog({ open, editing, draft, setDraft, projects
         {/* Body */}
         <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: { xs: 1.6, sm: 2.4 }, display: 'grid', gap: 1.6 }}>
           {error && <Alert severity="error">{error}</Alert>}
+          {attendanceStatus === 'LEAVE' && (
+            <Alert severity="warning">No punch-in on {draft.date}, so this day is marked as <b>leave</b>. You can’t file a DSR for it. If you did work that day, raise an attendance correction first.</Alert>
+          )}
+          {attendanceStatus === 'NOT_PUNCHED_IN' && (
+            <Alert severity="info">You haven’t punched in today. Punch in first — your work hours are taken from your attendance.</Alert>
+          )}
 
           <Section icon={<CalendarDays size={16} />} title="When & how long">
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.1fr 1fr 1fr' }, gap: 2 }}>
@@ -122,16 +138,33 @@ export default function DsrFormDialog({ open, editing, draft, setDraft, projects
                 </Box>
               </Box>
               <Box>
-                <Typography component="label" sx={{ display: 'flex', alignItems: 'center', gap: 0.6, fontSize: 12.5, fontWeight: 700, color: 'var(--gn-text-2)', mb: 0.8 }}><Clock size={13} /> Work hours *</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', height: 56, borderRadius: '12px', border: '1px solid var(--gn-border-strong)', bgcolor: 'var(--gn-surface)', overflow: 'hidden' }}>
-                  <IconButton aria-label="Decrease hours" onClick={() => set('hours', String(Math.max(0, hours - 0.5)))} sx={{ height: '100%', borderRadius: 0, px: 1.6, color: 'var(--gn-primary-strong)' }}><Minus size={17} /></IconButton>
-                  <Box component="input" type="number" required value={draft.hours} onChange={(e: ChangeEvent<HTMLInputElement>) => set('hours', e.target.value)} min={0} max={24} step={0.5} aria-label="Work hours"
-                    sx={{ flex: 1, minWidth: 0, height: '100%', border: 0, outline: 0, textAlign: 'center', fontFamily: 'inherit', fontSize: 22, fontWeight: 800, color: 'var(--gn-text)', bgcolor: 'transparent', MozAppearance: 'textfield', '&::-webkit-inner-spin-button, &::-webkit-outer-spin-button': { WebkitAppearance: 'none', m: 0 } }} />
-                  <IconButton aria-label="Increase hours" onClick={() => set('hours', String(Math.min(24, hours + 0.5)))} sx={{ height: '100%', borderRadius: 0, px: 1.6, color: 'var(--gn-primary-strong)' }}><Plus size={17} /></IconButton>
-                </Box>
-                <Box sx={{ display: 'flex', gap: 0.8, mt: 1 }}>
-                  {['4', '8', '9'].map((h) => <Pill key={h} active={draft.hours === h} onClick={() => set('hours', h)}>{h}h</Pill>)}
-                </Box>
+                <Typography component="label" sx={{ display: 'flex', alignItems: 'center', gap: 0.6, fontSize: 12.5, fontWeight: 700, color: 'var(--gn-text-2)', mb: 0.8 }}><Clock size={13} /> Work hours</Typography>
+                {(() => {
+                  // The box shows the attendance hours, or Leave when there is no punch-in that day.
+                  const loading = attendanceHours === undefined;
+                  const notPunched = !loading && !(hours > 0) && attendanceStatus === 'NOT_PUNCHED_IN';
+                  const leave = !loading && !(hours > 0) && !notPunched;
+                  const tone = leave ? 'var(--gn-warning)' : 'var(--gn-text)';
+                  return (
+                    <Box aria-label={leave ? 'Leave' : 'Work hours (from attendance)'}
+                      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, height: 56, borderRadius: '12px', border: '1.5px solid', borderColor: leave ? 'var(--gn-warning)' : 'var(--gn-border)', bgcolor: leave ? 'color-mix(in srgb, var(--gn-warning) 12%, transparent)' : 'var(--gn-surface-2)' }}>
+                      {loading
+                        ? <CircularProgress size={18} />
+                        : <Typography sx={{ fontSize: notPunched ? 15 : 22, fontWeight: 800, color: notPunched ? 'var(--gn-text-3)' : tone }}>{leave ? 'Leave' : notPunched ? 'Not punched in' : `${hours}h`}</Typography>}
+                      <Tooltip title={leave ? 'No punch-in on this day, so it is marked as leave.' : "Taken from your attendance. It can't be changed here."}>
+                        <Box component="span" sx={{ display: 'inline-flex', color: leave ? 'var(--gn-warning)' : 'var(--gn-text-3)' }}><Lock size={15} /></Box>
+                      </Tooltip>
+                    </Box>
+                  );
+                })()}
+                <Typography sx={{ mt: 0.8, fontSize: 11.5, fontWeight: 600, color: 'var(--gn-text-3)' }}>
+                  {attendanceHours === undefined
+                    ? 'Checking your attendance…'
+                    : attendanceHours === null || attendanceHours <= 0
+                      ? attendanceStatus === 'NOT_PUNCHED_IN' ? 'Punch in first — hours come from attendance' : editing && hours > 0 ? 'Saved hours · no attendance for this day' : 'No punch-in on this day'
+                      : `From attendance: ${Math.round(attendanceHours * 100) / 100}h${attendanceHours > MAX_DSR_HOURS ? ` (max ${MAX_DSR_HOURS}h a day)` : ''}${hours < Math.min(attendanceHours, MAX_DSR_HOURS) - 0.001 ? ' · rest is on your other DSRs' : ''}`}
+                  <Box component="span" sx={{ display: 'block' }}>Can't be edited · goes to your timesheet.</Box>
+                </Typography>
               </Box>
               <Box>
                 <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.6, fontSize: 12.5, fontWeight: 700, color: 'var(--gn-text-2)', mb: 0.8 }}><UserRound size={13} /> Reporting manager</Typography>
@@ -164,8 +197,10 @@ export default function DsrFormDialog({ open, editing, draft, setDraft, projects
                 <TextField required fullWidth autoFocus label="Task name" placeholder="e.g. Pre-prod testing" value={draft.projectTask} onChange={(e) => setDraft((c) => ({ ...c, projectTask: e.target.value, manualTask: true }))} />
               </Collapse>
             </Box>
-            <Typography sx={{ mt: 2, mb: 1, fontSize: 12.5, fontWeight: 700, color: 'var(--gn-text-2)' }}>Support type</Typography>
+            <Typography sx={{ mt: 2, mb: 1, fontSize: 12.5, fontWeight: 700, color: 'var(--gn-text-2)' }}>Work location</Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8 }}>
+              {/* An older entry keeps the value it was saved with. */}
+              {draft.supportType && !SUPPORT_TYPES.includes(draft.supportType) && <Pill active onClick={() => set('supportType', '')}>{draft.supportType}</Pill>}
               {SUPPORT_TYPES.map((t) => <Pill key={t} active={draft.supportType === t} onClick={() => set('supportType', draft.supportType === t ? '' : t)}>{t}</Pill>)}
             </Box>
             <Box sx={{ mt: 2 }}>
@@ -209,7 +244,7 @@ export default function DsrFormDialog({ open, editing, draft, setDraft, projects
             </Typography>
           </Box>
           <Button variant="outlined" onClick={onClose} disabled={saving} sx={{ height: 46, px: 2.6, borderRadius: '13px' }}>Cancel</Button>
-          <Button type="submit" variant="contained" disabled={saving} startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <Check size={18} strokeWidth={2.6} />}
+          <Button type="submit" variant="contained" disabled={saving || blockedByAttendance} startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <Check size={18} strokeWidth={2.6} />}
             sx={{ height: 46, px: 3, borderRadius: '13px', fontSize: 15, fontWeight: 800 }}>
             {saving ? 'Saving…' : editing ? 'Save changes' : 'Submit DSR'}
           </Button>

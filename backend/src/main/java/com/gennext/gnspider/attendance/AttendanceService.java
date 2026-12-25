@@ -38,12 +38,15 @@ public class AttendanceService {
     private static final Logger log = LoggerFactory.getLogger(AttendanceService.class);
     private static final DateTimeFormatter HMS = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    /** Anyone still punched in this many hours after punch-in is punched out automatically (0 turns it off). */
+    private final double autoPunchOutHours;
     private static final String PENDING = "Request Pending";
     private static final String SELECT = """
             SELECT a.id, a.employee_id AS employeeId, a.employee_name AS employeeName,
                    DATE_FORMAT(a.attendance_date, '%Y-%m-%d') AS date, a.login_time AS loginTime, a.logout_time AS logoutTime,
                    TIME_FORMAT(a.work_hours, '%H:%i:%s') AS workHours, a.support_type AS mode, a.work_location AS location,
                    a.check_in_gps AS checkInGps, a.check_out_location AS checkOutLocation, a.check_out_gps AS checkOutGps,
+                   a.check_in_address AS checkInAddress, a.check_out_address AS checkOutAddress,
                    a.remarks AS note, a.edit_status AS status, a.edit_count AS editCount,
                    a.correction_request AS request, a.change_log AS changeLog
             FROM attendance a
@@ -58,7 +61,9 @@ public class AttendanceService {
     public AttendanceService(JdbcTemplate jdbc, ObjectMapper json,
             @Value("${attendance.full-day-hours:8}") double fullDayHours,
             @Value("${attendance.half-day-hours:4}") double halfDayHours,
-            @Value("${attendance.late-after:09:45}") String lateAfter) {
+            @Value("${attendance.late-after:09:45}") String lateAfter,
+            @Value("${attendance.auto-punch-out-hours:9}") double autoPunchOutHours) {
+        this.autoPunchOutHours = autoPunchOutHours;
         this.jdbc = jdbc;
         this.json = json;
         this.fullDayHours = fullDayHours;
@@ -73,6 +78,7 @@ public class AttendanceService {
         settings.put("fullDayHours", fullDayHours);
         settings.put("halfDayHours", halfDayHours);
         settings.put("lateAfter", lateAfter.toString().substring(0, 5));
+        settings.put("autoPunchOutHours", autoPunchOutHours);
         settings.put("timezone", "IST (Asia/Kolkata)");
         settings.put("today", today().toString());
         settings.put("serverTime", LocalDateTime.now(IST).withNano(0).toString());
@@ -101,9 +107,12 @@ public class AttendanceService {
                 rs -> rs.next() ? rs.getString(1) : "", employeeId));
         defaults.put("mode", jdbc.query("SELECT support_type FROM attendance WHERE employee_id = ? AND support_type IS NOT NULL ORDER BY id DESC LIMIT 1",
                 rs -> rs.next() ? rs.getString(1) : "Office", employeeId));
+        // Suggested cities come from employee profiles (base_location), not from typed punches,
+        // so one misspelt punch (e.g. "Bengalure") never becomes an option for everyone.
         defaults.put("locations", jdbc.queryForList("""
-                SELECT work_location FROM attendance WHERE work_location IS NOT NULL AND work_location <> ''
-                GROUP BY work_location ORDER BY COUNT(*) DESC LIMIT 12
+                SELECT MIN(TRIM(base_location)) FROM employee_details
+                WHERE base_location IS NOT NULL AND TRIM(base_location) NOT IN ('', 'undefined', 'null')
+                GROUP BY LOWER(TRIM(base_location)) ORDER BY COUNT(*) DESC LIMIT 12
                 """, String.class));
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -305,7 +314,7 @@ public class AttendanceService {
     }
 
     @Transactional
-    public synchronized Map<String, Object> punchIn(Authentication auth, Map<String, Object> body) {
+    public synchronized Map<String, Object> punchIn(Authentication auth, Map<String, Object> body, String address) {
         String employeeId = auth.getName();
         LocalDate today = today();
         Map<String, Object> existing = latestRow(employeeId, today);
@@ -317,19 +326,21 @@ public class AttendanceService {
         }
         String mode = normalizeMode(text(body.get("mode")));
         String location = text(body.get("location"));
+        // The device's current address is captured by default; it stands in when no location was typed.
+        if (location.isBlank() && address != null && !address.isBlank()) location = address;
         if (location.isBlank()) location = "WFH".equals(mode) ? "Home" : "";
-        if (location.isBlank()) throw bad("Please enter your work location.");
+        if (location.isBlank()) throw bad("Your location could not be detected. Allow location access or enter your work location.");
         String now = LocalTime.now(IST).format(HMS);
         jdbc.update("""
-                INSERT INTO attendance (employee_name, employee_id, attendance_date, login_time, support_type, work_location, check_in_gps, login_status, remarks, change_log)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'Login', ?, ?)
-                """, currentName(employeeId), employeeId, today.toString(), now, mode, limit(location, 255), gps(body.get("gps")), latin(limit(text(body.get("note")), 500)),
+                INSERT INTO attendance (employee_name, employee_id, attendance_date, login_time, support_type, work_location, check_in_gps, check_in_address, login_status, remarks, change_log)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Login', ?, ?)
+                """, currentName(employeeId), employeeId, today.toString(), now, mode, limit(location, 255), gps(body.get("gps")), address, latin(limit(text(body.get("note")), 500)),
                 logLine(auth, "Punched in at " + prettyTime(now) + " · " + mode + " @ " + location));
         return latestRow(employeeId, today);
     }
 
     @Transactional
-    public synchronized Map<String, Object> punchOut(Authentication auth, Map<String, Object> body) {
+    public synchronized Map<String, Object> punchOut(Authentication auth, Map<String, Object> body, String address) {
         String employeeId = auth.getName();
         LocalDate today = today();
         Map<String, Object> row = latestRow(employeeId, today);
@@ -339,18 +350,57 @@ public class AttendanceService {
         LocalTime out = LocalTime.now(IST).withNano(0);
         if (in == null || !out.isAfter(in)) throw bad("Punch-out time must be after your punch-in time.");
         String location = text(body.get("location"));
-        if (location.isBlank()) throw bad("Please enter your punch-out location.");
+        if (location.isBlank() && address != null && !address.isBlank()) location = address;
+        if (location.isBlank()) location = text(row.get("location"));
+        if (location.isBlank()) throw bad("Your location could not be detected. Allow location access or enter your punch-out location.");
         int minutes = minutesBetween(in, out);
         String handover = text(body.get("note"));
         String note = text(row.get("note"));
         if (!handover.isBlank()) note = note.isBlank() ? "Handover: " + handover : note + " | Handover: " + handover;
         jdbc.update("""
                 UPDATE attendance SET logout_time = ?, logout_status = 'Logout', work_hours = ?, edit_status = ?, remarks = ?,
-                       check_out_location = ?, check_out_gps = ?, change_log = ?
+                       check_out_location = ?, check_out_gps = ?, check_out_address = ?, change_log = ?
                 WHERE id = ?
-                """, out.format(HMS), hms(minutes), classify(minutes), latin(limit(note, 500)), limit(location, 255), gps(body.get("gps")),
+                """, out.format(HMS), hms(minutes), classify(minutes), latin(limit(note, 500)), limit(location, 255), gps(body.get("gps")), address,
                 appendLog(row, auth, "Punched out at " + prettyTime(out.format(HMS)) + " @ " + location + " · " + minutes + " mins · " + classify(minutes)), row.get("id"));
         return latestRow(employeeId, today);
+    }
+
+    /**
+     * Punches out everyone still punched in {@code autoPunchOutHours} after their punch-in. The punch-out time is
+     * punch-in + that many hours, at the punch-in location. Only today's and yesterday's rows are closed, so old
+     * imported rows without a punch-out stay as they were.
+     */
+    @Transactional
+    public synchronized int autoPunchOut() {
+        if (autoPunchOutHours <= 0) return 0;
+        int limitMinutes = (int) Math.round(autoPunchOutHours * 60);
+        LocalDateTime now = LocalDateTime.now(IST).withNano(0);
+        List<Map<String, Object>> open = jdbc.queryForList("""
+                SELECT id, employee_id AS employeeId, DATE_FORMAT(attendance_date, '%Y-%m-%d') AS date, login_time AS loginTime,
+                       work_location AS location, change_log AS changeLog
+                FROM attendance
+                WHERE attendance_date >= ? AND login_time IS NOT NULL AND TRIM(login_time) <> ''
+                  AND (logout_time IS NULL OR TRIM(logout_time) = '')
+                """, now.toLocalDate().minusDays(1).toString());
+        int closed = 0;
+        for (Map<String, Object> row : open) {
+            LocalTime in = parseTime(text(row.get("loginTime")));
+            if (in == null) continue;
+            LocalDateTime out = LocalDate.parse(text(row.get("date"))).atTime(in).plusMinutes(limitMinutes);
+            if (now.isBefore(out)) continue;
+            String change = stamp() + " IST · System · Automatically punched out at " + prettyTime(out.toLocalTime().format(HMS))
+                    + ", " + hms(limitMinutes).substring(0, 5) + " hours after punch-in";
+            String previous = text(row.get("changeLog"));
+            closed += jdbc.update("""
+                    UPDATE attendance SET logout_time = ?, logout_status = 'Auto Logout', work_hours = ?, edit_status = ?,
+                           check_out_location = ?, change_log = ?
+                    WHERE id = ? AND (logout_time IS NULL OR TRIM(logout_time) = '')
+                    """, out.toLocalTime().format(HMS), hms(limitMinutes), classify(limitMinutes),
+                    limit(text(row.get("location")), 255), previous.isBlank() ? change : previous + "\n" + change, row.get("id"));
+        }
+        if (closed > 0) log.info("Automatically punched out {} attendance record(s) after {} hours.", closed, autoPunchOutHours);
+        return closed;
     }
 
     /* ======================= Correction requests ======================= */
@@ -361,10 +411,12 @@ public class AttendanceService {
         List<Map<String, Object>> rows = enrichAll(jdbc.queryForList(SELECT
                 + " WHERE (a.correction_request IS NOT NULL OR a.edit_status = 'Request Pending')" + filter.and()
                 + " ORDER BY CASE WHEN a.edit_status = 'Request Pending' THEN 0 ELSE 1 END, a.attendance_date DESC, a.id DESC", filter.args()));
-        boolean approver = isApprover(auth);
+        // Every attendance request goes to HR; admins can decide everything too.
+        boolean approver = isRequestApprover(auth);
         for (Map<String, Object> row : rows) {
             boolean own = auth.getName().equalsIgnoreCase(text(row.get("employeeId")));
             row.put("canDecide", approver && PENDING.equals(row.get("status")) && (!own || isAdmin(auth)));
+            row.put("approver", "HR");
         }
         return rows;
     }
@@ -417,7 +469,7 @@ public class AttendanceService {
 
     @Transactional
     public Map<String, Object> decideRequest(Authentication auth, int id, Map<String, Object> body) {
-        if (!isApprover(auth)) throw forbidden("Only managers, HR or admins can approve attendance requests.");
+        if (!isRequestApprover(auth)) throw forbidden("Attendance requests are approved by HR.");
         Map<String, Object> row = rowById(id);
         if (!PENDING.equals(row.get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "This request has already been decided.");
         String employeeId = text(row.get("employeeId"));
@@ -509,6 +561,8 @@ public class AttendanceService {
             item.put("checkInGps", row == null ? null : row.get("checkInGps"));
             item.put("checkOutLocation", row == null ? null : row.get("checkOutLocation"));
             item.put("checkOutGps", row == null ? null : row.get("checkOutGps"));
+            item.put("checkInAddress", row == null ? null : row.get("checkInAddress"));
+            item.put("checkOutAddress", row == null ? null : row.get("checkOutAddress"));
             item.put("mode", row == null ? "" : row.get("mode"));
             item.put("loginTime", row == null ? null : row.get("loginTime"));
             item.put("logoutTime", row == null ? null : row.get("logoutTime"));
@@ -559,6 +613,7 @@ public class AttendanceService {
         Map<String, List<Map<String, Object>>> grouped = new LinkedHashMap<>();
         for (Map<String, Object> row : rows) grouped.computeIfAbsent(key(row.get("employeeId")), k -> new ArrayList<>()).add(row);
         for (String id : staff.keySet()) grouped.putIfAbsent(id, new ArrayList<>());
+        Map<String, String> cities = baseCities();
 
         List<Map<String, Object>> people = new ArrayList<>();
         for (Map.Entry<String, List<Map<String, Object>>> entry : grouped.entrySet()) {
@@ -569,6 +624,16 @@ public class AttendanceService {
             item.put("employeeName", person != null ? person.get("name") : list.get(0).get("employeeName"));
             item.put("designation", person == null ? "" : person.get("designation"));
             Set<String> days = new HashSet<>();
+            Map<String, Integer> places = new HashMap<>();
+            for (Map<String, Object> row : list) {
+                String place = text(row.get("location"));
+                if (!place.isBlank()) places.merge(place, 1, Integer::sum);
+            }
+            // Location is the employee's base city (Bangalore, Pune, Chennai…); punch places are kept for reference.
+            String usual = places.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("");
+            String city = cities.getOrDefault(entry.getKey(), "");
+            item.put("location", city.isBlank() ? usual : city);
+            item.put("locations", places.keySet().stream().sorted().toList());
             int present = 0, half = 0, absent = 0, office = 0, onsite = 0, wfh = 0, missedOut = 0, pending = 0, worked = 0, totalMinutes = 0;
             for (Map<String, Object> row : list) {
                 days.add(text(row.get("date")));
@@ -618,11 +683,11 @@ public class AttendanceService {
     @SuppressWarnings("unchecked")
     public byte[] summaryWorkbook(Authentication auth, String month) {
         Map<String, Object> summary = summary(auth, month);
-        List<String> header = List.of("Employee ID", "Employee", "Designation", "Days recorded", "Present", "Half day", "Absent",
+        List<String> header = List.of("Employee ID", "Employee", "Designation", "Location", "Days recorded", "Present", "Half day", "Absent",
                 "Office", "Onsite", "WFH", "Late days", "Missed punch-out", "Pending requests", "Average hours", "Total hours", "Late pattern");
         List<List<Object>> data = new ArrayList<>();
         for (Map<String, Object> p : (List<Map<String, Object>>) summary.get("people")) {
-            data.add(List.of(text(p.get("employeeId")), text(p.get("employeeName")), text(p.get("designation")), p.get("daysRecorded"),
+            data.add(List.of(text(p.get("employeeId")), text(p.get("employeeName")), text(p.get("designation")), text(p.get("location")), p.get("daysRecorded"),
                     p.get("present"), p.get("halfDay"), p.get("absent"), p.get("office"), p.get("onsite"), p.get("wfh"), p.get("lateDays"),
                     p.get("missedPunchOut"), p.get("pending"), Math.round(((Number) p.get("avgMinutes")).doubleValue() / 6.0) / 10.0,
                     Math.round(((Number) p.get("totalMinutes")).doubleValue() / 6.0) / 10.0, text(p.get("lateInsight"))));
@@ -819,6 +884,26 @@ public class AttendanceService {
         return staff;
     }
 
+    /** Base city per employee from employee_details.base_location (e.g. Bangalore), upper-case id → city. */
+    private Map<String, String> baseCities() {
+        Map<String, String> cities = new HashMap<>();
+        try {
+            jdbc.query("""
+                    SELECT TRIM(employee_id), base_location FROM employee_details
+                    WHERE employee_id IS NOT NULL AND NULLIF(TRIM(base_location), '') IS NOT NULL ORDER BY id
+                    """, rs -> {
+                String city = text(rs.getString(2));
+                if (!city.equalsIgnoreCase("undefined") && !city.equalsIgnoreCase("null")) {
+                    // "bangalore" and "Bangalore " are one city in the filter.
+                    cities.put(key(rs.getString(1)), city.substring(0, 1).toUpperCase(Locale.ROOT) + city.substring(1));
+                }
+            });
+        } catch (RuntimeException exception) {
+            log.warn("Base locations unavailable: {}", exception.getMessage());
+        }
+        return cities;
+    }
+
     private Map<String, Object> profile(String employeeId) {
         Map<String, Object> profile = new LinkedHashMap<>();
         profile.put("employeeId", employeeId);
@@ -967,6 +1052,11 @@ public class AttendanceService {
 
     private boolean isApprover(Authentication auth) {
         return isAdmin(auth) || hasRole(auth, "ROLE_HR") || hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER") || hasRole(auth, "ROLE_PROJECT_MANAGER");
+    }
+
+    /** Attendance correction requests are decided by HR; admins have access to everything. */
+    private boolean isRequestApprover(Authentication auth) {
+        return isAdmin(auth) || hasRole(auth, "ROLE_HR");
     }
 
     private void requireTeamViewer(Authentication auth) {

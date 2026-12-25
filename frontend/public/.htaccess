@@ -1,0 +1,26 @@
+# GNSpider SPA routing for https://gnspider.com/gnspider2.com/
+# Sends every in-app address (e.g. /gnspider2.com/dashboard) to index.html so React Router can handle it.
+
+Options -MultiViews
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /gnspider2.com/
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /gnspider2.com/index.html [L]
+</IfModule>
+
+# Fallback when mod_rewrite is not available
+<IfModule !mod_rewrite.c>
+  ErrorDocument 404 /gnspider2.com/index.html
+</IfModule>
+
+# Always fetch a fresh index.html so new deployments show up immediately
+<FilesMatch "^index\.html$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </IfModule>
+</FilesMatch>

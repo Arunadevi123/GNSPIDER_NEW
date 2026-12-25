@@ -1,1 +1,0 @@
-import e from"./TicketRequestPage-BE_9QRiK.js";import{t}from"./jsx-runtime-C3cWAN_r.js";var n=t();function r(){return(0,n.jsx)(e,{createMode:!0})}export{r as default};

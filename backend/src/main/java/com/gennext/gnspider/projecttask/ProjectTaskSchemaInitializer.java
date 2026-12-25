@@ -66,5 +66,50 @@ public class ProjectTaskSchemaInitializer implements ApplicationRunner {
                     CONSTRAINT fk_project_task_files_log FOREIGN KEY (log_id) REFERENCES project_task_logs (id) ON DELETE CASCADE
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
                 """);
+        // Why the project manager sent a task back instead of approving it.
+        Integer reviewNote = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM information_schema.columns
+                WHERE table_schema = DATABASE() AND table_name = 'project_tasks' AND column_name = 'review_note'
+                """, Integer.class);
+        if (reviewNote == null || reviewNote == 0) {
+            jdbc.execute("ALTER TABLE project_tasks ADD COLUMN review_note VARCHAR(500) NULL");
+        }
+        // Whether the task belongs to a milestone or to the project as a whole, and which milestone.
+        addColumn("activity_type", "VARCHAR(20) NULL");
+        addColumn("milestone", "VARCHAR(255) NULL");
+        // When the employee said it was finished, and when the project manager closed it.
+        addColumn("finished_at", "TIMESTAMP NULL");
+        // Activity ID like the execution plan's (PROJECT-M1-001) and the deliverable the task produces.
+        addColumn("activity_code", "VARCHAR(80) NULL");
+        addColumn("deliverable", "VARCHAR(500) NULL");
+        addColumn("resource_loading", "VARCHAR(10) NULL");
+        addColumn("closed_at", "TIMESTAMP NULL");
+        addColumn("closed_by", "VARCHAR(120) NULL");
+        // Completion sign-off: the project manager sends a finished task to the delivery manager, who approves it
+        // or says it is not completed (with a note).
+        addColumn("dm_status", "VARCHAR(20) NULL");
+        addColumn("dm_request_note", "VARCHAR(500) NULL");
+        addColumn("dm_requested_by", "VARCHAR(120) NULL");
+        addColumn("dm_requested_at", "TIMESTAMP NULL");
+        addColumn("dm_note", "VARCHAR(500) NULL");
+        addColumn("dm_reviewed_by", "VARCHAR(120) NULL");
+        addColumn("dm_reviewed_at", "TIMESTAMP NULL");
+        // Every daily update is reviewed by the employee's reporting manager. Older entries stay unreviewed (NULL).
+        addColumn("project_task_logs", "review_status", "VARCHAR(20) NULL");
+        addColumn("project_task_logs", "review_note", "VARCHAR(500) NULL");
+        addColumn("project_task_logs", "reviewed_by", "VARCHAR(120) NULL");
+        addColumn("project_task_logs", "reviewed_at", "TIMESTAMP NULL");
+    }
+
+    private void addColumn(String column, String definition) {
+        addColumn("project_tasks", column, definition);
+    }
+
+    private void addColumn(String table, String column, String definition) {
+        Integer exists = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM information_schema.columns
+                WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?
+                """, Integer.class, table, column);
+        if (exists == null || exists == 0) jdbc.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
     }
 }

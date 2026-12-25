@@ -25,11 +25,13 @@ function tag(root: ParentNode) {
  */
 export function useStatusPills() {
   useEffect(() => {
-    let frame = 0;
-    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => tag(document)); };
+    let timer = 0;
+    // Wait until the page stops changing (tables render in bursts), then tag once.
+    const schedule = () => { window.clearTimeout(timer); timer = window.setTimeout(() => tag(document), 120); };
+    const target = document.querySelector('.gn-shell-main') ?? document.body;
     const observer = new MutationObserver(schedule);
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    observer.observe(target, { childList: true, subtree: true, characterData: true });
     schedule();
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+    return () => { observer.disconnect(); window.clearTimeout(timer); };
   }, []);
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Box, Button, CircularProgress, Tooltip, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, MenuItem, TextField, Tooltip, Typography } from '@mui/material';
 import { AlarmClock, ChartColumn, ChevronLeft, ChevronRight, FileSpreadsheet, House, Sparkles, Timer, TriangleAlert, Users } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import DataTable, { type Column } from '../../components/ui/DataTable';
@@ -10,6 +10,23 @@ import { attendanceApi, duration, istNow, monthName, shiftMonth, type Summary, t
 
 type Focus = '' | 'late' | 'missed' | 'pending' | 'none';
 
+/** Ways to order the table; each compares two people. */
+const SORTS: { key: string; label: string; compare: (a: SummaryPerson, b: SummaryPerson) => number }[] = [
+  { key: 'name', label: 'Name (A → Z)', compare: (a, b) => a.employeeName.localeCompare(b.employeeName) },
+  { key: 'name-desc', label: 'Name (Z → A)', compare: (a, b) => b.employeeName.localeCompare(a.employeeName) },
+  { key: 'location', label: 'Location (A → Z)', compare: (a, b) => (a.location || '~').localeCompare(b.location || '~') || a.employeeName.localeCompare(b.employeeName) },
+  { key: 'present', label: 'Most days present', compare: (a, b) => b.present - a.present },
+  { key: 'days', label: 'Most days recorded', compare: (a, b) => b.daysRecorded - a.daysRecorded },
+  { key: 'avg-high', label: 'Highest average hours', compare: (a, b) => b.avgMinutes - a.avgMinutes },
+  { key: 'avg-low', label: 'Lowest average hours', compare: (a, b) => (a.avgMinutes || Infinity) - (b.avgMinutes || Infinity) },
+  { key: 'late', label: 'Most late days', compare: (a, b) => b.lateDays - a.lateDays },
+  { key: 'absent', label: 'Most absent days', compare: (a, b) => b.absent - a.absent },
+  { key: 'missed', label: 'Most missed punch-outs', compare: (a, b) => b.missedPunchOut - a.missedPunchOut },
+];
+
+/** The current month and the 23 before it, newest first, as YYYY-MM. */
+const recentMonths = () => Array.from({ length: 24 }, (_, i) => shiftMonth(istNow().date.slice(0, 7), -i));
+
 const num = (value: number, tone?: string) => <Box sx={{ fontWeight: 800, color: value ? tone ?? 'var(--gn-text)' : 'var(--gn-text-muted)' }}>{value}</Box>;
 
 export default function AttendanceSummaryPage() {
@@ -19,6 +36,7 @@ export default function AttendanceSummaryPage() {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
   const [focus, setFocus] = useState<Focus>('');
+  const [sort, setSort] = useState('name');
 
   const load = useCallback((m: string) => {
     return attendanceApi.summary(m).then((s) => { setData(s); setError(''); })
@@ -36,7 +54,7 @@ export default function AttendanceSummaryPage() {
       case 'none': return p.daysRecorded === 0;
       default: return true;
     }
-  }), [people, focus]);
+  }).sort(SORTS.find((s) => s.key === sort)?.compare ?? SORTS[0].compare), [people, focus, sort]);
 
   const totals = useMemo(() => {
     const worked = active.filter((p) => p.avgMinutes > 0);
@@ -61,6 +79,7 @@ export default function AttendanceSummaryPage() {
 
   const columns: Column<SummaryPerson>[] = [
     { key: 'employee', label: 'Employee', value: (p) => p.employeeName, render: (p) => <NameCell name={p.employeeName} sub={`${p.employeeId}${p.designation ? ` · ${p.designation}` : ''}`} /> },
+    { key: 'location', label: 'Location', value: (p) => p.location ?? '', render: (p) => <Tooltip title={(p.locations ?? []).length > 1 ? `Also: ${(p.locations ?? []).filter((l) => l !== p.location).join(', ')}` : ''}><Box sx={{ minWidth: 110, maxWidth: 200, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{p.location || '—'}</Box></Tooltip> },
     { key: 'days', label: 'Days', value: (p) => p.daysRecorded, align: 'center', render: (p) => num(p.daysRecorded) },
     { key: 'present', label: 'Present', value: (p) => p.present, align: 'center', render: (p) => num(p.present, 'var(--gn-success)') },
     { key: 'office', label: 'Office', value: (p) => p.office, align: 'center', render: (p) => num(p.office, 'var(--gn-info)') },
@@ -111,8 +130,16 @@ export default function AttendanceSummaryPage() {
       </Box>
 
       <DataTable rows={shown} columns={columns} loading={loading} getKey={(p) => p.employeeId} exportName={`attendance-summary-${month}`} exportLabel="CSV"
-        filters={[{ key: 'designation', label: 'Designation', value: (p) => p.designation ?? '' }]} pageSizes={[25, 50, 100]}
-        searchPlaceholder="Search employee or designation…" emptyTitle="No attendance for this month" emptyHint="Use Previous to look at an earlier month." />
+        filters={[{ key: 'designation', label: 'Designation', value: (p) => p.designation ?? '' }, { key: 'location', label: 'Location', value: (p) => p.location ?? '' }]} pageSizes={[25, 50, 100]}
+        toolbarExtra={<>
+          <TextField select size="small" label="Month" value={month} onChange={(e) => { setLoading(true); setMonth(e.target.value); }} sx={{ minWidth: 150 }}>
+            {recentMonths().map((m) => <MenuItem key={m} value={m}>{monthName(m)}</MenuItem>)}
+          </TextField>
+          <TextField select size="small" label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)} sx={{ minWidth: 200 }}>
+            {SORTS.map((o) => <MenuItem key={o.key} value={o.key}>{o.label}</MenuItem>)}
+          </TextField>
+        </>}
+        searchPlaceholder="Search employee, designation or location…" emptyTitle="No attendance for this month" emptyHint="Use Previous to look at an earlier month." />
     </>
   );
 }

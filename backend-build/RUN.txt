@@ -1,0 +1,7 @@
+GNSpider backend
+
+Needs Java 21.
+Start:  java -jar gnspider-api-0.0.1-SNAPSHOT.jar
+Port:   8081
+
+Optional settings (environment variables): DB_URL, DB_USERNAME, DB_PASSWORD

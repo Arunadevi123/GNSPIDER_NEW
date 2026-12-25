@@ -6,6 +6,8 @@ import {
   LifeBuoy, LockKeyhole, Mail, Sparkles, TrendingUp, X, Zap,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/useAuth';
+import type { AuthUser } from '../../contexts/auth-context';
+import type { UserRole } from '../../config/navigation';
 import { authApi } from '../../api/authApi';
 import { prefetchRoute } from '../../app/routePrefetch';
 import ParticleField from '../../components/effects/ParticleField';
@@ -116,7 +118,8 @@ function Burst() {
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { verifyLogin, enterAs } = useAuth();
+  /** Set when the password was right and the person has several roles: they choose which one to enter as. */
   const now = useClock();
   const rememberedId = readRememberedId();
 
@@ -147,15 +150,15 @@ export default function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      await login(employeeId.trim(), password);
+      const signedIn = await verifyLogin(employeeId.trim(), password);
       try {
         if (rememberMe) localStorage.setItem(REMEMBER_KEY, employeeId.trim());
         else localStorage.removeItem(REMEMBER_KEY);
         localStorage.setItem(LAST_LOGIN_KEY, JSON.stringify({ id: employeeId.trim(), at: new Date().toISOString() }));
       } catch { /* storage unavailable */ }
-      setSuccess(true);
       prefetchRoute('/dashboard');
-      window.setTimeout(() => navigate('/dashboard', { replace: true }), 250);
+      // People with several roles sign in with their main (highest) role; they can switch from their name in the menu.
+      await enter(signedIn, signedIn.role);
     } catch (reason) {
       const raw = reason instanceof Error ? reason.message : '';
       setError(/size must be between/i.test(raw) ? 'Passwords are 8 to 72 characters long — please check and try again.'
@@ -164,6 +167,14 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   };
+
+  /** Enters the app in the chosen role; each role opens only its own menus and pages. */
+  const enter = async (signedIn: AuthUser, role: UserRole) => {
+    await enterAs(signedIn, role);
+    setSuccess(true);
+    window.setTimeout(() => navigate('/dashboard', { replace: true }), 250);
+  };
+
 
   const detectCaps = (event: KeyboardEvent<HTMLDivElement>) => {
     if (typeof event.getModifierState === 'function') setCapsLock(event.getModifierState('CapsLock'));
@@ -236,7 +247,7 @@ export default function LoginPage() {
       {/* ---------- Top bar ---------- */}
       <header className="login-top">
         <div className="login-brand">
-          <span className="login-brand__mark"><img src="/gnspider-mark.svg" alt="" /></span>
+          <span className="login-brand__mark"><img src={`${import.meta.env.BASE_URL}gnspider-mark.svg`} alt="" /></span>
           <span className="login-brand__word"><span className="gnspider-gn"><span className="gnspider-g">G</span>N</span><span className="gnspider-spider">Spider</span> <i>2.0</i></span>
         </div>
         <div className="login-top__actions">
@@ -392,6 +403,7 @@ export default function LoginPage() {
           <Button fullWidth variant="contained" sx={{ mt: 2.5 }} onClick={() => setHelpOpen(false)}>Got it</Button>
         </Box>
       </Dialog>
+
 
       {/* ---------------- Reset password ---------------- */}
       <Dialog open={resetOpen} onClose={() => !resetBusy && setResetOpen(false)} maxWidth="xs" fullWidth>

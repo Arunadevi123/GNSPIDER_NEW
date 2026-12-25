@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Tooltip, Typography } from '@mui/material';
-import { BatteryLow, Clock, Flame, Gauge, Trophy, Users } from 'lucide-react';
-import { projectApi, workforceApi, type ResourceUtilizationRecord } from '../../api/authApi';
+import { BatteryLow, CheckCircle2, Clock, Flame, Gauge, Trophy, Users } from 'lucide-react';
+import { workforceApi, type ResourceUtilizationRecord } from '../../api/authApi';
 import PageHeader from '../../components/ui/PageHeader';
-import DataTable, { type Column } from '../../components/ui/DataTable';
-import { NameCell } from '../../components/ui/StatusChip';
 import { BarList, InsightCard, SmartSearch } from '../../components/ui/smart';
 import { panelSx, panelTitle, understandQuery, type SmartToken } from '../../components/ui/smartKit';
+import ProjectTrackingPage, { type TrackingSummary } from '../projectTasks/ProjectTrackingPage';
 
 type Row = ResourceUtilizationRecord & { workdays: number; utilization: number; avgPerDay: number };
 
@@ -20,38 +19,18 @@ function weekdays(ym: string) {
   return n;
 }
 const monthName = (ym: string) => { const [y, m] = ym.split('-').map(Number); return y && m ? new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : ym; };
-const toneFor = (u: number) => (u >= 85 ? 'var(--gn-success)' : u >= 50 ? 'var(--gn-primary)' : 'var(--gn-warning)');
-
-function Meter({ value, tone }: { value: number; tone: string }) {
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 150 }}>
-      <Box sx={{ flex: 1, height: 8, borderRadius: 9, bgcolor: 'var(--gn-surface-3)', overflow: 'hidden' }}><Box sx={{ width: `${Math.min(100, value)}%`, height: '100%', borderRadius: 9, bgcolor: tone }} /></Box>
-      <Box sx={{ width: 40, textAlign: 'right', fontWeight: 800, color: tone }}>{Math.round(value)}%</Box>
-    </Box>
-  );
-}
-
 export default function ResourceUtilizationPage() {
   const [rows, setRows] = useState<Row[]>([]);
-  const [projectOptions, setProjectOptions] = useState<string[]>([]);
   const [selectedProject, setSelectedProject] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [removed, setRemoved] = useState<string[]>([]);
   const [quick, setQuick] = useState<'' | 'low' | 'over' | 'full'>('');
-
-  useEffect(() => {
-    let active = true;
-    projectApi.assigned().then((projects) => {
-      if (!active) return;
-      setProjectOptions([...new Set(projects.map((project) => String(project.projectName ?? '').trim()).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b)));
-    }).catch((reason) => {
-      if (active) setError(reason instanceof Error ? reason.message : 'Unable to load projects.');
-    });
-    return () => { active = false; };
-  }, []);
+  const [tracking, setTracking] = useState<TrackingSummary | null>(null);
+  /** Project chosen while there are no DSR rows to search in (bars or the Project box), by name. */
+  const [focusProject, setFocusProject] = useState('');
+  const takeTracking = useCallback((s: TrackingSummary) => setTracking(s), []);
 
   useEffect(() => {
     let active = true;
@@ -126,25 +105,36 @@ export default function ResourceUtilizationPage() {
   const lowCount = shown.filter((r) => r.utilization < 50).length;
   const overCount = shown.filter((r) => r.avgPerDay > 9).length;
   const activeProject = tokens.find((t) => t.key === 'project')?.value;
-  const monthMax = Math.max(1, ...byMonth.map(([, v]) => v));
+  // One page: when no DSR hours are in view, the cards and the project bars show the project tracking totals instead.
+  const fromTracking = !loading && !shown.length && !!tracking && (tracking.tasks > 0 || tracking.hours > 0);
+  const cardHours = fromTracking ? tracking.hours : totalHours;
+  const cardPeople = fromTracking ? tracking.people : people;
+  const taskLine = tracking && tracking.tasks ? `${tracking.completed} of ${tracking.tasks} tasks completed` : 'No tasks in this view';
+  // No hours anywhere yet: the charts count tasks instead, so they still show what the tables below hold.
+  const countTasks = fromTracking && !tracking.hours;
+  const projectBars = !fromTracking ? byProject : countTasks ? tracking.tasksByProject : tracking.byProject;
+  const monthBars = !fromTracking ? byMonth : countTasks ? tracking.tasksByMonth : tracking.hoursByMonth;
+  const unit = (v: number) => (countTasks ? `${v} task${v === 1 ? '' : 's'}` : `${Math.round(v)}h`);
+  const monthMax = Math.max(1, ...monthBars.map(([, v]) => v));
+  const focused = activeProject || focusProject;
 
-  const pickProject = (p: string) => { setRemoved([]); setQuery(activeProject === p ? '' : p.toLowerCase()); };
+  const pickProject = (p: string) => {
+    setRemoved([]);
+    if (fromTracking) { setFocusProject((c) => (c === p ? '' : p)); return; }
+    setQuery(activeProject === p ? '' : p.toLowerCase());
+  };
+  // The Project box below picked a project: focus the report on it too.
+  const projectChosen = (name: string) => {
+    setRemoved([]);
+    setSelectedProject('');
+    setFocusProject(name);
+    setQuery(name && rows.some((r) => r.project.toLowerCase() === name.toLowerCase()) ? name.toLowerCase() : '');
+  };
   const toggleQuick = (q: 'low' | 'over' | 'full') => { setQuick((c) => (c === q ? '' : q)); };
-
-  const columns: Column<Row>[] = [
-    { key: 'employee', label: 'Employee', value: (r) => r.employeeName, render: (r) => <NameCell name={r.employeeName || '—'} sub={r.employeeId} /> },
-    { key: 'project', label: 'Project', value: (r) => r.project, render: (r) => <Box sx={{ fontWeight: 800 }}>{r.project || '—'}</Box> },
-    { key: 'month', label: 'Month', value: (r) => r.reportMonth, render: (r) => monthName(r.reportMonth) },
-    { key: 'days', label: 'Days reported', value: (r) => r.daysReported, align: 'center', render: (r) => <span><b>{r.daysReported}</b><Box component="span" sx={{ color: 'var(--gn-text-muted)' }}> / {r.workdays}</Box></span> },
-    { key: 'util', label: 'Utilisation', value: (r) => Math.round(r.utilization), render: (r) => <Meter value={r.utilization} tone={toneFor(r.utilization)} /> },
-    { key: 'hours', label: 'Total hours', value: (r) => r.totalHours.toFixed(2), align: 'right', render: (r) => <Box sx={{ fontWeight: 800 }}>{r.totalHours.toFixed(1)}</Box> },
-    { key: 'avg', label: 'Avg / day', value: (r) => r.avgPerDay.toFixed(1), align: 'right', render: (r) => <Box sx={{ fontWeight: 700, color: r.avgPerDay > 9 ? 'var(--gn-danger)' : 'var(--gn-text-2)' }}>{r.avgPerDay.toFixed(1)}h</Box> },
-    { key: 'id', label: 'Employee ID', value: (r) => r.employeeId, hidden: true },
-  ];
 
   return (
     <>
-      <PageHeader icon={Gauge} title="Resource utilisation" subtitle={loading ? 'Crunching DSR hours…' : `${rows.length} employee-months · built from daily status reports`}>
+      <PageHeader icon={Gauge} title="Project Tracking" subtitle={loading ? 'Crunching DSR hours…' : rows.length || !tracking?.tasks ? `${rows.length} employee-months · built from daily status reports` : `No DSR hours yet · showing ${tracking.tasks} project task${tracking.tasks === 1 ? '' : 's'} from tracking`}>
         <SmartSearch query={query} onChange={(v) => { setQuery(v); setRemoved([]); }} tokens={tokens} matches={shown.length}
           onRemove={(t: SmartToken) => setRemoved((r) => [...r, `${t.key}:${t.value}`])}
           placeholder="Ask in plain words — e.g. “ARDC october” or “under-utilised”"
@@ -152,38 +142,53 @@ export default function ResourceUtilizationPage() {
       </PageHeader>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)', lg: 'repeat(4,1fr)' }, gap: 1.6, mb: 2.4 }}>
-        <InsightCard icon={Clock} tone="var(--gn-primary)" title={`${Math.round(totalHours).toLocaleString()} hours logged`} detail={`${people} people · ${avgDay.toFixed(1)}h per reported day`} />
-        <InsightCard icon={BatteryLow} tone="var(--gn-warning)" title={`${lowCount} under-utilised`} detail="Reported on less than half the working days" active={activeQuick === 'low'} onClick={() => toggleQuick('low')} />
-        <InsightCard icon={Flame} tone="var(--gn-danger)" title={`${overCount} overloaded`} detail="Averaging more than 9 hours a day" active={activeQuick === 'over'} onClick={() => toggleQuick('over')} />
-        <InsightCard icon={Trophy} tone="var(--gn-success)" title={topPerson ? `${topPerson[0]} · ${Math.round(topPerson[1])}h` : 'No data yet'} detail={`Most hours in this view · avg utilisation ${Math.round(avgUtil)}%`} onClick={topPerson ? () => { setRemoved([]); setQuery(topPerson[0].toLowerCase()); } : undefined} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)', lg: 'repeat(5,1fr)' }, gap: 1.6, mb: 2.4 }}>
+        <InsightCard icon={Clock} tone="var(--gn-primary)" title={countTasks ? `${tracking.tasks} task${tracking.tasks === 1 ? '' : 's'} assigned` : `${Math.round(cardHours).toLocaleString()} hours logged`}
+          detail={countTasks ? `${cardPeople} ${cardPeople === 1 ? 'person' : 'people'} · no hours logged yet` : fromTracking ? `${cardPeople} people · ${tracking.days} days worked · from task updates` : `${people} people · ${avgDay.toFixed(1)}h per reported day`} />
+        <InsightCard icon={CheckCircle2} tone="var(--gn-success)" title={tracking ? `${tracking.projects} project${tracking.projects === 1 ? '' : 's'} tracked` : 'Tracking…'} detail={tracking ? `${taskLine} · ${tracking.leaveDays} leave days` : 'Loading project tasks'} />
+        {fromTracking ? (
+          <>
+            <InsightCard icon={BatteryLow} tone="var(--gn-warning)" title={`${tracking.open} open task${tracking.open === 1 ? '' : 's'}`} detail="Not completed yet · see the Tasks tab" />
+            <InsightCard icon={Flame} tone="var(--gn-danger)" title={`${tracking.overdue} overdue`} detail="Past the complete-by date" />
+            <InsightCard icon={Trophy} tone="var(--gn-violet)" title={tracking.topPerson ? `${tracking.topPerson[0]} · ${tracking.topPerson[1]} task${tracking.topPerson[1] === 1 ? '' : 's'}` : 'No tasks yet'} detail="Most tasks in this view" />
+          </>
+        ) : (
+          <>
+            <InsightCard icon={BatteryLow} tone="var(--gn-warning)" title={`${lowCount} under-utilised`} detail="Reported on less than half the working days" active={activeQuick === 'low'} onClick={() => toggleQuick('low')} />
+            <InsightCard icon={Flame} tone="var(--gn-danger)" title={`${overCount} overloaded`} detail="Averaging more than 9 hours a day" active={activeQuick === 'over'} onClick={() => toggleQuick('over')} />
+            <InsightCard icon={Trophy} tone="var(--gn-violet)" title={topPerson ? `${topPerson[0]} · ${Math.round(topPerson[1])}h` : 'No data yet'} detail={`Most hours in this view · avg utilisation ${Math.round(avgUtil)}%`} onClick={topPerson ? () => { setRemoved([]); setQuery(topPerson[0].toLowerCase()); } : undefined} />
+          </>
+        )}
       </Box>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '3fr 2fr' }, gap: 2, mb: 2.4 }}>
         <Box sx={panelSx}>
-          <Typography sx={panelTitle}><Users size={14} /> Hours by project · click to focus</Typography>
-          {byProject.length ? <BarList items={byProject} active={activeProject} onPick={pickProject} format={(v) => `${Math.round(v)}h`} /> : <Typography sx={{ color: 'var(--gn-text-3)' }}>No hours in this view.</Typography>}
+          <Typography sx={panelTitle}><Users size={14} /> {countTasks ? 'Tasks' : 'Hours'} by project · click to focus</Typography>
+          {projectBars.length ? <BarList items={projectBars} active={focused} onPick={pickProject} format={unit} /> : <Typography sx={{ color: 'var(--gn-text-3)' }}>No hours in this view.</Typography>}
         </Box>
         <Box sx={panelSx}>
-          <Typography sx={panelTitle}><Clock size={14} /> Hours by month</Typography>
+          <Typography sx={panelTitle}><Clock size={14} /> {countTasks ? 'Tasks by start month' : 'Hours by month'}</Typography>
           <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.4, height: 190 }}>
-            {byMonth.map(([ym, v], i) => (
-              <Tooltip key={ym} title={`${monthName(ym)}: ${Math.round(v)}h`}>
+            {monthBars.map(([ym, v], i) => (
+              <Tooltip key={ym} title={`${monthName(ym)}: ${unit(v)}`}>
                 <Box sx={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', gap: 0.6 }}>
                   <Typography sx={{ fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-2)' }}>{Math.round(v)}</Typography>
-                  <Box sx={{ width: '100%', maxWidth: 44, height: `${Math.max(4, (v / monthMax) * 100)}%`, borderRadius: '10px 10px 5px 5px', background: i === byMonth.length - 1 ? 'var(--gn-gradient)' : 'color-mix(in srgb, var(--gn-primary) 45%, var(--gn-surface-3))', transformOrigin: 'bottom', animation: 'gn-grow .6s ease both', animationDelay: `${i * 60}ms`, '@keyframes gn-grow': { from: { transform: 'scaleY(0)' }, to: { transform: 'scaleY(1)' } } }} />
+                  <Box sx={{ width: '100%', maxWidth: 44, height: `${Math.max(4, (v / monthMax) * 100)}%`, borderRadius: '10px 10px 5px 5px', background: i === monthBars.length - 1 ? 'var(--gn-gradient)' : 'color-mix(in srgb, var(--gn-primary) 45%, var(--gn-surface-3))', transformOrigin: 'bottom', animation: 'gn-grow .6s ease both', animationDelay: `${i * 60}ms`, '@keyframes gn-grow': { from: { transform: 'scaleY(0)' }, to: { transform: 'scaleY(1)' } } }} />
                   <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: 'var(--gn-text-3)' }}>{monthName(ym).split(' ')[0]}</Typography>
                 </Box>
               </Tooltip>
             ))}
-            {!byMonth.length && <Typography sx={{ color: 'var(--gn-text-3)' }}>No months in this view.</Typography>}
+            {!monthBars.length && <Typography sx={{ color: 'var(--gn-text-3)' }}>No months in this view.</Typography>}
           </Box>
         </Box>
       </Box>
 
-      <DataTable rows={shown} columns={columns} loading={loading} exportName="resource-utilisation" getKey={(r, i) => `${r.project}-${r.employeeId}-${r.reportMonth}-${i}`}
-        filters={[{ key: 'project', label: 'Project', value: (r) => r.project, options: projectOptions }, { key: 'month', label: 'Month', value: (r) => monthName(r.reportMonth) }]} onFilterChange={(key, value) => { if (key === 'project') setSelectedProject(value); }}
-        emptyTitle="No utilisation data yet" emptyHint="Hours appear here as employees submit their daily status reports." />
+      {/* Project Tracking is part of this report (it used to be its own page). One project choice drives both:
+          a project picked above (bar, search or table filter) filters the tracking below, and the other way round. */}
+      <Box sx={{ mt: 2.4 }}>
+        <ProjectTrackingPage embedded linkedProject={focused || selectedProject} onSummary={takeTracking}
+          onProjectChange={projectChosen} />
+      </Box>
     </>
   );
 }

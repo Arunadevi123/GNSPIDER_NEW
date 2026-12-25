@@ -1,4 +1,5 @@
 import { createContext, useContext, useSyncExternalStore, type MouseEvent as ReactMouseEvent } from 'react';
+import { downloadXlsx } from '../utils/xlsx';
 
 export interface UiContextValue {
   paletteOpen: boolean;
@@ -54,16 +55,12 @@ export function usePins() {
 export function exportFirstTableCsv(root: HTMLElement | null, fileName: string): boolean {
   const table = root?.querySelector('table');
   if (!table) return false;
+  // Downloads the table on screen as an Excel file (.xlsx).
   const rows = Array.from(table.querySelectorAll('tr')).map((tr) =>
-    Array.from(tr.querySelectorAll('th,td')).map((cell) => `"${(cell.textContent ?? '').trim().replaceAll('"', '""')}"`).join(','),
-  ).filter((line) => line.replaceAll('"', '').replaceAll(',', '').trim() !== '');
+    Array.from(tr.querySelectorAll('th,td')).map((cell) => (cell.textContent ?? '').trim()),
+  ).filter((cells) => cells.some(Boolean));
   if (rows.length === 0) return false;
-  const url = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${fileName}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadXlsx(fileName, rows[0], rows.slice(1));
   return true;
 }
 

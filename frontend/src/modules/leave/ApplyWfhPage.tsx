@@ -60,7 +60,7 @@ export default function ApplyWfhPage() {
   };
   useEffect(() => {
     void load();
-    projectApi.assigned().then(setProjects).catch(() => setProjects([]));
+    projectApi.selectable().then(setProjects).catch(() => setProjects([]));
     workforceApi.leaveRequests().then((l) => setLeaves(l.filter((x) => String(x.employeeId ?? '').toLowerCase() === (user?.id ?? '').toLowerCase())
       .map((x) => ({ start: String(x.startDate ?? '').slice(0, 10), end: String(x.endDate ?? x.startDate ?? '').slice(0, 10), type: String(x.leaveType ?? 'Leave'), status: String(x.status ?? '') })))).catch(() => setLeaves([]));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -128,6 +128,8 @@ export default function ApplyWfhPage() {
   const inPick = (d: string) => !!pick && !!hover && d >= (pick < hover ? pick : hover) && d <= (pick < hover ? hover : pick);
   const clickDay = (d: string) => {
     if (!isEmployee) return;
+    // Days already over cannot be requested.
+    if (d < todayIso()) return;
     const hit = byDate.get(d);
     if (hit?.row && !isRejected(hit.status)) { if (editable(hit.row)) openEdit(hit.row); return; }
     if (!pick) { setPick(d); setHover(d); return; }
@@ -201,14 +203,14 @@ export default function ApplyWfhPage() {
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <Typography key={d} sx={{ textAlign: 'center', fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-3)', pb: 0.4 }}>{d}</Typography>)}
             {cells.map((d, i) => {
               if (!d) return <Box key={`e${i}`} />;
-              const hit = byDate.get(d); const hol = holidayMap.get(d); const wknd = isWeekend(d); const sel = inPick(d); const today = d === todayIso();
+              const hit = byDate.get(d); const hol = holidayMap.get(d); const wknd = isWeekend(d); const sel = inPick(d); const today = d === todayIso(); const past = d < todayIso();
               const tone = hit?.kind === 'leave' ? 'var(--gn-text-muted)' : hit ? toneOfStatus(hit.status) : '';
               return (
-                <Tooltip key={d} title={hol ? hol : hit ? `${hit.label} · ${hit.status}` : wknd ? 'Weekend' : isEmployee ? (pick ? 'Click to finish the range' : 'Click to start a WFH range') : ''}>
-                  <Box component="button" type="button" onClick={() => clickDay(d)} onMouseEnter={() => pick && setHover(d)}
-                    sx={{ position: 'relative', height: { xs: 46, md: 54 }, p: 0.6, border: '1.5px solid', borderColor: today || sel ? 'var(--gn-primary)' : 'transparent', borderRadius: '12px', fontFamily: 'inherit', textAlign: 'left', cursor: isEmployee ? 'pointer' : 'default',
+                <Tooltip key={d} title={hol ? hol : hit ? `${hit.label} · ${hit.status}` : wknd ? 'Weekend' : past ? 'This day is over — WFH cannot be requested' : isEmployee ? (pick ? 'Click to finish the range' : 'Click to start a WFH range') : ''}>
+                  <Box component="button" type="button" disabled={past && isEmployee} onClick={() => clickDay(d)} onMouseEnter={() => pick && !past && setHover(d)}
+                    sx={{ position: 'relative', height: { xs: 46, md: 54 }, p: 0.6, border: '1.5px solid', borderColor: today || sel ? 'var(--gn-primary)' : 'transparent', borderRadius: '12px', fontFamily: 'inherit', textAlign: 'left', cursor: isEmployee ? (past ? 'not-allowed' : 'pointer') : 'default', opacity: past && !hit && !hol ? 0.45 : 1,
                       bgcolor: sel ? 'var(--gn-primary-soft)' : hit ? `color-mix(in srgb, ${tone} 16%, var(--gn-surface))` : hol ? 'color-mix(in srgb, var(--gn-pink, #ec4899) 12%, var(--gn-surface))' : wknd ? 'var(--gn-surface-2)' : 'var(--gn-surface)',
-                      color: wknd && !hit ? 'var(--gn-text-muted)' : 'var(--gn-text)', '&:hover': isEmployee ? { borderColor: 'var(--gn-primary)' } : undefined }}>
+                      color: wknd && !hit ? 'var(--gn-text-muted)' : 'var(--gn-text)', '&:hover': isEmployee && !past ? { borderColor: 'var(--gn-primary)' } : undefined }}>
                     <Typography sx={{ fontSize: 13, fontWeight: today ? 900 : 700 }}>{Number(d.slice(8))}</Typography>
                     {hit?.kind === 'wfh' && <House size={13} style={{ position: 'absolute', right: 6, top: 6, color: tone }} />}
                     {hit && <Box sx={{ position: 'absolute', left: 6, right: 6, bottom: 6, height: 5, borderRadius: 9, bgcolor: tone }} />}
@@ -291,7 +293,11 @@ function WfhDialog({ draft, rows, leaves, editList, projects, holidays, manager,
   const project = projects.find((p) => p.projectName === d.project);
   const overlaps = rows.filter((r) => r.id !== draft.id && !isRejected(r.status) && r.start <= d.end && r.end >= d.start);
   const leaveClash = leaves.filter((l) => !isRejected(l.status) && l.start <= d.end && l.end >= d.start);
-  const valid = !!d.start && days > 0 && d.reason.trim().length >= 5 && !overlaps.length && !leaveClash.length;
+  // A new request starts today or later. An existing request keeps its own start date as the earliest allowed.
+  const originalStart = rows.find((r) => r.id === draft.id)?.start;
+  const earliest = isEdit && originalStart && originalStart < todayIso() ? originalStart : todayIso();
+  const pastStart = d.start < earliest;
+  const valid = !!d.start && !pastStart && days > 0 && d.reason.trim().length >= 5 && !overlaps.length && !leaveClash.length;
   const changed = JSON.stringify(d) !== JSON.stringify(draft);
   const projectOptions = [...new Set([...projects.map((p) => p.projectName).filter(Boolean), ...(d.project ? [d.project] : [])])];
 
@@ -343,10 +349,11 @@ function WfhDialog({ draft, rows, leaves, editList, projects, holidays, manager,
 
       <Box sx={{ p: 3, display: 'grid', gap: 2.4, maxHeight: '68vh', overflow: 'auto' }}>
         {err && <Alert severity="error" onClose={() => setErr('')}>{err}</Alert>}
+        {pastStart && <Alert severity="warning">WFH cannot be requested for a past date. Choose today or a later date.</Alert>}
         <Box>
           {label('When')}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.2 }}>
-            <TextField type="date" size="small" value={d.start} onChange={(e) => set({ start: e.target.value })} slotProps={{ htmlInput: { 'aria-label': 'Start date' } }} />
+            <TextField type="date" size="small" value={d.start} onChange={(e) => set({ start: e.target.value })} slotProps={{ htmlInput: { 'aria-label': 'Start date', min: earliest } }} />
             <ChevronRight size={16} color="var(--gn-text-3)" />
             <TextField type="date" size="small" value={d.end} onChange={(e) => set({ end: e.target.value })} slotProps={{ htmlInput: { 'aria-label': 'End date', min: d.start } }} />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, ml: { sm: 1 } }}>

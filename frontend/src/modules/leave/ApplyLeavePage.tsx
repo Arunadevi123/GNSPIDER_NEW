@@ -127,6 +127,8 @@ export default function ApplyLeavePage() {
   const inPick = (d: string) => !!pick && !!hover && d >= (pick < hover ? pick : hover) && d <= (pick < hover ? hover : pick);
   const clickDay = (d: string) => {
     if (!isEmployee) return;
+    // Days already over cannot be applied for.
+    if (d < todayIso()) return;
     if (byDate.has(d) && !isRejected(byDate.get(d)!.status)) { const r = byDate.get(d)!; if (editable(r)) openEdit(r); return; }
     if (!pick) { setPick(d); setHover(d); return; }
     const [a, b] = pick <= d ? [pick, d] : [d, pick];
@@ -211,14 +213,14 @@ export default function ApplyLeavePage() {
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <Typography key={d} sx={{ textAlign: 'center', fontSize: 11.5, fontWeight: 800, color: 'var(--gn-text-3)', pb: 0.4 }}>{d}</Typography>)}
             {cells.map((d, i) => {
               if (!d) return <Box key={`e${i}`} />;
-              const leave = byDate.get(d); const hol = holidayMap.get(d); const wknd = isWeekend(d); const sel = inPick(d); const today = d === todayIso();
+              const leave = byDate.get(d); const hol = holidayMap.get(d); const wknd = isWeekend(d); const sel = inPick(d); const today = d === todayIso(); const past = d < todayIso();
               const tone = leave ? toneOfStatus(leave.status) : '';
               return (
-                <Tooltip key={d} title={hol ? hol : leave ? `${leave.type} · ${leave.status}${isEmployee ? '' : ` · ${leave.employeeName}`}` : wknd ? 'Weekend' : isEmployee ? (pick ? 'Click to finish the range' : 'Click to start a leave range') : ''}>
-                  <Box component="button" type="button" onClick={() => clickDay(d)} onMouseEnter={() => pick && setHover(d)}
-                    sx={{ position: 'relative', height: { xs: 46, md: 54 }, p: 0.6, border: '1.5px solid', borderColor: today ? 'var(--gn-primary)' : sel ? 'var(--gn-primary)' : 'transparent', borderRadius: '12px', fontFamily: 'inherit', textAlign: 'left', cursor: isEmployee ? 'pointer' : 'default',
+                <Tooltip key={d} title={hol ? hol : leave ? `${leave.type} · ${leave.status}${isEmployee ? '' : ` · ${leave.employeeName}`}` : wknd ? 'Weekend' : past ? 'This day is over — leave cannot be applied' : isEmployee ? (pick ? 'Click to finish the range' : 'Click to start a leave range') : ''}>
+                  <Box component="button" type="button" disabled={past && isEmployee} onClick={() => clickDay(d)} onMouseEnter={() => pick && !past && setHover(d)}
+                    sx={{ position: 'relative', height: { xs: 46, md: 54 }, p: 0.6, border: '1.5px solid', borderColor: today ? 'var(--gn-primary)' : sel ? 'var(--gn-primary)' : 'transparent', borderRadius: '12px', fontFamily: 'inherit', textAlign: 'left', cursor: isEmployee ? (past ? 'not-allowed' : 'pointer') : 'default', opacity: past && !leave && !hol ? 0.45 : 1,
                       bgcolor: sel ? 'var(--gn-primary-soft)' : leave ? `color-mix(in srgb, ${tone} 16%, var(--gn-surface))` : hol ? 'color-mix(in srgb, var(--gn-pink, #ec4899) 12%, var(--gn-surface))' : wknd ? 'var(--gn-surface-2)' : 'var(--gn-surface)',
-                      color: wknd && !leave ? 'var(--gn-text-muted)' : 'var(--gn-text)', '&:hover': isEmployee ? { borderColor: 'var(--gn-primary)' } : undefined }}>
+                      color: wknd && !leave ? 'var(--gn-text-muted)' : 'var(--gn-text)', '&:hover': isEmployee && !past ? { borderColor: 'var(--gn-primary)' } : undefined }}>
                     <Typography sx={{ fontSize: 13, fontWeight: today ? 900 : 700 }}>{Number(d.slice(8))}</Typography>
                     {leave && <Box sx={{ position: 'absolute', left: 6, right: 6, bottom: 6, height: 5, borderRadius: 9, bgcolor: tone }} />}
                     {hol && !leave && <CalendarHeart size={13} style={{ position: 'absolute', right: 6, bottom: 6, color: 'var(--gn-pink, #ec4899)' }} />}
@@ -335,8 +337,11 @@ function LeaveDialog({ draft, rows, editList, holidays, balanceOf, hasBalance, o
   const nonPaid = d.type === 'Comp-Off' || !hasBalance ? 0 : Math.max(0, days - paid);
   const closing = d.type === 'Comp-Off' || !hasBalance ? opening : opening - paid;
   const overlaps = rows.filter((r) => r.id !== draft.id && !isRejected(r.status) && r.start <= d.end && r.end >= d.start);
-  const notice = d.start < todayIso() ? 'This date is in the past — it will be recorded as a back-dated request.' : d.type === 'Casual Leave' && d.start <= addDays(todayIso(), 1) ? 'Short notice — a clear reason helps your manager approve quickly.' : '';
-  const valid = !!d.start && !!d.end && days > 0 && d.reason.trim().length >= 5 && !overlaps.length;
+  // A new request starts today or later. An existing request keeps its own start date as the earliest allowed.
+  const earliest = isEdit && original && original.start < todayIso() ? original.start : todayIso();
+  const pastStart = d.start < earliest;
+  const notice = pastStart ? 'Leave cannot be applied for a past date. Choose today or a later date.' : d.type === 'Casual Leave' && d.start <= addDays(todayIso(), 1) ? 'Short notice — a clear reason helps your manager approve quickly.' : '';
+  const valid = !!d.start && !!d.end && !pastStart && days > 0 && d.reason.trim().length >= 5 && !overlaps.length;
   const changed = JSON.stringify(d) !== JSON.stringify(draft);
 
   const save = async (then?: LeaveRow) => {
@@ -409,7 +414,7 @@ function LeaveDialog({ draft, rows, editList, holidays, balanceOf, hasBalance, o
         <Box>
           {label('When')}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.2 }}>
-            <TextField type="date" size="small" value={d.start} onChange={(e) => set({ start: e.target.value })} slotProps={{ htmlInput: { 'aria-label': 'Start date' } }} />
+            <TextField type="date" size="small" value={d.start} onChange={(e) => set({ start: e.target.value })} slotProps={{ htmlInput: { 'aria-label': 'Start date', min: earliest } }} />
             <ChevronRight size={16} color="var(--gn-text-3)" />
             <TextField type="date" size="small" value={d.end} onChange={(e) => set({ end: e.target.value })} slotProps={{ htmlInput: { 'aria-label': 'End date', min: d.start } }} />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, ml: { sm: 1 } }}>

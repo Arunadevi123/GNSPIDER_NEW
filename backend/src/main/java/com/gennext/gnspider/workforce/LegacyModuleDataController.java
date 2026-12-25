@@ -48,10 +48,22 @@ public class LegacyModuleDataController {
                 else { sql = select + " WHERE TRIM(employee_id) = TRIM(?) ORDER BY date DESC, id DESC"; args = new Object[]{id}; }
             }
             case "interview-process", "interview-feedback", "selected-candidates" -> {
-                requireHr(auth);
                 String select = "SELECT id, candidate_id AS candidateId, DATE_FORMAT(interview_date, '%Y-%m-%d') AS date, employee_name AS empName, employee_id AS employeeId, candidate_name AS candidate, candidate_email AS email, candidate_contact_number AS contact, yoe, request_id AS requestId, interview_round AS interviewRound, remarks, status, mode, hr_round AS hrRound, assigned_employee AS assignedEmployee, hr_remarks AS hrRemarks, hr_status AS hrStatus, feedback, feedback_id AS feedbackId, rating, feedback_status AS feedbackStatus, result_status AS resultStatus, result_remarks AS resultRemarks, final_expected_ctc AS finalExpectedCtc, final_notice_period AS finalNoticePeriod, DATE_FORMAT(final_joining_date, '%Y-%m-%d') AS finalJoiningDate, technical_skills_rating AS technicalSkillsRating, selection_recommendation AS selectionRecommendation, meeting_link AS meetingLink, final_hr_result AS finalHrResult FROM interview_process";
                 String where = module.equals("selected-candidates") ? " WHERE LOWER(COALESCE(result_status, '')) LIKE '%select%' OR LOWER(COALESCE(final_hr_result, '')) LIKE '%select%'" : "";
+                if (!admin && !hr) {
+                    // Everyone else sees only candidates they referred or are assigned to interview.
+                    String mine = "(TRIM(employee_id) = TRIM(?) OR LOWER(TRIM(assigned_employee)) IN (LOWER(TRIM(?)), LOWER(TRIM(?)))"
+                            + " OR FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(COALESCE(assigned_employee, ''))), ', ', ',')) > 0)";
+                    where = where.isEmpty() ? " WHERE " + mine : " WHERE (" + where.substring(7) + ") AND " + mine;
+                    args = new Object[]{id, id, name, name};
+                }
                 sql = select + where + " ORDER BY interview_date DESC, id DESC";
+                if (!admin && !hr) {
+                    List<Map<String, Object>> rows = jdbc.queryForList(sql, args);
+                    // Pay and HR notes stay with HR.
+                    rows.forEach(row -> { row.remove("finalExpectedCtc"); row.remove("hrRemarks"); row.remove("hrStatus"); row.remove("finalHrResult"); });
+                    return rows;
+                }
             }
             case "job-opportunities" -> { sql = "SELECT id, request_id AS requestId, DATE_FORMAT(submitted_date, '%Y-%m-%d') AS date, role, yoe, skills, application_tool AS applicationTool, roles_responsibilities AS responsibilities, location, status FROM job_opportunity ORDER BY submitted_date DESC, id DESC"; }
             case "resource-requests" -> {

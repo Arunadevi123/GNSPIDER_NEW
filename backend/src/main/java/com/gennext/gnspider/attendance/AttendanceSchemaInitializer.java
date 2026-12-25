@@ -32,6 +32,9 @@ public class AttendanceSchemaInitializer implements ApplicationRunner {
             ensureColumn("check_in_gps", "ALTER TABLE attendance ADD COLUMN check_in_gps VARCHAR(60) NULL");
             ensureColumn("check_out_location", "ALTER TABLE attendance ADD COLUMN check_out_location VARCHAR(255) CHARACTER SET utf8mb4 NULL");
             ensureColumn("check_out_gps", "ALTER TABLE attendance ADD COLUMN check_out_gps VARCHAR(60) NULL");
+            // Readable address looked up from the device position at punch time, e.g. "HSR Layout, Bengaluru, Karnataka".
+            ensureColumn("check_in_address", "ALTER TABLE attendance ADD COLUMN check_in_address VARCHAR(255) CHARACTER SET utf8mb4 NULL");
+            ensureColumn("check_out_address", "ALTER TABLE attendance ADD COLUMN check_out_address VARCHAR(255) CHARACTER SET utf8mb4 NULL");
             ensureIndex("idx_attendance_employee_date", "employee_id, attendance_date, id");
             ensureIndex("idx_attendance_date", "attendance_date, id");
         } catch (RuntimeException exception) {

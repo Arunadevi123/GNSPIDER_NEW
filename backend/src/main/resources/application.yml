@@ -1,5 +1,10 @@
 server:
   port: ${SERVER_PORT:8081}
+  # Gzip JSON responses (big lists download several times faster).
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain,text/csv
+    min-response-size: 1024
   servlet:
     session:
       cookie:
@@ -13,9 +18,26 @@ spring:
       max-file-size: 50MB
       max-request-size: 51MB
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/gns_hrms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:Aruna@123}
+    url: ${DB_URL:jdbc:mysql://gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/gns_Hrms1?sslMode=VERIFY_IDENTITY&serverTimezone=UTC}
+    username: ${DB_USERNAME:2EQZFNYGGXkJKcx.root}
+    password: ${DB_PASSWORD:mjqxWCFlkPbkKs5W}
+    # The database is far away (each round trip ~110 ms), so keep connections warm and avoid extra round trips.
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 5
+      keepalive-time: 60000
+      max-lifetime: 900000
+      idle-timeout: 600000
+      connection-timeout: 15000
+      data-source-properties:
+        useLocalSessionState: true
+        elideSetAutoCommits: true
+        cacheServerConfiguration: true
+        rewriteBatchedStatements: true
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        tcpKeepAlive: true
   jpa:
     hibernate:
       ddl-auto: update
@@ -28,15 +50,40 @@ spring:
 
 app:
   cors:
-    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173,http://127.0.0.1:5173,http://192.168.201.135:5173,http://192.168.10.121:5173}
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173,http://127.0.0.1:5173,http://192.168.201.135:5173,http://192.168.10.121:5173,https://gnspider.com,https://www.gnspider.com}
 
 # Attendance rules (all times IST). Full day >= full-day-hours, half day >= half-day-hours, late after late-after.
 attendance:
   full-day-hours: ${ATTENDANCE_FULL_DAY_HOURS:8}
   half-day-hours: ${ATTENDANCE_HALF_DAY_HOURS:4}
   late-after: ${ATTENDANCE_LATE_AFTER:09:45}
+  # Punch everyone out automatically this many hours after punch-in (0 = off).
+  auto-punch-out-hours: ${ATTENDANCE_AUTO_PUNCH_OUT_HOURS:9}
+  # No punch-in on a working day (weekday, not a holiday) is saved as a leave in apply_leave, from this date on.
+  auto-leave-from: ${ATTENDANCE_AUTO_LEAVE_FROM:2026-12-24}
+  # How many past days each hourly run checks.
+  auto-leave-lookback-days: ${ATTENDANCE_AUTO_LEAVE_LOOKBACK_DAYS:7}
 
 # Company details for the dashboard celebrations. founded-date is MM-DD (anniversary day) or YYYY-MM-DD (also shows the year count).
 company:
   name: ${COMPANY_NAME:GenNext PLM}
   founded-date: ${COMPANY_FOUNDED_DATE:01-01}
+
+# AI recruitment. The AI key and mailbox passwords come from environment variables, never from this file:
+#   ANTHROPIC_API_KEY                      - Anthropic API key used to screen resumes and draft emails
+#   RECRUIT_MAIL_PASSWORD_MEGALA_L         - password (or app password) of megala.l@gennext-group.com
+#   RECRUIT_MAIL_PASSWORD_ANUSHYA_B        - password (or app password) of anushya.b@gennext-group.com
+recruitment:
+  ai:
+    model: ${RECRUITMENT_AI_MODEL:claude-opus-5-5}
+    shortlist-score: ${RECRUITMENT_SHORTLIST_SCORE:60}
+    parallel-screenings: 3
+  mail:
+    host: ${RECRUIT_MAIL_HOST:smtp.office365.com}
+    port: ${RECRUIT_MAIL_PORT:587}
+    senders: ${RECRUIT_MAIL_SENDERS:megala.l@gennext-group.com,anushya.b@gennext-group.com}
+
+# Log to a file as well, so errors can be read back in full.
+logging:
+  file:
+    name: ${LOG_FILE:target/logs/backend.log}

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_BASE_URL } from '../../api/baseUrl';
 
 export interface Person { employeeId: string; name: string; designation?: string; location?: string; date: string; daysUntil: number }
 export interface Anniversary extends Person { joined: string; years: number }
@@ -12,7 +13,7 @@ export interface Celebrations {
 }
 
 export async function loadCelebrations(): Promise<Celebrations> {
-  const response = await axios.get<Celebrations>('/api/attendance/celebrations', { withCredentials: true });
+  const response = await axios.get<Celebrations>(`${API_BASE_URL}/attendance/celebrations`, { withCredentials: true });
   return response.data;
 }
 

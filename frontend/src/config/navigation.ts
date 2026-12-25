@@ -27,7 +27,7 @@ export const navigation: NavigationItem[] = [
         label: 'Employee Info',
         path: '/employees',
         icon: 'employees',
-        roles: ['ADMIN', 'MANAGER', 'PROJECT_MANAGER', 'EMPLOYEE'],
+        roles: ['ADMIN', 'HR', 'MANAGER', 'PROJECT_MANAGER', 'EMPLOYEE'],
       },
       {
         id: 'employee-profile',
@@ -86,38 +86,35 @@ export const navigation: NavigationItem[] = [
     id: 'project-management',
     label: 'Project Management',
     icon: 'projects',
-    roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER', 'TEAM_MANAGER'],
+    roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER', 'TEAM_MANAGER', 'HR'],
     children: [
       { id: 'create-project', label: 'Project', path: '/projects', icon: 'projects', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER', 'TEAM_MANAGER'] },
       { id: 'project-execution-plan', label: 'Project Execution Plan', path: '/project-execution-plan', icon: 'projects', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER', 'TEAM_MANAGER'] },
-      { id: 'resource-utilization', label: '2. Resource Utilization Report', path: '/project-utilization', icon: 'reports', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER'] },
+      // The old "Project Management Tasks" group is folded in here. Delivery managers reach the same page as Completion Approvals.
+      { id: 'project-view-activity', label: 'Project View Activity', path: '/project-view-activity', icon: 'clipboard', roles: ['ADMIN', 'HR', 'EMPLOYEE', 'PROJECT_MANAGER', 'TEAM_MANAGER'] },
+      { id: 'resource-utilization', label: 'Project Tracking', path: '/project-utilization', icon: 'reports', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER'] },
+      // Project managers send finished tasks here; the delivery manager approves or says what is missing.
+      { id: 'project-completion-approvals', label: 'Completion Approvals', path: '/project-view-activity', icon: 'clipboard', roles: ['MANAGER'] },
       { id: 'project-dsr-summary', label: '4. DSR Summary', path: '/dsr-summary', icon: 'dsr', roles: ['ADMIN'] },
+      // Roles with the Resource Utilization Report see Project Tracking there; Employees and HR keep it here.
+      { id: 'project-tracking', label: 'Project Tracking', path: '/project-tracking', icon: 'reports', roles: ['EMPLOYEE', 'HR'] },
     ],
   },
-  {
-    id: 'project-management-tasks',
-    label: 'Project Management Tasks',
-    icon: 'clipboard',
-    roles: ALL,
-    children: [
-      { id: 'project-activity', label: '1. Project Activity', path: '/project-activity', icon: 'projects', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER', 'TEAM_MANAGER'] },
-      { id: 'project-view-activity', label: '2. Project View Activity', path: '/project-view-activity', icon: 'clipboard', roles: ALL },
-      { id: 'project-tracking', label: '3. Project Tracking', path: '/project-tracking', icon: 'reports', roles: ALL },
-    ],
-  },
-  { id: 'daily-status-report', label: 'Daily Status Report', path: '/reports', icon: 'reports', roles: ALL },
-  { id: 'daily-summary', label: 'Daily Summary', path: '/dsr-summary', icon: 'dsr', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER'] },
+  { id: 'daily-status-report', label: 'Daily Status Report', path: '/reports', icon: 'reports', roles: ALL_WITH_HR },
+  { id: 'daily-summary', label: 'Daily Summary', path: '/dsr-summary', icon: 'dsr', roles: ['ADMIN', 'HR', 'PROJECT_MANAGER', 'MANAGER'] },
   { id: 'policies', label: 'Policies', path: '/policies', icon: 'notebook', roles: ALL_WITH_HR },
   { id: 'announcements', label: 'Announcements', path: '/announcements', icon: 'megaphone', roles: ALL_WITH_HR },
   {
     id: 'recruitment',
     label: 'Recruitment Process',
     icon: 'recruitment',
-    roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER'],
+    roles: ['ADMIN', 'HR', 'PROJECT_MANAGER', 'MANAGER'],
     children: [
       { id: 'raise-request', label: '1. Raise Request', path: '/resource-request', icon: 'recruitment', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER'] },
       { id: 'resource-request', label: '2. Resource Request', path: '/job-opportunity', icon: 'business', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER'] },
       { id: 'recruitment-report', label: '3. Recruitment Report', path: '/recruitment-report', icon: 'reports', roles: ['ADMIN', 'PROJECT_MANAGER', 'MANAGER'] },
+      { id: 'ai-recruitment', label: '4. AI Recruitment', path: '/ai-recruitment', icon: 'sparkles', roles: ['ADMIN', 'HR'] },
+      { id: 'hr-positions', label: 'Open Positions', path: '/job-opportunity', icon: 'business', roles: ['HR'] },
     ],
   },
   {
@@ -125,7 +122,17 @@ export const navigation: NavigationItem[] = [
     label: 'PMS',
     path: '/performance',
     icon: 'performance',
-    roles: ['ADMIN', 'HR', 'EMPLOYEE'],
+    roles: ['EMPLOYEE', 'MANAGER', 'TEAM_MANAGER', 'PROJECT_MANAGER'],
+  },
+  {
+    id: 'pms-management',
+    label: 'PMS Management',
+    icon: 'performance',
+    roles: ['ADMIN', 'HR'],
+    children: [
+      { id: 'pms-main', label: '1. PMS', path: '/performance', icon: 'performance', roles: ['ADMIN', 'HR'] },
+      { id: 'pms-report', label: '2. PMS Report', path: '/pms-report', icon: 'reports', roles: ['ADMIN', 'HR'] },
+    ],
   },
   {
     id: 'help-desk',
@@ -164,8 +171,11 @@ export function getNavigationForRole(role: UserRole): NavigationItem[] {
       group('attendance', 'Attendance', ['my-attendance', 'attendance-request']),
       employeeItem('employee-profile', 'Employee', '/profile'),
       employeeItem('policies'),
-      employeeItem('project-management', 'Projects', '/projects'),
-      group('project-management-tasks', 'Project Management Tasks', ['project-view-activity', 'project-tracking']),
+      employeeGroup('project-management', 'Project Management', 'projects', [
+        employeeChild('create-project', 'Projects', '/projects', 'projects'),
+        employeeChild('project-view-activity', 'Project View Activity', '/project-view-activity', 'clipboard'),
+        employeeChild('project-tracking', 'Project Tracking', '/project-tracking', 'reports'),
+      ]),
       employeeItem('daily-status-report', 'DSR'),
       employeeItem('daily-summary', 'DSR Summary'),
       group('leave-wfh-management', 'Leaves/WFH', ['holiday-calendar', 'leave-request', 'wfh-request']),
@@ -202,8 +212,7 @@ export function getNavigationForRole(role: UserRole): NavigationItem[] {
     };
     return [
       leaf('dashboard'),
-      group('project-management', 'Project Management', ['create-project', 'project-execution-plan', 'resource-utilization', 'project-dsr-summary']),
-      group('project-management-tasks', 'Project Management Tasks', ['project-activity', 'project-view-activity', 'project-tracking']),
+      group('project-management', 'Project Management', ['create-project', 'project-execution-plan', 'resource-utilization', 'project-dsr-summary', 'project-view-activity']),
       group('leave-wfh-management', 'Leave / WFH', ['leave-approvals', 'wfh-approvals', 'leave-report', 'leave-summary', 'wfh-summary']),
       leaf('daily-status-report'),
       leaf('reporting-structure'),
@@ -219,8 +228,8 @@ export function getNavigationForRole(role: UserRole): NavigationItem[] {
   const items = navigation.reduce<NavigationItem[]>((result, item) => {
     if (!item.roles.includes(navigationRole)) return result;
     const children = item.children?.filter((child) => child.roles.includes(navigationRole));
-    const showProjectHeading = navigationRole === 'PROJECT_MANAGER';
-    const roleItem = item.id === 'project-management' && showProjectHeading ? { ...item, label: 'Project' } : item;
+    // Everyone sees the group as "Project Management" (project managers used to see it as "Project").
+    const roleItem = item;
     const roleChildren = navigationRole === 'MANAGER'
       ? children?.map((child) => child.id === 'create-project' ? { ...child, label: 'Create Project' } : child)
       : children;
@@ -250,13 +259,9 @@ export const adminPortalNavigation: NavigationItem[] = (() => {
     group('a-projects', 'Project Management', 'projects', [
       leaf('a-proj', 'Projects', '/projects', 'projects'),
       leaf('a-proj-plan', 'Project Execution Plan', '/project-execution-plan', 'projects'),
-      leaf('a-proj-util', 'Resource Utilization Report', '/project-utilization', 'reports'),
-      leaf('a-proj-dsr', 'DSR Summary', '/dsr-summary', 'dsr'),
-    ]),
-    group('a-project-tasks', 'Project Management Tasks', 'clipboard', [
-      leaf('a-task-activity', 'Project Activity', '/project-activity', 'projects'),
       leaf('a-task-view', 'Project View Activity', '/project-view-activity', 'clipboard'),
-      leaf('a-task-tracking', 'Project Tracking', '/project-tracking', 'reports'),
+      leaf('a-proj-util', 'Project Tracking', '/project-utilization', 'reports'),
+      leaf('a-proj-dsr', 'DSR Summary', '/dsr-summary', 'dsr'),
     ]),
     leaf('a-dsr', 'Daily Status Report', '/reports', 'documents'),
     group('a-leave', 'Leave Management', 'leave', [
@@ -274,7 +279,10 @@ export const adminPortalNavigation: NavigationItem[] = (() => {
       leaf('a-ticket', 'Ticket Request', '/tickets', 'tickets'),
       leaf('a-ticket-summary', 'Ticket Summary', '/ticket-summary', 'reports'),
     ]),
-    leaf('a-pms', 'PMS', '/performance', 'performance'),
+    group('a-pms', 'PMS Management', 'performance', [
+      leaf('a-pms-main', '1. PMS', '/performance', 'performance'),
+      leaf('a-pms-report', '2. PMS Report', '/pms-report', 'reports'),
+    ]),
     leaf('a-reporting', 'Reporting Structure', '/reporting-structure', 'network'),
     leaf('a-release', 'Release Notes', '/manage-release-notes', 'notebook'),
     group('a-attendance', 'Attendance Mgmt.', 'clipboard', [
@@ -287,6 +295,7 @@ export const adminPortalNavigation: NavigationItem[] = (() => {
     group('a-recruitment', 'Recruitment Process', 'recruitment', [
       leaf('a-raise', 'Raise Request', '/resource-request', 'recruitment'),
       leaf('a-rec-report', 'Recruitment Report', '/recruitment-report', 'reports'),
+      leaf('a-ai-recruit', 'AI Recruitment', '/ai-recruitment', 'sparkles'),
     ]),
   ];
 })();

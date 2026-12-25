@@ -32,7 +32,6 @@
   '/projects': () => import('../modules/projects/ProjectAccessPage'),
   '/project-utilization': () => import('../modules/projects/ResourceUtilizationPage'),
   '/project-execution-plan': () => import('../modules/projects/ExecutionPlanPage'),
-  '/project-activity': () => import('../modules/projectTasks/ProjectActivityPage'),
   '/project-view-activity': () => import('../modules/projectTasks/ProjectViewActivityPage'),
   '/project-tracking': () => import('../modules/projectTasks/ProjectTrackingPage'),
   '/settings': () => import('../modules/settings/ReleaseNotesPage'),
@@ -42,6 +41,7 @@
   '/attendance-summary': () => import('../modules/attendance/AttendanceSummaryPage'),
   '/attendance-master': () => import('../modules/attendance/AttendanceMasterPage'),
   '/resource-request': () => import('../modules/recruitment/ResourceRequestPage'),
+  '/ai-recruitment': () => import('../modules/recruitment/AiRecruitmentPage'),
   '/job-opportunity': () => import('../modules/recruitment/JobOpportunityPage'),
   '/employee-referrals': () => import('../modules/recruitment/EmployeeReferralsPage'),
   '/interview-process': () => import('../modules/recruitment/InterviewProcessPage'),
@@ -66,3 +66,14 @@ export function prefetchRoute(path?: string) {
 }
 
 
+
+/** Downloads every page's code in the background (one at a time, when the browser is idle) so opening a page never waits for it. */
+export function prefetchAllRoutes() {
+  const loaders = Object.values(routeLoaders);
+  const idle = (cb: () => void) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(cb, { timeout: 2000 }) : setTimeout(cb, 200));
+  const next = (i: number) => {
+    if (i >= loaders.length) return;
+    idle(() => { void loaders[i]().catch(() => undefined).finally(() => next(i + 1)); });
+  };
+  window.setTimeout(() => next(0), 1500);
+}

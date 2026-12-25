@@ -100,7 +100,7 @@ export default function Sidebar({ items, mobile = false, onNavigate }: SidebarPr
         <div className="gn-rail">
           <Tooltip title="GNSpider home" placement="right">
             <button type="button" className="gn-rail-logo" onClick={() => go('/dashboard')} aria-label="GNSpider home">
-              <img src="/gnspider-mark.svg" alt="" />
+              <img src={`${import.meta.env.BASE_URL}gnspider-mark.svg`} alt="" />
             </button>
           </Tooltip>
           <div className="gn-rail-sep" />
@@ -158,7 +158,7 @@ export default function Sidebar({ items, mobile = false, onNavigate }: SidebarPr
       <div className={`gn-panel${showPanel ? '' : ' is-hidden'}`} aria-hidden={!showPanel}>
         <div className="gn-panel__head">
           <div className="gn-panel__brand">
-            {mobile && <span className="gn-panel__mark"><img src="/gnspider-mark.svg" alt="" /></span>}
+            {mobile && <span className="gn-panel__mark"><img src={`${import.meta.env.BASE_URL}gnspider-mark.svg`} alt="" /></span>}
             <div>
               <div className="gn-panel__title"><span className="gn-panel__g">G</span>N<span>Spider</span> <em>2.0</em></div>
               <div className="gn-panel__sub">{roleLabel(user?.role)} workspace</div>

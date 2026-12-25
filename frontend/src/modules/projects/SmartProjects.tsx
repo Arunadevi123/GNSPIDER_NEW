@@ -299,9 +299,11 @@ function SmartProjects({ projects, loading, canEdit, defaultView = 'cards', onAd
     { key: 'id', label: 'Project ID / SOW', value: (i) => i.project.projectId ?? '', hidden: true },
   ];
 
+  // Closed projects reach only delivery managers and admins (the server leaves them out for everyone else).
+  const closedCount = projects.filter((p) => ['closed', 'completed'].includes((p.status ?? '').trim().toLowerCase())).length;
   return (
     <>
-      <PageHeader icon={FolderKanban} title="Projects" subtitle={loading ? 'Loading projects…' : `${projects.length} projects · ${managers.length} managers · ${locations} locations`}
+      <PageHeader icon={FolderKanban} title="Projects" subtitle={loading ? 'Loading projects…' : `${projects.length} projects created${closedCount ? ` (${projects.length - closedCount} open · ${closedCount} closed)` : ''} · ${managers.length} managers · ${locations} locations`}
         actions={canEdit && <Button variant="contained" startIcon={<Plus size={17} />} onClick={onAdd}>New project</Button>}>
         {/* Plain-English search */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, maxWidth: 760, height: 54, pl: 1, pr: 0.8, borderRadius: '16px', bgcolor: 'var(--gn-surface)', border: '1px solid var(--gn-border)', boxShadow: 'var(--gn-shadow)', '&:focus-within': { boxShadow: '0 0 0 5px rgba(255,255,255,.35), var(--gn-shadow)' } }}>
@@ -411,6 +413,7 @@ function SmartProjects({ projects, loading, canEdit, defaultView = 'cards', onAd
               ['Customer', selectedProject.customerName],
               [`Project managers (${managersOf(selectedProject).length})`, managersOf(selectedProject).join(', ')],
               ['Status', selectedProject.status],
+              ['Created on', fmt(selectedProject.createdOn)],
               ['Location', selectedProject.location],
               ['Engagement', selectedProject.engagementType],
               ['Project type', selectedProject.projectType],

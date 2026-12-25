@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Alert, Avatar, Box, Button, MenuItem, Skeleton, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Autocomplete, Avatar, Box, Button, Checkbox, Chip, ListItemText, MenuItem, Skeleton, TextField, Tooltip, Typography } from '@mui/material';
 import { AlertTriangle, Briefcase, LayoutGrid, Mail, MapPin, Rows3, Sparkle, UserCheck, UserMinus, UserPlus, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { employeeApi, employeeDetailsApi } from '../../api/authApi';
@@ -17,7 +17,10 @@ interface Employee {
   joinDate: string; joinIso: string; status: 'Working' | 'Resigned'; lastDay: string;
 }
 
-const blank = { employeeId: '', firstName: '', email: '', password: '', department: 'Engineering', designation: '', location: 'Chennai', role: 'EMPLOYEE' as UserRole };
+const blank = { employeeId: '', firstName: '', email: '', password: '', department: 'Engineering', designation: '', location: 'Chennai', reportingManager: '', dateOfJoining: '', roles: ['EMPLOYEE'] as UserRole[] };
+const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const ROLE_OPTIONS = ['ADMIN', 'HR', 'EMPLOYEE', 'PROJECT_MANAGER', 'MANAGER', 'TEAM_MANAGER'] as const;
+const roleLabel = (role: UserRole) => (role === 'MANAGER' ? 'Delivery Manager' : role === 'TEAM_MANAGER' ? 'Manager' : role.replace('_', ' '));
 const NOT_SET = 'Not set';
 const text = (value: unknown, fallback = NOT_SET) => (value == null || String(value).trim() === '' ? fallback : String(value));
 const toIso = (value: unknown) => { if (!value) return ''; const d = new Date(String(value)); return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10); };
@@ -55,6 +58,8 @@ export default function EmployeeListPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const isAdmin = user?.role === 'ADMIN';
+  /** Admins and HR add employees (HR cannot create administrators). */
+  const canAddEmployee = isAdmin || user?.role === 'HR';
   const isEmployee = user?.role === 'EMPLOYEE';
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
@@ -143,6 +148,7 @@ export default function EmployeeListPage() {
     shown.forEach((e) => { if (e.location !== NOT_SET) m.set(e.location, (m.get(e.location) ?? 0) + 1); });
     return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   }, [shown]);
+  const managerOptions = useMemo(() => [...new Set(employees.filter((e) => e.status === 'Working').map((e) => e.firstName).filter((n) => n !== 'Unknown'))].sort(), [employees]);
   const activeRole = tokens.find((t) => t.key === 'designation')?.value;
 
   const openProfile = (e: Employee) => {
@@ -152,9 +158,11 @@ export default function EmployeeListPage() {
   const canOpen = (e: Employee) => !isEmployee || e.id === user?.id;
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setSaving(true); setSaveError('');
+    event.preventDefault();
+    if (!form.roles.length) { setSaveError('Choose at least one role.'); return; }
+    setSaving(true); setSaveError('');
     try {
-      await employeeApi.create({ employeeId: form.employeeId, name: form.firstName, email: form.email, password: form.password, department: form.department, designation: form.designation, location: form.location, role: form.role });
+      await employeeApi.create({ employeeId: form.employeeId, name: form.firstName, email: form.email, password: form.password, department: form.department, designation: form.designation, location: form.location, roles: form.roles, reportingManager: form.reportingManager.trim() || undefined, dateOfJoining: form.dateOfJoining || todayIso() });
       await refreshEmployees(); setDialogOpen(false); setForm(blank);
     } catch (error) { setSaveError(error instanceof Error ? error.message : 'Unable to add the employee.'); }
     finally { setSaving(false); }
@@ -194,14 +202,14 @@ export default function EmployeeListPage() {
     { key: 'lastDay', label: 'Last working day', value: (e) => e.lastDay, render: (e) => (e.lastDay ? dateLabel(e.lastDay) : '—') }] satisfies Column<Employee>[] : []),
   ];
 
-  const field = (label: string, key: keyof typeof blank, extra: Record<string, unknown> = {}) => (
+  const field = (label: string, key: Exclude<keyof typeof blank, 'roles'>, extra: Record<string, unknown> = {}) => (
     <TextField label={label} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} fullWidth {...extra} />
   );
 
   return (
     <>
       <PageHeader icon={Users} title="Employee directory" subtitle={loading ? 'Loading employees…' : `${employees.length} employees · ${new Set(employees.map((e) => e.location).filter((l) => l !== NOT_SET)).size} locations`}
-        actions={isAdmin ? <Button variant="contained" startIcon={<UserPlus size={17} />} onClick={() => { setSaveError(''); setDialogOpen(true); }}>Add employee</Button> : undefined}>
+        actions={canAddEmployee ? <Button variant="contained" startIcon={<UserPlus size={17} />} onClick={() => { setSaveError(''); setForm({ ...blank, dateOfJoining: todayIso() }); setDialogOpen(true); }}>Add employee</Button> : undefined}>
         <SmartSearch query={query} onChange={(v) => { setQuery(v); setRemoved([]); }} tokens={tokens} matches={shown.length}
           onRemove={(t: SmartToken) => setRemoved((r) => [...r, `${t.key}:${t.value}`])}
           placeholder="Ask in plain words — e.g. “developers in Chennai” or “new joiners”"
@@ -299,19 +307,30 @@ export default function EmployeeListPage() {
           <TextField className="full" required type="date" label="Last working day" value={lastDay} onChange={(e) => setLastDay(e.target.value)} helperText="They show as Working until this day is over, then as Resigned." slotProps={{ inputLabel: { shrink: true } }} fullWidth />
         </FormDialog>
       )}
-      {isAdmin && (
+      {canAddEmployee && (
         <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onSubmit={save} title="Add employee" subtitle="They can sign in with the employee ID and this password" icon={UserPlus} submitLabel={saving ? 'Saving…' : 'Save employee'}>
           {saveError && <Alert severity="error" sx={{ gridColumn: '1 / -1' }}>{saveError}</Alert>}
           {field('Employee ID', 'employeeId', { required: true })}
           {field('Full name', 'firstName', { required: true })}
-          {field('Work email', 'email', { required: true, type: 'email' })}
+          {field('Work email', 'email', { required: true, type: 'email', slotProps: { htmlInput: { maxLength: 50 } } })}
           {field('Initial password', 'password', { required: true, type: 'password', slotProps: { htmlInput: { minLength: 8, maxLength: 72 } } })}
-          <TextField select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })} fullWidth>
-            {(['ADMIN', 'HR', 'EMPLOYEE', 'PROJECT_MANAGER', 'MANAGER', 'TEAM_MANAGER'] as const).map((role) => <MenuItem key={role} value={role}>{role === 'MANAGER' ? 'Delivery Manager' : role === 'TEAM_MANAGER' ? 'Manager' : role.replace('_', ' ')}</MenuItem>)}
+          <TextField select label="Roles" value={form.roles} required fullWidth
+            helperText="Pick one or more. They sign in with the highest role and can switch to the others."
+            onChange={(e) => { const value = e.target.value as unknown as UserRole[] | string; setForm({ ...form, roles: (typeof value === 'string' ? value.split(',') : value) as UserRole[] }); }}
+            slotProps={{ select: { multiple: true, renderValue: (selected) => (
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>{(selected as UserRole[]).map((role) => <Chip key={role} size="small" label={roleLabel(role)} />)}</Box>
+            ) } }}>
+            {ROLE_OPTIONS.filter((role) => isAdmin || role !== 'ADMIN').map((role) => (
+              <MenuItem key={role} value={role}><Checkbox size="small" checked={form.roles.includes(role)} /><ListItemText primary={roleLabel(role)} /></MenuItem>
+            ))}
           </TextField>
-          {field('Department', 'department')}
-          {field('Designation', 'designation', { required: true })}
+          {field('Department', 'department', { required: true, slotProps: { htmlInput: { maxLength: 50 } } })}
+          {field('Designation', 'designation', { required: true, slotProps: { htmlInput: { maxLength: 50 } } })}
           {field('Location', 'location', { required: true })}
+          {field('Date of joining', 'dateOfJoining', { required: true, type: 'date', slotProps: { inputLabel: { shrink: true } } })}
+          <Autocomplete freeSolo options={managerOptions} value={form.reportingManager}
+            onInputChange={(_, value) => setForm((current) => ({ ...current, reportingManager: value }))}
+            renderInput={(params) => <TextField {...params} label="Reporting manager" helperText="Their leave, WFH and DSR go to this person." />} />
         </FormDialog>
       )}
     </>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Alert, Box, Button, Dialog, IconButton, Tooltip, Typography } from '@mui/material';
 import DsrFormDialog from './DsrFormDialog';
 import { AlertTriangle, CalendarRange, ChevronLeft, ChevronRight, CircleCheck, Clock, FileText, Flame, Hourglass, Plus, SquarePen, Trash2, XCircle } from 'lucide-react';
@@ -8,7 +8,7 @@ import StatusChip from '../../components/ui/StatusChip';
 import { InsightCard } from '../../components/ui/smart';
 import { panelSx, panelTitle } from '../../components/ui/smartKit';
 import { useAuth } from '../../contexts/useAuth';
-import { getDsrReminderFromReports, workforceApi, type DsrReminder, type WorkforceRecord } from '../../api/authApi';
+import { getDsrReminderFromReports, workforceApi, type DsrAttendanceStatus, type DsrReminder, type WorkforceRecord } from '../../api/authApi';
 
 type DsrRow = {
   id: number;
@@ -68,7 +68,8 @@ const emptyDraft = {
 
 export default function DailyStatusReportPage() {
   const { user } = useAuth();
-  const canApprove = user?.role === 'MANAGER' || user?.role === 'TEAM_MANAGER';
+  // Reporting managers approve their reportees' DSRs from the Project Manager workspace too (the server checks it is their reportee).
+  const canApprove = user?.role === 'MANAGER' || user?.role === 'TEAM_MANAGER' || user?.role === 'PROJECT_MANAGER';
   const [rows, setRows] = useState<DsrRow[]>([]);
   const [apiError, setApiError] = useState('');
   const [month, setMonth] = useState('');
@@ -83,6 +84,12 @@ export default function DailyStatusReportPage() {
   const [formReportingManager, setFormReportingManager] = useState('');
   const [dsrReminder, setDsrReminder] = useState<DsrReminder | null>(null);
   const [formError, setFormError] = useState('');
+  /** Attendance hours for the draft's date: undefined while loading, null when there is no punch-in. */
+  /** Attendance for one report date; while it is for another date, the form shows it as loading. */
+  const [attendance, setAttendance] = useState<{ date: string; hours: number | null; status: DsrAttendanceStatus } | null>(null);
+  /** The saved date of the report being edited; its saved hours are kept unless the date changes. */
+  const editingDate = useRef('');
+  const editingHours = useRef('');
 
   useEffect(() => {
     workforceApi.dsr().then((records) => {
@@ -110,13 +117,15 @@ export default function DailyStatusReportPage() {
       setApiError(error instanceof Error ? error.message : 'Unable to load assigned projects.');
     }
     setEditingId(null);
+    editingDate.current = '';
+    editingHours.current = '';
     setDraft({ ...emptyDraft, date: appliedMonth ? `${appliedMonth}-01` : new Date().toISOString().slice(0, 10) });
     setFormError('');
     setDialogOpen(true);
   };
   const openEdit = async (row: DsrRow) => {
     try {
-      const options = await workforceApi.dsrOptions(row.project);
+      const options = await workforceApi.dsrOptions(row.project, row.date);
       setFormProjects(options.projects);
       setFormTasks(options.tasks);
       setFormReportingManager(options.reportingManager || row.manager);
@@ -126,6 +135,8 @@ export default function DailyStatusReportPage() {
       setFormReportingManager(row.manager);
     }
     setEditingId(row.id);
+    editingDate.current = row.date;
+    editingHours.current = String(row.hours);
     setDraft({
       date: row.date,
       project: row.project,
@@ -141,6 +152,33 @@ export default function DailyStatusReportPage() {
     setFormError('');
     setDialogOpen(true);
   };
+  // The project list follows the report date: a closed project is listed only up to the day it closed.
+  const draftDay = dialogOpen && /^\d{4}-\d{2}-\d{2}$/.test(draft.date) ? draft.date : '';
+  useEffect(() => {
+    if (!draftDay) return;
+    let cancelled = false;
+    workforceApi.dsrOptions(undefined, draftDay)
+      .then((options) => { if (!cancelled) setFormProjects(options.projects); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [draftDay]);
+  // Work hours come only from attendance for the report date (at most 9, less other DSRs that day); nobody types them.
+  // An older report on a day without attendance keeps the hours it was saved with.
+  const draftDate = dialogOpen ? draft.date : '';
+  useEffect(() => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(draftDate)) return;
+    let cancelled = false;
+    workforceApi.dsrAttendanceHours(draftDate, editingId ?? undefined)
+      .then(({ hours, available, status }) => {
+        if (cancelled) return;
+        setAttendance({ date: draftDate, hours, status });
+        const keepSaved = hours === null && draftDate === editingDate.current ? editingHours.current : '';
+        const filled = available != null && available > 0 ? String(available) : keepSaved;
+        setDraft((current) => (current.date === draftDate ? { ...current, hours: filled } : current));
+      })
+      .catch(() => { if (!cancelled) setAttendance({ date: draftDate, hours: null, status: 'NOT_TRACKED' }); });
+    return () => { cancelled = true; };
+  }, [draftDate]); // eslint-disable-line react-hooks/exhaustive-deps
   const handleProjectChange = async (project: string) => {
     setDraft((value) => ({ ...value, project, projectTask: '', manualTask: false }));
     setFormTasks([]);
@@ -262,7 +300,7 @@ export default function DailyStatusReportPage() {
       {r.employeeId && <Box sx={{ fontSize: 11.5, color: 'var(--gn-text-3)' }}>{r.employeeId}</Box>}
     </Box> },
     { key: 'summary', label: 'Summary', value: (r) => r.summary, long: true, width: 440 },
-    { key: 'support', label: 'Support type', value: (r) => r.supportType },
+    { key: 'support', label: 'Work location', value: (r) => r.supportType },
     { key: 'priority', label: 'Priority', value: (r) => r.priority, render: (r) => <StatusChip label={r.priority || '—'} tone={/high|critical/i.test(r.priority) ? 'danger' : /low/i.test(r.priority) ? 'neutral' : 'warning'} /> },
     { key: 'hours', label: 'Hours', value: (r) => r.hours, align: 'right', render: (r) => <Box sx={{ fontWeight: 800 }}>{r.hours}h</Box> },
     { key: 'status', label: 'Status', value: (r) => r.status || 'Pending', render: (r) => <Tooltip title={r.rejectReason ? `Reason: ${r.rejectReason}` : ''}><span><StatusChip label={r.status || 'Pending'} /></span></Tooltip> },
@@ -356,9 +394,11 @@ export default function DailyStatusReportPage() {
         editing={editingId !== null}
         draft={draft}
         setDraft={setDraft}
-        projects={formProjects}
+        projects={draft.project && !formProjects.includes(draft.project) ? [...formProjects, draft.project] : formProjects}
         tasks={formTasks}
         manager={formReportingManager}
+        attendanceHours={attendance?.date === draft.date ? attendance.hours : undefined}
+        attendanceStatus={attendance?.date === draft.date ? attendance.status : undefined}
         error={formError}
         onProjectChange={(project) => void handleProjectChange(project)}
         onClose={() => setDialogOpen(false)}

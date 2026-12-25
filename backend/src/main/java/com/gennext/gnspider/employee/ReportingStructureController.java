@@ -1,5 +1,7 @@
 package com.gennext.gnspider.employee;
 
+import com.gennext.gnspider.auth.CurrentUser;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +35,8 @@ public class ReportingStructureController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have permission to view reporting structure.");
         }
 
-        String ownName = jdbc.query("SELECT name FROM portal_users WHERE employee_id = ?", rs ->
+        String sessionName = CurrentUser.name(authentication);
+        String ownName = sessionName != null ? sessionName : jdbc.query("SELECT name FROM portal_users WHERE employee_id = ?", rs ->
                 rs.next() ? rs.getString("name") : authentication.getName(), authentication.getName());
         String employeeManager = employeeRole ? jdbc.query("""
                 SELECT COALESCE(NULLIF(TRIM(reporting_manager), ''), '')

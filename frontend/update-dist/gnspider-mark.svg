@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 64" fill="none">
+  <defs>
+    <radialGradient id="abdomen" cx=".34" cy=".2" r=".85">
+      <stop stop-color="#ff6960"/>
+      <stop offset=".38" stop-color="#e62220"/>
+      <stop offset=".78" stop-color="#aa090e"/>
+      <stop offset="1" stop-color="#65090d"/>
+    </radialGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#05080b"/>
+      <stop offset=".52" stop-color="#182027"/>
+      <stop offset="1" stop-color="#030609"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#leg)" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 22C36 13 30 9 25 10L17 13 11 23"/>
+    <path d="M43 26C34 20 27 17 21 19L12 23 7 33"/>
+    <path d="M43 30C34 28 28 27 22 31L15 38 13 49"/>
+    <path d="M45 34C38 36 34 40 31 45L29 55"/>
+    <path d="M56 22C64 13 70 9 75 10L83 13 89 23"/>
+    <path d="M57 26C66 20 73 17 79 19L88 23 93 33"/>
+    <path d="M57 30C66 28 72 27 78 31L85 38 87 49"/>
+    <path d="M55 34C62 36 66 40 69 45L71 55"/>
+  </g>
+  <g fill="#05080b" opacity=".9">
+    <circle cx="17" cy="13" r="2.2"/><circle cx="21" cy="19" r="2.2"/><circle cx="22" cy="31" r="2.2"/><circle cx="31" cy="45" r="2.2"/>
+    <circle cx="83" cy="13" r="2.2"/><circle cx="79" cy="19" r="2.2"/><circle cx="78" cy="31" r="2.2"/><circle cx="69" cy="45" r="2.2"/>
+  </g>
+  <ellipse cx="50" cy="23" rx="10.5" ry="13.5" fill="url(#abdomen)"/>
+  <ellipse cx="47" cy="17" rx="3.2" ry="4.6" fill="#fff" opacity=".2"/>
+  <ellipse cx="50" cy="35.5" rx="5.2" ry="4.6" fill="#8b0b10"/>
+</svg>

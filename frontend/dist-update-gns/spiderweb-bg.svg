@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="paper" cx=".5" cy=".38" r=".9">
+      <stop stop-color="#f7faff"/>
+      <stop offset=".58" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fbfcff"/>
+    </radialGradient>
+    <radialGradient id="hub" cx="960" cy="290" r="190" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#aabce5" stop-opacity=".42"/>
+      <stop offset=".18" stop-color="#c1d0ef" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.1"/></filter>
+    <filter id="organicWeb" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".003 .006" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="72" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#paper)"/>
+  <rect width="1920" height="1080" fill="url(#hub)"/>
+  <g transform="translate(0,-120)" fill="none" stroke="#c4d2eb" stroke-width="4.2" opacity=".48" filter="url(#organicWeb)">
+    <path d="M960 410Q700 110 0-80M960 410Q780 130 185-100M960 410Q850 110 420-100M960 410Q900 95 670-100M960 410Q950 120 910-100M960 410Q1010 100 1170-100M960 410Q1080 110 1430-100M960 410Q1190 160 1740-100M960 410Q1280 210 2020-50"/>
+    <path d="M960 410Q620 260-80 130M960 410Q640 340-80 310M960 410Q650 430-80 500M960 410Q660 540-80 720M960 410Q700 640-80 940M960 410Q760 760 60 1160"/>
+    <path d="M960 410Q1260 260 2000 80M960 410Q1280 350 2000 300M960 410Q1300 450 2000 520M960 410Q1280 550 2000 740M960 410Q1240 660 2000 980M960 410Q1180 780 1840 1160"/>
+    <path d="M960 410Q650 760 300 1160M960 410Q780 760 620 1160M960 410Q900 790 900 1160M960 410Q1030 790 1160 1160M960 410Q1120 760 1430 1160M960 410Q1220 720 1740 1160"/>
+    <path d="M960 410Q520 40 0 0M960 410Q640 200 0 240M960 410Q650 410 0 430M960 410Q650 590 0 660M960 410Q730 740 200 1080M960 410Q900 770 800 1080M960 410Q1070 770 1160 1080M960 410Q1230 680 1740 1080M960 410Q1300 480 1920 470M960 410Q1290 250 1920 170"/>
+  </g>
+  <g transform="translate(0,-120)" fill="none" stroke="#c6d5ed" stroke-width="2.7" opacity=".42" filter="url(#organicWeb)">
+    <ellipse cx="960" cy="410" rx="58" ry="38"/>
+    <ellipse cx="960" cy="410" rx="105" ry="70"/>
+    <ellipse cx="960" cy="410" rx="160" ry="108"/>
+    <ellipse cx="960" cy="410" rx="226" ry="151"/>
+    <ellipse cx="960" cy="410" rx="305" ry="202"/>
+    <ellipse cx="960" cy="410" rx="397" ry="259"/>
+    <ellipse cx="960" cy="410" rx="502" ry="323"/>
+    <ellipse cx="960" cy="410" rx="620" ry="393"/>
+    <ellipse cx="960" cy="410" rx="752" ry="470"/>
+    <ellipse cx="960" cy="410" rx="898" ry="554"/>
+    <ellipse cx="960" cy="410" rx="1058" ry="642"/>
+    <ellipse cx="960" cy="410" rx="1232" ry="738"/>
+    <ellipse cx="960" cy="410" rx="1420" ry="842"/>
+    <ellipse cx="960" cy="410" rx="1622" ry="952"/>
+  </g>
+  <circle cx="960" cy="290" r="17" fill="#a9bce8" opacity=".34"/>
+</svg>

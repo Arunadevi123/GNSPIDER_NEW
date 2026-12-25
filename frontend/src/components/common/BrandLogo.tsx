@@ -24,7 +24,7 @@ export default function BrandLogo({ compact = false, size = 'md', subtitle = 'Wo
           boxShadow: '0 6px 16px -6px rgba(58,92,245,.45), inset 0 -2px 0 rgba(58,92,245,.08)',
         }}
       >
-        <Box component="img" src="/gnspider-mark.svg" alt="" sx={{ width: s.img, height: s.img * 0.64, objectFit: 'contain' }} />
+        <Box component="img" src={`${import.meta.env.BASE_URL}gnspider-mark.svg`} alt="" sx={{ width: s.img, height: s.img * 0.64, objectFit: 'contain' }} />
       </Box>
       {!compact && (
         <Box sx={{ minWidth: 0, lineHeight: 1 }}>

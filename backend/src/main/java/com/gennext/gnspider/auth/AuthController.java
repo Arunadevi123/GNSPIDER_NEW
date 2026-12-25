@@ -52,11 +52,35 @@ public class AuthController {
         Employee employee = authenticatedEmployee(authentication);
         HttpSession session = servletRequest.getSession(true);
         servletRequest.changeSessionId();
+        UserRole activeRole = loginRole(employee);
+        if (activeRole != employee.getRole()) {
+            PortalUserDetails principal = new PortalUserDetails(employee, activeRole);
+            authentication = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
+        }
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         session.setAttribute("SPRING_SECURITY_CONTEXT", context);
-        return response(employee, employee.getRole());
+        return response(employee, activeRole);
+    }
+
+    /**
+     * An employee chosen as a project manager on a project starts in the Project Manager role,
+     * so the Project Management menu shows straight away. They can still switch back to Employee.
+     */
+    private UserRole loginRole(Employee employee) {
+        // Someone given the HR role starts in HR, so the HR modules show straight away; they can switch back to Employee.
+        if (employee.getRole() == UserRole.EMPLOYEE && rolesFor(employee).contains(UserRole.HR)) return UserRole.HR;
+        if (employee.getRole() != UserRole.EMPLOYEE || !rolesFor(employee).contains(UserRole.PROJECT_MANAGER)) {
+            return employee.getRole();
+        }
+        String name = employee.getName() == null ? "" : employee.getName().trim();
+        if (name.isEmpty()) return employee.getRole();
+        Integer managed = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM projects
+                WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(project_manager)), ', ', ',')) > 0
+                """, Integer.class, name);
+        return managed != null && managed > 0 ? UserRole.PROJECT_MANAGER : employee.getRole();
     }
 
     @GetMapping("/me")

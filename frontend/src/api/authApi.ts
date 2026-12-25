@@ -1,8 +1,10 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios';
+import { withReadCache } from './readCache';
+import { API_BASE_URL } from './baseUrl';
 import type { AuthUser } from '../contexts/auth-context';
 import type { UserRole } from '../config/navigation';
 
-const client = axios.create({ baseURL: '/api', withCredentials: true, headers: { 'Content-Type': 'application/json' } });
+const client = withReadCache(axios.create({ baseURL: API_BASE_URL, withCredentials: true, headers: { 'Content-Type': 'application/json' } }));
 const READ_CACHE_MS = 12_000;
 const readCache = new Map<string, { expiresAt: number; promise: Promise<AxiosResponse<unknown>> }>();
 
@@ -43,7 +45,7 @@ export const authApi = {
     }
   },
   async currentUser() {
-    const response = await cachedGet<AuthUser>('/auth/me');
+    const response = await client.get<AuthUser>('/auth/me');
     return response.data;
   },
   async switchRole(role: UserRole) {
@@ -72,6 +74,12 @@ export interface CreateEmployeeRequest {
   designation: string;
   location: string;
   role?: UserRole;
+  /** Every role the account holds; the highest is the one they sign in with. */
+  roles?: UserRole[];
+  /** Name of the person they report to (employee_details.reporting_manager). */
+  reportingManager?: string;
+  /** yyyy-mm-dd; today when left out. */
+  dateOfJoining?: string;
 }
 
 export interface CreatedEmployee {
@@ -224,6 +232,33 @@ export interface HolidayRecord {
   region: string;
 }
 
+/** One thing that happened in the company, for the dashboard's Live Activity (who, what, when; no private text). */
+export interface ActivityFeedRow {
+  id: number; kind: 'leave' | 'wfh' | 'dsr' | 'profile' | 'project'; who?: string; at: number; status?: string;
+  leaveType?: string; startDate?: string; endDate?: string; days?: string | number; project?: string; projectId?: string;
+  date?: string; hours?: string; fields?: number; step?: 'assigned' | 'finished' | 'closed'; task?: string; employee?: string;
+  assignedBy?: string; milestone?: string; dueDate?: string;
+}
+export const activityFeedApi = {
+  /** Never cached: the feed is meant to be live. */
+  async list() {
+    const response = await client.get<ActivityFeedRow[]>('/activity-feed');
+    return response.data;
+  },
+};
+
+/** A message waiting for the signed-in person: shown once in a popup when they open the portal. */
+export interface LoginPopupRow { id: number; title: string; message?: string; path?: string; createdAt?: string }
+export const popupApi = {
+  async mine() {
+    const response = await client.get<LoginPopupRow[]>('/popups');
+    return response.data;
+  },
+  async markSeen() {
+    await client.put('/popups/seen');
+  },
+};
+
 export const holidayApi = {
   async list(year: number, region: string) {
     const response = await cachedGet<HolidayRecord[]>('/holidays', { params: { year, region } });
@@ -329,6 +364,8 @@ export interface AssignedProject {
   milestonesJson?: string;
   risksJson?: string;
   wfhEligible?: string;
+  /** The day the project was created (yyyy-MM-dd). */
+  createdOn?: string;
 }
 
 export interface ProjectPayload {
@@ -388,8 +425,26 @@ export const projectApi = {
     const response = await cachedGet<{ employeeId: string; employeeName: string }[]>('/projects/project-managers');
     return response.data;
   },
+  /** Projects linked to the signed-in person (all projects for admins). */
+  async mine() {
+    try {
+      const response = await cachedGet<AssignedProject[]>('/projects/mine');
+      return response.data;
+    } catch (error) {
+      throw new Error(messageFrom(error, 'Unable to load your projects.'), { cause: error });
+    }
+  },
   async assigned() {
-    const response = await cachedGet<AssignedProject[]>('/projects/assigned');
+    try {
+      const response = await cachedGet<AssignedProject[]>('/projects/assigned');
+      return response.data;
+    } catch (error) {
+      throw new Error(messageFrom(error, 'Unable to load projects.'), { cause: error });
+    }
+  },
+  /** All projects (newest first) that any signed-in user may pick, including just-created ones. */
+  async selectable() {
+    const response = await cachedGet<AssignedProject[]>('/projects/selectable');
     return response.data;
   },
   async team(projectId: number) {
@@ -397,12 +452,20 @@ export const projectApi = {
     return response.data;
   },
   async executionPlan(projectId: number) {
-    const response = await cachedGet<ProjectExecutionPlan>(`/projects/${projectId}/execution-plan`);
-    return response.data;
+    try {
+      const response = await cachedGet<ProjectExecutionPlan>(`/projects/${projectId}/execution-plan`);
+      return response.data;
+    } catch (error) {
+      throw new Error(messageFrom(error, 'Unable to load the project execution plan.'));
+    }
   },
   async saveExecutionPlan(projectId: number, activities: ProjectExecutionActivity[]) {
-    const response = await client.put<ProjectExecutionPlan>(`/projects/${projectId}/execution-plan`, { activities });
-    return response.data;
+    try {
+      const response = await client.put<ProjectExecutionPlan>(`/projects/${projectId}/execution-plan`, { activities });
+      return response.data;
+    } catch (error) {
+      throw new Error(messageFrom(error, 'Unable to save the project execution plan.'), { cause: error });
+    }
   },
   async create(project: ProjectPayload) {
     try {
@@ -468,10 +531,20 @@ export const legacyModuleApi = {
   },
 };
 
+export type DsrAttendanceStatus = 'PRESENT' | 'NOT_PUNCHED_IN' | 'LEAVE' | 'NOT_TRACKED';
+
 export interface DsrFormOptions {
   projects: string[];
   tasks: string[];
   reportingManager: string;
+  /** Hours worked that day from attendance; null when there is no punch-in. */
+  attendanceHours?: number | null;
+  /** PRESENT, NOT_PUNCHED_IN (today), LEAVE (no punch-in on an earlier day) or NOT_TRACKED (before automatic leave started). */
+  attendanceStatus?: DsrAttendanceStatus;
+  /** Hours this report gets: attendance (at most 9) less the person's other DSRs that day. */
+  availableHours?: number | null;
+  /** Most hours a DSR day can carry (9). */
+  maxHours?: number;
 }
 
 export interface ResourceUtilizationRecord {
@@ -536,9 +609,12 @@ export const workforceApi = {
     const response = await client.get<{ month: string; entryCount: number; approvedCount: number }[]>('/workforce/dsr/timesheet/months');
     return response.data;
   },
-  async exportDsrTimesheet(month: string) {
+  /** Monthly timesheet; by = 'task' or 'project' gives one sheet per project task or project (same format). */
+  async exportDsrTimesheet(month: string, by?: 'daily' | 'task' | 'project') {
     try {
-      const response = await client.get<Blob>('/workforce/dsr/timesheet', { params: { month }, responseType: 'blob' });
+      const response = by
+        ? await client.get<Blob>('/workforce/dsr/timesheet/view', { params: { month, by }, responseType: 'blob' })
+        : await client.get<Blob>('/workforce/dsr/timesheet', { params: { month }, responseType: 'blob' });
       const disposition = String(response.headers['content-disposition'] ?? '');
       const filename = disposition.match(/filename="?([^";]+)"?/i)?.[1] ?? `timesheet-${month}.xlsx`;
       return { blob: response.data, filename };
@@ -570,9 +646,20 @@ export const workforceApi = {
     const response = await cachedGet<ResourceUtilizationRecord[]>('/workforce/resource-utilization', { params: filters });
     return response.data;
   },
-  async dsrOptions(project?: string) {
-    const response = await cachedGet<DsrFormOptions>('/workforce/dsr/options', { params: project ? { project } : {} });
+  /** Projects (and the project's tasks) for a DSR on this date: a closed project shows only up to its closing month. */
+  async dsrOptions(project?: string, date?: string) {
+    const response = await cachedGet<DsrFormOptions>('/workforce/dsr/options', { params: { ...(project ? { project } : {}), ...(date ? { date } : {}) } });
     return response.data;
+  },
+  /** Attendance hours for one day, read fresh (not cached) so an open punch-in counts up to now. */
+  async dsrAttendanceHours(date: string, reportId?: number) {
+    const response = await client.get<DsrFormOptions>('/workforce/dsr/options', { params: { date, ...(reportId != null ? { reportId } : {}) } });
+    return {
+      hours: response.data.attendanceHours ?? null,
+      available: response.data.availableHours ?? null,
+      max: response.data.maxHours ?? 9,
+      status: response.data.attendanceStatus ?? 'NOT_TRACKED',
+    };
   },
   async submitDsr(body: Record<string, string>) {
     const response = await client.post<WorkforceRecord>('/workforce/dsr', body);

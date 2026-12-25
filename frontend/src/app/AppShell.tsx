@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { clearReadCache } from '../api/readCache';
+import { prefetchAllRoutes } from './routePrefetch';
 import { Box, Drawer, useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useLocation } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import Header from '../components/layout/Header';
 import CommandPalette from '../components/layout/CommandPalette';
+import FormMemory from '../components/FormMemory';
+import LoginPopup from '../components/LoginPopup';
 import { useAuth } from '../contexts/useAuth';
 import { getNavigationForRole, type NavigationItem } from '../config/navigation';
 import { NavItemsContext, pushRecentPath } from '../contexts/nav-context';
@@ -31,6 +35,7 @@ export default function AppShell({ children, navItems }: { children: ReactNode; 
   useEffect(() => { pushRecentPath(location.pathname); }, [location.pathname]);
   useEffect(() => { document.body.classList.toggle('gn-focus', focusMode); }, [focusMode]);
   useStatusPills();
+  useEffect(() => { prefetchAllRoutes(); }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -50,7 +55,7 @@ export default function AppShell({ children, navItems }: { children: ReactNode; 
 
   const ui = useMemo<UiContextValue>(() => ({
     paletteOpen, setPaletteOpen, panelCollapsed, togglePanel,
-    focusMode, toggleFocus: () => setFocusMode((v) => !v), refreshPage: () => setRefreshKey((k) => k + 1), openMobileNav: () => setMobileOpen(true),
+    focusMode, toggleFocus: () => setFocusMode((v) => !v), refreshPage: () => { clearReadCache(); setRefreshKey((k) => k + 1); }, openMobileNav: () => setMobileOpen(true),
   }), [paletteOpen, panelCollapsed, togglePanel, focusMode]);
 
   return (
@@ -74,6 +79,10 @@ export default function AppShell({ children, navItems }: { children: ReactNode; 
           </Box>
 
           <CommandPalette />
+          {/* Remembers what is typed in any form until it is saved, per user, in this browser. */}
+          {user?.id && <FormMemory userId={user.id} />}
+          {/* New projects and tasks given to this person since they last looked. */}
+          {user?.id && <LoginPopup key={user.id} />}
         </Box>
       </NavItemsContext.Provider>
     </UiContext.Provider>

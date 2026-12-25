@@ -23,7 +23,7 @@ export default function CorrectionDialog({ onClose, onSaved, prefill, today }: {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (form.logoutTime <= form.loginTime) { setError('Punch-out time must be after punch-in time.'); return; }
-    if (!form.reason.trim()) { setError('Please add a short reason for your approver.'); return; }
+    if (!form.reason.trim()) { setError('Please add a short reason for HR.'); return; }
     setSaving(true);
     setError('');
     try {
@@ -38,7 +38,7 @@ export default function CorrectionDialog({ onClose, onSaved, prefill, today }: {
 
   return (
     <FormDialog open onClose={onClose} onSubmit={(e) => void submit(e)} icon={ClipboardPen} title="Request attendance correction"
-      subtitle="Fix a missed or wrong punch — your manager approves it." submitLabel={saving ? 'Sending…' : 'Send request'}>
+      subtitle="Fix a missed or wrong punch — the request goes to HR for approval." submitLabel={saving ? 'Sending…' : 'Send request'}>
       {error && <Alert severity="error" className="full">{error}</Alert>}
       <TextField label="Date" type="date" required value={form.date} onChange={(e) => set('date')(e.target.value)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: today } }} />
       <TextField select label="Work mode (optional)" value={form.mode} onChange={(e) => set('mode')(e.target.value)}>

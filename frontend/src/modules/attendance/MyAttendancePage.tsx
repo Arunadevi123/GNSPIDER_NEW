@@ -10,7 +10,9 @@ import DataTable, { type Column } from '../../components/ui/DataTable';
 import StatusChip from '../../components/ui/StatusChip';
 import { BarList, InsightCard } from '../../components/ui/smart';
 import { panelSx, panelTitle } from '../../components/ui/smartKit';
-import GpsLink from './GpsLink';
+import LocationPopover from './LocationPopover';
+import DeviceLocation from './DeviceLocation';
+import ShiftClock from './ShiftClock';
 import CorrectionDialog, { type CorrectionPrefill } from './CorrectionDialog';
 import {
   attendanceApi, clock, duration, istNow, modeTone, monthName, MODES, prettyDate, quoteOfDay, readGps, secondsOf, shiftMonth, statusTone, time12,
@@ -36,6 +38,8 @@ export default function MyAttendancePage() {
   const [confirmOut, setConfirmOut] = useState(false);
   const [correction, setCorrection] = useState<CorrectionPrefill | null>(null);
   const [showBirthdays, setShowBirthdays] = useState(false);
+  /** The device's current position and address, captured by default when the page opens. */
+  const [here, setHere] = useState<{ status: 'locating' | 'found' | 'unavailable'; gps?: string; address?: string }>({ status: 'locating' });
   const navigate = useNavigate();
 
   const load = useCallback((m: string, first = false) => {
@@ -51,6 +55,20 @@ export default function MyAttendancePage() {
 
   useEffect(() => { void load(month, true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = window.setInterval(() => setNow(istNow()), 1000); return () => window.clearInterval(t); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    void readGps().then(async (gps) => {
+      if (!gps) { if (!cancelled) setHere({ status: 'unavailable' }); return; }
+      const found = await attendanceApi.address(gps).catch(() => ({ address: undefined }));
+      if (!cancelled) setHere({ status: 'found', gps, address: found.address });
+    });
+    return () => { cancelled = true; };
+  }, []);
+  /** A fresh position at the moment of the punch, else the one captured when the page opened. */
+  const currentGps = async () => (await readGps()) ?? here.gps;
+  const hereLabel = here.status === 'locating' ? 'Detecting your current location…'
+    : here.status === 'found' ? `Current location: ${here.address ?? 'device position captured'} — saved automatically with your punch.`
+      : 'Location access is off. Allow it in your browser, or type your work location.';
 
   const changeMonth = (delta: number) => { const next = shiftMonth(month, delta); setMonth(next); setLoading(true); void load(next); };
 
@@ -64,32 +82,39 @@ export default function MyAttendancePage() {
   const fullDayMin = (settings?.fullDayHours ?? 8) * 60;
   const halfDayMin = (settings?.halfDayHours ?? 4) * 60;
   const progress = Math.min(100, (elapsed / 60 / fullDayMin) * 100);
+  // The server punches everyone out this many hours after punch-in.
+  const autoHours = settings?.autoPunchOutHours ?? 9;
+  const autoOutAt = working && autoHours > 0 && today?.loginTime ? secondsOf(today.loginTime) + Math.round(autoHours * 3600) : 0;
+  const autoOutLabel = autoOutAt ? time12(`${String(Math.floor(autoOutAt / 3600) % 24).padStart(2, '0')}:${String(Math.floor(autoOutAt / 60) % 60).padStart(2, '0')}`) : '';
+  // Once that time has passed (plus a minute for the server's check), reload to show the punch-out.
+  const autoOutDue = Boolean(autoOutAt) && now.seconds >= autoOutAt + 75;
+  useEffect(() => { if (autoOutDue) void load(month); }, [autoOutDue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // People usually leave from where they started, so that place is suggested.
   const outPlace = (outLocation ?? today?.location ?? '').trim();
-  const gpsNote = (gps?: string) => (gps ? '' : ' Your device location was not available, so only the location you entered was saved.');
+  const gpsNote = (gps?: string, address?: string) => (address ? ` Current location saved: ${address}.`
+    : gps ? ' Your device location was saved.' : ' Your device location was not available, so only the location you entered was saved.');
 
   const punchIn = async () => {
-    if (!location.trim()) { setError('Please enter your work location before punching in.'); return; }
     setBusy(true); setError('');
     try {
-      const gps = await readGps();
-      await attendanceApi.punchIn({ mode, location: location.trim(), gps, note: note.trim() || undefined });
+      const gps = await currentGps();
+      if (!location.trim() && !gps) { setError('Your location could not be detected. Allow location access or enter your work location.'); return; }
+      const row = await attendanceApi.punchIn({ mode, location: location.trim(), gps, note: note.trim() || undefined });
       setNote('');
-      setNotice(`Punched in at ${time12(istNow().time)} — have a great day!${gpsNote(gps)}`);
+      setNotice(`Punched in at ${time12(istNow().time)} — have a great day!${gpsNote(gps, row?.checkInAddress)}`);
       await load(month);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to punch in.'); } finally { setBusy(false); }
   };
 
   const punchOut = async () => {
     setConfirmOut(false);
-    if (!outPlace) { setError('Please enter your location before punching out.'); return; }
     setBusy(true); setError('');
     try {
-      const gps = await readGps();
+      const gps = await currentGps();
       const row = await attendanceApi.punchOut({ location: outPlace, gps, note: handover.trim() || undefined });
       setHandover(''); setOutLocation(null);
-      setNotice(`Punched out. You logged ${duration(row.minutes)} today — ${row.status ?? row.dayStatus}.${gpsNote(gps)}`);
+      setNotice(`Punched out. You logged ${duration(row.minutes)} today — ${row.status ?? row.dayStatus}.${gpsNote(gps, row?.checkOutAddress)}`);
       await load(month);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to punch out.'); } finally { setBusy(false); }
   };
@@ -118,8 +143,10 @@ export default function MyAttendancePage() {
   const columns: Column<AttendanceRow>[] = [
     { key: 'date', label: 'Date', value: (r) => r.date, render: (r) => <Box><Box sx={{ fontWeight: 800, fontFamily: 'ui-monospace, monospace', fontSize: 13 }}>{r.date}</Box><Box sx={{ fontSize: 12, color: 'var(--gn-text-3)' }}>{r.weekday}</Box></Box> },
     { key: 'mode', label: 'Mode', value: (r) => r.mode ?? '', render: (r) => <ModeTag mode={r.mode} /> },
-    { key: 'location', label: 'In location', value: (r) => r.location ?? '', render: (r) => <Box>{r.location || '—'}<GpsLink gps={r.checkInGps} label="Punch-in location" /></Box> },
-    { key: 'outLocation', label: 'Out location', value: (r) => r.checkOutLocation ?? '', render: (r) => <Box>{r.checkOutLocation || '—'}<GpsLink gps={r.checkOutGps} label="Punch-out location" /></Box> },
+    { key: 'location', label: 'In location', value: (r) => r.location ?? '', render: (r) => (r.loginTime ? <LocationPopover title="Punch-in location" entered={r.location} mode={r.mode} time={time12(r.loginTime)} gps={r.checkInGps} address={r.checkInAddress}>{r.location || '—'}</LocationPopover> : <Box>{r.location || '—'}</Box>) },
+    { key: 'outLocation', label: 'Out location', value: (r) => r.checkOutLocation ?? '', render: (r) => (r.logoutTime ? <LocationPopover title="Punch-out location" entered={r.checkOutLocation} time={time12(r.logoutTime)} gps={r.checkOutGps} address={r.checkOutAddress}>{r.checkOutLocation || '—'}</LocationPopover> : <Box>{r.checkOutLocation || '—'}</Box>) },
+    { key: 'inCurrent', label: 'Punch-in current location', value: (r) => r.checkInAddress ?? '',
+      render: (r) => (r.loginTime ? <DeviceLocation gps={r.checkInGps} address={r.checkInAddress} label="Punch-in current location" /> : '—') },
     { key: 'in', label: 'In', value: (r) => time12(r.loginTime), render: (r) => <Box sx={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: r.late ? 'var(--gn-warning)' : 'inherit' }}>{time12(r.loginTime)}{r.late && <Tooltip title={`After ${settings?.lateAfter ?? '09:45'} — counted as late`}><Box component="span" sx={{ ml: 0.6, fontSize: 11, fontWeight: 800 }}>LATE</Box></Tooltip>}</Box> },
     { key: 'out', label: 'Out', value: (r) => time12(r.logoutTime), render: (r) => <Box sx={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700 }}>{time12(r.logoutTime)}</Box> },
     { key: 'duration', label: 'Duration', value: (r) => (r.dayStatus === 'Working' ? 'Active' : duration(r.minutes)), render: (r) => <Box sx={{ fontWeight: 800, color: 'var(--gn-primary-strong)', fontFamily: 'ui-monospace, monospace' }}>{r.dayStatus === 'Working' ? 'Active' : duration(r.minutes)}</Box> },
@@ -181,7 +208,7 @@ export default function MyAttendancePage() {
         <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2 }}>
           <Box>
             <Typography sx={{ fontSize: 17, fontWeight: 800, color: 'var(--gn-text)' }}>Daily Attendance Console</Typography>
-            <Typography sx={{ fontSize: 13, color: 'var(--gn-text-3)' }}>Record your punch-in and punch-out with work mode and location. Times are in IST. Allow location access when your browser asks, so your device location is saved too.</Typography>
+            <Typography sx={{ fontSize: 13, color: 'var(--gn-text-3)' }}>Record your punch-in and punch-out with work mode and location. Times are in IST. Your current location and address are captured automatically when you punch in and out — allow location access when your browser asks.</Typography>
           </Box>
           <Box sx={{ px: 1.2, py: 0.5, borderRadius: '10px', bgcolor: 'var(--gn-surface-3)', fontFamily: 'ui-monospace, monospace', fontSize: 12.5, fontWeight: 700, color: 'var(--gn-text-2)', whiteSpace: 'nowrap' }}>{now.date}</Box>
         </Box>
@@ -192,9 +219,10 @@ export default function MyAttendancePage() {
               <Box sx={{ flex: '1 1 260px' }}>
                 <Typography sx={{ fontWeight: 800, color: 'var(--gn-success)' }}>Active shift running — {today.mode?.toUpperCase()} @ {today.location || '—'}</Typography>
                 <Typography sx={{ fontSize: 13, color: 'var(--gn-text-3)' }}>Punched in at {time12(today.loginTime)}. Remember to punch out before you wrap up for the day.</Typography>
+                {autoOutLabel && <Typography sx={{ fontSize: 13, fontWeight: 700, color: 'var(--gn-warning)' }}>You will be punched out automatically at {autoOutLabel} ({autoHours} hours after punch-in).</Typography>}
               </Box>
               <Autocomplete freeSolo size="small" options={data?.defaults.locations ?? []} inputValue={outLocation ?? today.location ?? ''} onInputChange={(_, v) => setOutLocation(v)} sx={{ flex: '1 1 180px' }}
-                renderInput={(params) => <TextField {...params} label="Punch-out location" required />} />
+                renderInput={(params) => <TextField {...params} label="Punch-out location" helperText={hereLabel} />} />
               <TextField size="small" placeholder="End-of-day handover note (optional)" value={handover} onChange={(e) => setHandover(e.target.value)} sx={{ flex: '1 1 240px' }} />
               <Button variant="contained" color="error" size="large" startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <LogOut size={18} />} disabled={busy}
                 onClick={() => (elapsed / 60 < fullDayMin ? setConfirmOut(true) : void punchOut())} sx={{ height: 46, px: 3, borderRadius: '12px', fontWeight: 800 }}>Punch Out</Button>
@@ -232,7 +260,7 @@ export default function MyAttendancePage() {
                 </Box>
               </Box>
               <Autocomplete freeSolo options={data?.defaults.locations ?? []} inputValue={location} onInputChange={(_, v) => setLocation(v)}
-                renderInput={(params) => <TextField {...params} label="Work location" required placeholder="e.g. Bangalore" />} />
+                renderInput={(params) => <TextField {...params} label="Work location (optional)" placeholder="e.g. Bangalore" helperText={hereLabel} />} />
               <TextField label="Shift note (optional)" placeholder="Today’s primary focus…" value={note} onChange={(e) => setNote(e.target.value)} />
               <Button variant="contained" color="success" size="large" disabled={busy} onClick={() => void punchIn()}
                 startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <LogIn size={18} />} sx={{ height: 56, px: 3.4, borderRadius: '14px', fontWeight: 800 }}>Punch In</Button>
@@ -314,36 +342,6 @@ export default function MyAttendancePage() {
       {correction !== null && <CorrectionDialog prefill={correction} today={now.date} onClose={() => setCorrection(null)}
         onSaved={(row) => { setCorrection(null); setNotice(`Correction for ${prettyDate(row.date)} sent for approval.`); void load(month); }} />}
     </>
-  );
-}
-
-/* Dark navy shift card (same look in light and dark mode); the status dot carries the colour. */
-const SHIFT_DOT: Record<string, string> = { 'PUNCHED IN': '#22c55e', 'PUNCHED OUT': '#38bdf8', 'REQUEST PENDING': '#fbbf24', 'NOT PUNCHED IN': '#fbbf24' };
-
-function ShiftClock({ status, value, inTime, outTime, nowTime, progress, working }: { status: string; value: string; inTime?: string; outTime?: string; nowTime: string; progress: number; working: boolean }) {
-  const dot = SHIFT_DOT[status] ?? '#fbbf24';
-  return (
-    <Box sx={{ position: 'relative', overflow: 'hidden', minWidth: 260, p: 1.8, borderRadius: '18px', color: '#f8fafc',
-      background: 'linear-gradient(145deg, #0b1220 0%, #0f1b33 60%, #12284a 100%)', border: '1px solid rgba(56,189,248,.25)',
-      boxShadow: '0 18px 36px -16px rgba(2,6,23,.7), inset 0 1px 0 rgba(255,255,255,.06)' }}>
-      <Box aria-hidden sx={{ position: 'absolute', right: -40, top: -50, width: 150, height: 150, borderRadius: '50%', background: 'radial-gradient(circle, rgba(56,189,248,.18), transparent 70%)' }} />
-      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.2, fontSize: 11, fontWeight: 800, letterSpacing: '.1em' }}>
-        <Box component="span" sx={{ color: '#94a3b8' }}>TODAY’S SHIFT</Box>
-        <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, color: dot }}>
-          <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: dot, boxShadow: `0 0 8px ${dot}`, animation: working ? 'gn-pulse 1.4s ease-in-out infinite' : 'none', '@keyframes gn-pulse': { '50%': { opacity: 0.3 } } }} />{status}
-        </Box>
-      </Box>
-      <Typography sx={{ position: 'relative', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 36, fontWeight: 800, letterSpacing: '.05em', lineHeight: 1.2, my: 0.4, color: '#ffffff' }}>{value}</Typography>
-      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 1, mb: 0.8 }}>
-        <Box sx={{ flex: 1, height: 6, borderRadius: 9, bgcolor: 'rgba(148,163,184,.2)', overflow: 'hidden' }}>
-          <Box sx={{ width: `${progress}%`, height: '100%', borderRadius: 9, background: progress >= 100 ? '#22c55e' : 'linear-gradient(90deg, #0ea5e9, #22d3ee)', transition: 'width 1s linear' }} />
-        </Box>
-        <Typography sx={{ fontSize: 11, fontWeight: 800, color: '#67e8f9', minWidth: 34, textAlign: 'right' }}>{Math.round(progress)}%</Typography>
-      </Box>
-      <Typography sx={{ position: 'relative', fontSize: 12, color: '#94a3b8' }}>
-        In: <Box component="span" sx={{ color: '#e2e8f0', fontWeight: 700 }}>{time12(inTime)}</Box> • Out: <Box component="span" sx={{ color: '#e2e8f0', fontWeight: 700 }}>{time12(outTime)}</Box> · Now <Box component="span" sx={{ color: '#67e8f9', fontWeight: 700 }}>{time12(nowTime)}</Box> IST
-      </Typography>
-    </Box>
   );
 }
 

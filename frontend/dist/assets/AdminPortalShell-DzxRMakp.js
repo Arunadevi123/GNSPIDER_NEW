@@ -1,1 +1,0 @@
-import e from"./AppShell-CMOYXoWE.js";import{m as t}from"./nav-context-BTenjX2w.js";import{t as n}from"./jsx-runtime-C3cWAN_r.js";var r=n();function i({children:n}){return(0,r.jsx)(e,{navItems:t,children:n})}export{i as default};

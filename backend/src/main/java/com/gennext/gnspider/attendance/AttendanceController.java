@@ -26,12 +26,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/attendance")
 public class AttendanceController {
     private final AttendanceService service;
+    private final ReverseGeocoder geocoder;
     private final String companyName;
     private final String companyFounded;
 
-    public AttendanceController(AttendanceService service, @Value("${company.name:GenNext PLM}") String companyName,
+    public AttendanceController(AttendanceService service, ReverseGeocoder geocoder, @Value("${company.name:GenNext PLM}") String companyName,
             @Value("${company.founded-date:}") String companyFounded) {
         this.service = service;
+        this.geocoder = geocoder;
         this.companyName = companyName;
         this.companyFounded = companyFounded;
     }
@@ -47,11 +49,22 @@ public class AttendanceController {
     public Map<String, Object> me(Authentication auth, @RequestParam(required = false) String month) { return service.myAttendance(auth, month); }
 
     @PostMapping("/punch-in")
-    public Map<String, Object> punchIn(Authentication auth, @RequestBody Map<String, Object> body) { return service.punchIn(auth, body); }
+    public Map<String, Object> punchIn(Authentication auth, @RequestBody Map<String, Object> body) {
+        // Looked up before the punch itself, so a slow map service never holds up other employees' punches.
+        return service.punchIn(auth, body, geocoder.lookup(AttendanceService.gps(body.get("gps"))));
+    }
+
+    /** Readable address for a recorded device position, for punches saved before addresses were stored. */
+    @GetMapping("/address")
+    public Map<String, Object> address(@RequestParam String gps) {
+        String address = geocoder.lookup(AttendanceService.gps(gps));
+        return address == null ? Map.of() : Map.of("address", address);
+    }
 
     @PostMapping("/punch-out")
     public Map<String, Object> punchOut(Authentication auth, @RequestBody(required = false) Map<String, Object> body) {
-        return service.punchOut(auth, body == null ? Map.of() : body);
+        Map<String, Object> safe = body == null ? Map.of() : body;
+        return service.punchOut(auth, safe, geocoder.lookup(AttendanceService.gps(safe.get("gps"))));
     }
 
     @GetMapping("/requests")

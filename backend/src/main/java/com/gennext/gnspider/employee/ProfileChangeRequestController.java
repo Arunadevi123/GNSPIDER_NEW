@@ -1,5 +1,7 @@
 package com.gennext.gnspider.employee;
 
+import com.gennext.gnspider.auth.CurrentUser;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
@@ -159,8 +161,7 @@ public class ProfileChangeRequestController {
         }
         if (decision.equals("APPROVED")) applyChanges(String.valueOf(request.get("employeeId")),
                 castChanges(request.get("changes")));
-        String reviewerName = jdbc.query("SELECT name FROM portal_users WHERE employee_id = ?", rs ->
-                rs.next() ? rs.getString("name") : authentication.getName(), authentication.getName());
+        String reviewerName = currentName(authentication);
         jdbc.update("""
                 UPDATE employee_profile_change_requests
                 SET status = ?, reviewed_at = CURRENT_TIMESTAMP, reviewer_id = ?, reviewer_name = ?, review_comment = ?
@@ -281,6 +282,8 @@ public class ProfileChangeRequestController {
     }
 
     private String currentName(Authentication authentication) {
+        String sessionName = CurrentUser.name(authentication);
+        if (sessionName != null) return sessionName;
         return jdbc.query("SELECT name FROM portal_users WHERE employee_id = ?", rs ->
                 rs.next() ? rs.getString("name") : authentication.getName(), authentication.getName());
     }

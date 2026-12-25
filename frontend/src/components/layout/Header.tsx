@@ -1,11 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Badge, Box, IconButton, Popover, Snackbar, Tooltip, Typography } from '@mui/material';
-import { Bell, CheckCheck, ChevronRight, Download, Maximize2, Menu as MenuIcon, Minimize2, Pin, PinOff, Printer, RotateCw, Search } from 'lucide-react';
+import { Box, IconButton, Snackbar, Tooltip, Typography } from '@mui/material';
+import { ChevronRight, Download, Maximize2, Menu as MenuIcon, Minimize2, Pin, PinOff, Printer, RotateCw, Search } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useNavItems } from '../../contexts/nav-context';
 import { exportFirstTableCsv, togglePin, usePins, useUi } from '../../contexts/ui-context';
 import { flattenNavigation } from '../../config/navigation';
 import ThemeToggle from '../common/ThemeToggle';
+import NotificationBell from './NotificationBell';
 
 function ToolButton({ label, onClick, children, active }: { label: string; onClick: () => void; children: ReactNode; active?: boolean }) {
   return (
@@ -24,7 +25,6 @@ export default function Header() {
   const items = useNavItems();
   const ui = useUi();
   const pins = usePins();
-  const [bellAnchor, setBellAnchor] = useState<HTMLElement | null>(null);
   const [toast, setToast] = useState('');
   const [spinKey, setSpinKey] = useState(0);
 
@@ -97,25 +97,7 @@ export default function Header() {
 
       <Box sx={{ display: { xs: 'block', md: 'none' } }}><ThemeToggle size="sm" /></Box>
 
-      <Tooltip title="Notifications">
-        <IconButton aria-label="Notifications" onClick={(event) => setBellAnchor(event.currentTarget)} sx={{ color: 'var(--gn-text-2)', border: '1px solid var(--gn-border)', bgcolor: 'var(--gn-surface)', width: 42, height: 42, borderRadius: '13px', '&:hover': { color: 'var(--gn-primary)', borderColor: 'var(--gn-primary)' } }}>
-          <Badge variant="dot" color="error" overlap="circular"><Bell size={18} /></Badge>
-        </IconButton>
-      </Tooltip>
-
-
-      <Popover open={Boolean(bellAnchor)} anchorEl={bellAnchor} onClose={() => setBellAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-        slotProps={{ paper: { sx: { mt: 1, width: 320, borderRadius: '18px', border: '1px solid var(--gn-border)', boxShadow: 'var(--gn-shadow-lg)' } } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1.5, borderBottom: '1px solid var(--gn-border)' }}>
-          <Typography sx={{ fontWeight: 800 }}>Notifications</Typography>
-          <Typography sx={{ fontSize: 12, fontWeight: 700, color: 'var(--gn-primary)', display: 'flex', alignItems: 'center', gap: 0.5 }}><CheckCheck size={14} /> Up to date</Typography>
-        </Box>
-        <Box sx={{ p: 3, textAlign: 'center' }}>
-          <Box sx={{ width: 56, height: 56, mx: 'auto', mb: 1.5, borderRadius: '50%', display: 'grid', placeItems: 'center', color: 'var(--gn-primary)', bgcolor: 'var(--gn-primary-soft)' }}><Bell size={24} /></Box>
-          <Typography sx={{ fontWeight: 700 }}>You’re all caught up</Typography>
-          <Typography sx={{ mt: 0.5, fontSize: 13, color: 'text.secondary' }}>Approvals and reminders will show up here.</Typography>
-        </Box>
-      </Popover>
+      <NotificationBell />
 
       <Snackbar open={Boolean(toast)} autoHideDuration={2600} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         slotProps={{ content: { sx: { borderRadius: '14px', fontWeight: 650, bgcolor: 'var(--gn-text)', color: 'var(--gn-surface)' } } }} />

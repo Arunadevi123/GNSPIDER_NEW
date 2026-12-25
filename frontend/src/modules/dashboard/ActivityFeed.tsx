@@ -6,23 +6,21 @@ import { ago, initials, KIND, statusWord, type FeedEvent } from './feedData';
 
 /** A plain-language read of the latest activity — counts, the busiest kind and any cluster around a holiday. */
 function summarise(events: FeedEvent[], holidays: HolidayRecord[], now: Date) {
-  if (!events.length) return 'No activity yet — new leave, WFH and DSR updates will appear here as they happen.';
+  if (!events.length) return 'No activity yet — your leave, WFH, DSR and project task updates will appear here as they happen.';
   const dayMs = 86400000;
   let windowDays = 1;
   let recent = events.filter((e) => now.getTime() - e.at.getTime() <= dayMs);
   if (!recent.length) { windowDays = 7; recent = events.filter((e) => now.getTime() - e.at.getTime() <= 7 * dayMs); }
-  if (!recent.length) return `Quiet lately — the last update was ${events[0].who || 'someone'}’s ${({ leave: 'leave request', wfh: 'WFH request', dsr: 'DSR', profile: 'profile update' })[events[0].kind]}, ${ago(events[0].at, now)}.`;
+  if (!recent.length) return `Quiet lately — your last update was your ${({ leave: 'leave request', wfh: 'WFH request', dsr: 'DSR', profile: 'profile update', project: 'project task' })[events[0].kind]}, ${ago(events[0].at, now)}.`;
   const count = (k: FeedEvent['kind']) => recent.filter((e) => e.kind === k).length;
-  const parts = [['leave request', count('leave')], ['WFH request', count('wfh')], ['DSR', count('dsr')], ['profile change', count('profile')]]
+  const parts = [['leave request', count('leave')], ['WFH request', count('wfh')], ['DSR', count('dsr')], ['profile change', count('profile')], ['project task', count('project')]]
     .filter(([, n]) => (n as number) > 0).map(([l, n]) => `${n} ${l}${n === 1 ? '' : 's'}`);
-  let line = `${windowDays === 1 ? 'In the last 24 hours' : 'This past week'}: ${parts.join(', ')}.`;
-  const people = new Set(recent.map((e) => e.who)).size;
-  if (people > 1) line += ` ${people} people were active.`;
+  // The feed holds only the signed-in person's own activity.
+  let line = `Your activity ${windowDays === 1 ? 'in the last 24 hours' : 'this past week'}: ${parts.join(', ')}.`;
   const upcoming = holidays.find((h) => new Date(`${h.date.slice(0, 10)}T00:00:00`) >= now);
   if (upcoming) {
     const hd = new Date(`${upcoming.date.slice(0, 10)}T00:00:00`).getTime();
-    const near = events.filter((e) => e.kind === 'leave' && !/reject/i.test(e.status ?? '') && Math.abs(e.at.getTime() - now.getTime()) < 60 * dayMs).length;
-    if (near && hd - now.getTime() < 21 * dayMs) line += ` ${upcoming.name} is close — expect more leave requests.`;
+    if (hd - now.getTime() < 21 * dayMs) line += ` ${upcoming.name} is coming up.`;
   }
   return line;
 }
@@ -71,11 +69,11 @@ export default function ActivityFeed({ events, holidays, onOpen }: { events: Fee
     <>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.2, mb: 1.6 }}>
         <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.8, fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--gn-text-3)' }}>
-          <Box component="span" sx={{ position: 'relative', display: 'grid', placeItems: 'center', color: 'var(--gn-success)' }}><Radio size={15} /></Box> Live activity
+          <Box component="span" sx={{ position: 'relative', display: 'grid', placeItems: 'center', color: 'var(--gn-success)' }}><Radio size={15} /></Box> Your activity
         </Typography>
         <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
           {counts.map(({ k, n }) => (
-            <Tooltip key={k} title={`${KIND[k].label} updates today`}>
+            <Tooltip key={k} title={`Your ${KIND[k].label} updates today`}>
               <Box component="button" type="button" onClick={() => { setKind(k); setPage(0); setOpen(true); }}
                 sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.3, border: 0, borderRadius: '99px', fontFamily: 'inherit', fontSize: 12, fontWeight: 800, cursor: 'pointer', color: n ? KIND[k].tone : 'var(--gn-text-muted)', bgcolor: n ? `color-mix(in srgb, ${KIND[k].tone} 12%, transparent)` : 'var(--gn-surface-2)' }}>
                 {n} {KIND[k].label}
@@ -105,7 +103,7 @@ export default function ActivityFeed({ events, holidays, onOpen }: { events: Fee
           <IconButton onClick={() => setOpen(false)} sx={{ color: '#fff' }} aria-label="Close"><X size={20} /></IconButton>
         </Box>
         <Box sx={{ display: 'flex', gap: 0.8, px: 2.6, pt: 2, flexWrap: 'wrap' }}>
-          {([['', 'All'], ['leave', 'Leave'], ['wfh', 'WFH'], ['dsr', 'DSR'], ['profile', 'Profile']] as const).map(([k, l]) => (
+          {([['', 'All'], ['leave', 'Leave'], ['wfh', 'WFH'], ['dsr', 'DSR'], ['profile', 'Profile'], ['project', 'Project']] as const).map(([k, l]) => (
             <Box key={l} component="button" type="button" onClick={() => { setKind(k); setPage(0); }} sx={{ px: 1.4, py: 0.5, borderRadius: '99px', border: '1.5px solid', borderColor: kind === k ? 'var(--gn-primary)' : 'var(--gn-border)', bgcolor: kind === k ? 'var(--gn-primary-soft)' : 'var(--gn-surface)', color: kind === k ? 'var(--gn-primary-strong)' : 'var(--gn-text-2)', fontFamily: 'inherit', fontWeight: 750, fontSize: 12.5, cursor: 'pointer' }}>{l}</Box>
           ))}
         </Box>

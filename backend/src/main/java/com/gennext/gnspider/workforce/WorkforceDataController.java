@@ -1,5 +1,9 @@
 package com.gennext.gnspider.workforce;
 
+import com.gennext.gnspider.auth.CurrentUser;
+
+import com.gennext.gnspider.employee.ProjectAccessController;
+
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
@@ -33,6 +37,10 @@ public class WorkforceDataController {
     private final JdbcTemplate jdbc;
 
     public WorkforceDataController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    /** From this date on, a day with no punch-in is leave and cannot carry a DSR (see AutoLeaveJob). */
+    @org.springframework.beans.factory.annotation.Value("${attendance.auto-leave-from:2026-12-24}")
+    private String autoLeaveFrom = "2026-12-24";
 
     @GetMapping("/attendance")
     public List<Map<String, Object>> attendance(Authentication auth,
@@ -76,9 +84,10 @@ public class WorkforceDataController {
     @GetMapping("/dsr")
     public List<Map<String, Object>> dsr(Authentication auth,
             @RequestParam(required = false) String month) {
-        requireRole(auth, "ROLE_ADMIN", "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
+        requireRole(auth, "ROLE_ADMIN", "ROLE_HR", "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
         Scope scope = dsrScope(auth);
-        boolean canReviewDsr = hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER");
+        // A reporting manager reviews their reportees' DSRs from any manager workspace, the Project Manager one included.
+        boolean canReviewDsr = hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER") || hasRole(auth, "ROLE_PROJECT_MANAGER");
         String approvalColumn = canReviewDsr
                 ? "CASE WHEN LOWER(TRIM(COALESCE(r.reporting_manager, ''))) = LOWER(TRIM(?)) THEN TRUE ELSE FALSE END AS canApprove, "
                 : "FALSE AS canApprove, ";
@@ -171,49 +180,108 @@ public class WorkforceDataController {
 
     @GetMapping("/dsr/options")
     public Map<String, Object> dsrOptions(Authentication auth,
-            @RequestParam(required = false) String project) {
-        requireRole(auth, "ROLE_ADMIN", "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
-        List<String> projects;
-        if (hasRole(auth, "ROLE_ADMIN")) {
-            projects = jdbc.queryForList("SELECT DISTINCT TRIM(project_name) FROM projects WHERE project_name IS NOT NULL AND TRIM(project_name) <> '' ORDER BY TRIM(project_name)", String.class);
-        } else if (hasRole(auth, "ROLE_PROJECT_MANAGER")) {
-            projects = jdbc.queryForList("SELECT DISTINCT TRIM(project_name) FROM projects WHERE FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(project_manager)), ', ', ',')) > 0 AND project_name IS NOT NULL AND TRIM(project_name) <> '' ORDER BY TRIM(project_name)", String.class, currentName(auth));
-        } else {
-            projects = jdbc.queryForList("SELECT DISTINCT TRIM(project_name) FROM projects WHERE TRIM(employee_id) = TRIM(?) AND project_name IS NOT NULL AND TRIM(project_name) <> '' ORDER BY TRIM(project_name)", String.class, auth.getName());
+            @RequestParam(required = false) String project, @RequestParam(required = false) String date,
+            @RequestParam(required = false) Integer reportId) {
+        requireRole(auth, "ROLE_ADMIN", "ROLE_HR", "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
+        // Every role picks from open projects only, so a newly created project is selectable straight away. A closed
+        // project never shows here; editing an older DSR keeps that report's own project.
+        java.time.LocalDate day;
+        try {
+            day = date == null || date.isBlank() ? java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")) : parseDsrDate(date);
+        } catch (RuntimeException exception) {
+            day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"));
+        }
+        // Only the projects assigned to this person (admins: all): ones they manage, are assigned or a team member
+        // of, have project tasks on, or reported on before.
+        boolean admin = hasRole(auth, "ROLE_ADMIN");
+        List<Object> args = new ArrayList<>();
+        if (!admin) args.addAll(Arrays.asList(ProjectAccessController.linkedArgs(auth.getName(), currentName(auth))));
+        List<String> projects = jdbc.queryForList("""
+                SELECT DISTINCT TRIM(project_name) FROM projects
+                WHERE project_name IS NOT NULL AND TRIM(project_name) <> ''
+                  AND LOWER(TRIM(COALESCE(project_status, ''))) NOT IN ('closed', 'completed')
+                """ + (admin ? "" : " AND " + ProjectAccessController.LINKED) + " ORDER BY TRIM(project_name)", String.class, args.toArray());
+        if (reportId != null) {
+            String own = jdbc.query("SELECT TRIM(project) FROM daily_status_report WHERE id = ? AND TRIM(employee_id) = TRIM(?)",
+                    rs -> rs.next() ? rs.getString(1) : null, reportId, auth.getName());
+            if (own != null && !own.isBlank() && projects.stream().noneMatch(own::equalsIgnoreCase)) {
+                projects = new ArrayList<>(projects);
+                projects.add(own);
+            }
         }
         List<String> tasks = List.of();
+        List<String> assignedTasks = List.of();
         if (project != null && !project.isBlank()) {
             String selectedProject = project.trim();
             if (!hasRole(auth, "ROLE_ADMIN")) requireAssignedProject(auth, selectedProject);
-            tasks = jdbc.queryForList("SELECT DISTINCT TRIM(project_task) FROM daily_status_report WHERE LOWER(TRIM(project)) = LOWER(TRIM(?)) AND project_task IS NOT NULL AND TRIM(project_task) <> '' ORDER BY TRIM(project_task)", String.class, selectedProject);
+            // The tasks the project manager gave this person on the project come first, so the DSR is linked to the
+            // task in Project Activity; then tasks reported on this project before.
+            List<String> assigned = jdbc.queryForList("""
+                    SELECT TRIM(t.task_name) FROM project_tasks t LEFT JOIN projects p ON p.id = t.project_ref
+                    WHERE TRIM(t.employee_id) = TRIM(?) AND t.status <> 'Completed' AND NULLIF(TRIM(t.task_name), '') IS NOT NULL
+                      AND (LOWER(TRIM(COALESCE(NULLIF(TRIM(p.project_name), ''), t.project_name))) = LOWER(TRIM(?))
+                           OR LOWER(TRIM(COALESCE(NULLIF(TRIM(p.project_id), ''), t.project_code))) = LOWER(TRIM(?)))
+                    ORDER BY t.due_date, t.id
+                    """, String.class, auth.getName(), selectedProject, selectedProject);
+            List<String> earlier = jdbc.queryForList("SELECT DISTINCT TRIM(project_task) FROM daily_status_report WHERE LOWER(TRIM(project)) = LOWER(TRIM(?)) AND project_task IS NOT NULL AND TRIM(project_task) <> '' ORDER BY TRIM(project_task)", String.class, selectedProject);
+            java.util.LinkedHashMap<String, String> merged = new java.util.LinkedHashMap<>();
+            for (String name : assigned) merged.putIfAbsent(name.toLowerCase(Locale.ROOT), name);
+            for (String name : earlier) merged.putIfAbsent(name.toLowerCase(Locale.ROOT), name);
+            tasks = new ArrayList<>(merged.values());
+            assignedTasks = assigned.stream().distinct().toList();
         }
         Map<String, Object> profile = profile(auth.getName());
-        return Map.of("projects", projects, "tasks", tasks,
-                "reportingManager", profile.get("reportingManager"));
+        Map<String, Object> options = new java.util.LinkedHashMap<>();
+        options.put("projects", projects);
+        options.put("tasks", tasks);
+        options.put("assignedTasks", assignedTasks);
+        options.put("reportingManager", profile.get("reportingManager"));
+        // Work hours start from attendance for the report date; null when there is no punch-in that day.
+        Double worked = attendanceHours(auth.getName(), day);
+        options.put("attendanceHours", worked);
+        options.put("attendanceStatus", dsrDayStatus(worked, day));
+        // The hours this report will get: attendance (at most 9) less the employee's other DSRs that day.
+        options.put("availableHours", worked == null ? null : availableDsrHours(auth.getName(), day.toString(), worked, reportId));
+        options.put("maxHours", MAX_DSR_HOURS);
+        return options;
     }
 
     @PostMapping("/dsr")
+    @Transactional
     public Map<String, Object> submitDsr(@RequestBody Map<String, Object> body, Authentication auth) {
-        requireRole(auth, "ROLE_ADMIN", "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
+        requireRole(auth, "ROLE_ADMIN", "ROLE_HR", "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
         String date = parseDsrDate(required(body, "date")).toString();
 
         String task = required(body, "projectTask");
         String summary = required(body, "summary");
         String project = stringValue(body.get("project"));
         if (!project.isBlank() && !hasRole(auth, "ROLE_ADMIN")) requireAssignedProject(auth, project);
+        // A closed project takes no new DSRs (its details stay visible).
+        Integer closedProject = project.isBlank() ? Integer.valueOf(0) : jdbc.queryForObject("""
+                SELECT COUNT(*) FROM projects WHERE LOWER(TRIM(project_name)) = LOWER(TRIM(?))
+                  AND LOWER(TRIM(COALESCE(project_status, ''))) IN ('closed', 'completed')
+                  AND NOT EXISTS (SELECT 1 FROM projects o WHERE LOWER(TRIM(o.project_name)) = LOWER(TRIM(?))
+                                  AND LOWER(TRIM(COALESCE(o.project_status, ''))) NOT IN ('closed', 'completed'))
+                """, Integer.class, project, project);
+        if (closedProject != null && closedProject > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This project is closed. Choose an open project for your DSR.");
+        }
+        String hours = attendanceDsrHours(auth.getName(), date, null, null, null);
         Map<String, Object> profile = profile(auth.getName());
+        // The imported daily_status_report table has no AUTO_INCREMENT id (TiDB import), so an insert
+        // without an id is refused: the next id is given here.
+        Long id = jdbc.queryForObject("SELECT COALESCE(MAX(id), 0) + 1 FROM daily_status_report FOR UPDATE", Long.class);
         jdbc.update("""
                 INSERT INTO daily_status_report
-                    (date, reporting_manager, project, project_task, project_task_summry,
+                    (id, date, reporting_manager, project, project_task, project_task_summry,
                      risk, risk_description, priority, activity_summary, work_hours,
                      employee_name, employee_id, month, status, support_type)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Submitted by Employee', ?)
-                """, date, profile.get("reportingManager"), project, task,
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Submitted by Employee', ?)
+                """, id, date, profile.get("reportingManager"), project, task,
                 summary, stringValue(body.get("risk")), stringValue(body.get("riskDescription")),
-                defaultValue(body.get("priority"), "Medium"), summary, defaultValue(body.get("hours"), "8"),
+                defaultValue(body.get("priority"), "Medium"), summary, hours,
                 profile.get("name"), auth.getName(), date.length() >= 7 ? date.substring(0, 7) : "",
                 stringValue(body.get("supportType")));
-        Long id = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         return jdbc.queryForMap("SELECT id, employee_id AS employeeId, employee_name AS employeeName, date, project, project_task AS projectTask, project_task_summry AS summary, priority, work_hours AS workHours, status FROM daily_status_report WHERE id = ?", id);
     }
 
@@ -221,10 +289,10 @@ public class WorkforceDataController {
     public Map<String, Object> updateDsr(@PathVariable int reportId,
             @RequestBody Map<String, Object> body, Authentication auth) {
         boolean admin = hasRole(auth, "ROLE_ADMIN");
-        boolean manager = hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER");
-        if (!admin) requireRole(auth, "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
+        boolean manager = hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER") || hasRole(auth, "ROLE_PROJECT_MANAGER");
+        if (!admin) requireRole(auth, "ROLE_HR", "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
         List<Map<String, Object>> records = jdbc.queryForList(
-                "SELECT employee_id AS employeeId, status FROM daily_status_report WHERE id = ?", reportId);
+                "SELECT employee_id AS employeeId, status, DATE_FORMAT(date, '%Y-%m-%d') AS savedDate, work_hours AS savedHours FROM daily_status_report WHERE id = ?", reportId);
         if (records.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "DSR entry not found.");
         String status = String.valueOf(records.get(0).get("status"));
         if (status.toLowerCase().startsWith("approved")) {
@@ -242,6 +310,8 @@ public class WorkforceDataController {
         String project = stringValue(body.get("project"));
         if (!project.isBlank() && !admin && !assignedManager) requireAssignedProject(auth, project);
         String currentManager = stringValue(profile(employeeId).get("reportingManager"));
+        String hours = attendanceDsrHours(employeeId, date, reportId,
+                stringValue(records.get(0).get("savedDate")), records.get(0).get("savedHours"));
 
         jdbc.update("""
                 UPDATE daily_status_report
@@ -254,7 +324,7 @@ public class WorkforceDataController {
                 WHERE id = ?
                 """, date, currentManager, project, required(body, "projectTask"), required(body, "summary"),
                 required(body, "summary"), defaultValue(body.get("priority"), "Medium"),
-                defaultValue(body.get("hours"), "8"), date.substring(0, 7), stringValue(body.get("risk")),
+                hours, date.substring(0, 7), stringValue(body.get("risk")),
                 stringValue(body.get("riskDescription")), stringValue(body.get("supportType")), reportId);
         return jdbc.queryForMap("SELECT id, employee_id AS employeeId, employee_name AS employeeName, date, project, project_task AS projectTask, project_task_summry AS summary, priority, work_hours AS workHours, status FROM daily_status_report WHERE id = ?", reportId);
     }
@@ -263,8 +333,8 @@ public class WorkforceDataController {
     @Transactional
     public void deleteDsr(@PathVariable int reportId, Authentication auth) {
         boolean admin = hasRole(auth, "ROLE_ADMIN");
-        boolean manager = hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER");
-        if (!admin) requireRole(auth, "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER");
+        boolean manager = hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER") || hasRole(auth, "ROLE_PROJECT_MANAGER");
+        if (!admin) requireRole(auth, "ROLE_HR", "ROLE_EMPLOYEE", "ROLE_MANAGER", "ROLE_TEAM_MANAGER", "ROLE_PROJECT_MANAGER");
         List<Map<String, Object>> records = jdbc.queryForList(
                 "SELECT employee_id AS employeeId, status FROM daily_status_report WHERE id = ?", reportId);
         if (records.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "DSR entry not found.");
@@ -284,7 +354,7 @@ public class WorkforceDataController {
     @Transactional
     public Map<String, Object> decideDsr(@PathVariable int reportId,
             @RequestBody Map<String, String> body, Authentication auth) {
-        boolean manager = hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER");
+        boolean manager = hasRole(auth, "ROLE_MANAGER") || hasRole(auth, "ROLE_TEAM_MANAGER") || hasRole(auth, "ROLE_PROJECT_MANAGER");
         if (!manager) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the employee's reporting manager can review DSR entries.");
         String decision = body.getOrDefault("status", "").trim().toUpperCase();
         if (!decision.equals("APPROVED") && !decision.equals("REJECTED")) {
@@ -400,11 +470,15 @@ public class WorkforceDataController {
 
     @PostMapping("/wfh-requests")
     public Map<String, Object> submitWfh(@RequestBody Map<String, Object> body, Authentication auth) {
-        requireRole(auth, "ROLE_EMPLOYEE");
+        requireRole(auth, "ROLE_EMPLOYEE", "ROLE_HR"); // HR applies for their own leave and WFH too.
         String startDate = required(body, "startDate");
         String endDate = defaultValue(body.get("endDate"), startDate);
         if (LocalDate.parse(endDate).isBefore(LocalDate.parse(startDate))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "End date must be on or after the start date.");
+        }
+        // WFH is requested for today or later; days already over cannot be requested.
+        if (LocalDate.parse(startDate).isBefore(LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "WFH cannot be requested for a past date. Choose today or a later date.");
         }
         String reason = required(body, "reason");
         Map<String, Object> profile = profile(auth.getName());
@@ -558,12 +632,27 @@ public class WorkforceDataController {
 
     @PostMapping("/leave-requests")
     public Map<String, Object> submitLeave(@RequestBody Map<String, Object> body, Authentication auth) {
-        requireRole(auth, "ROLE_EMPLOYEE");
+        requireRole(auth, "ROLE_EMPLOYEE", "ROLE_HR"); // HR applies for their own leave and WFH too.
         String startDate = required(body, "startDate");
         String endDate = defaultValue(body.get("endDate"), startDate);
         String type = required(body, "leaveType");
         String days = required(body, "numberOfDays");
         String reason = required(body, "reason");
+        // Leave is applied for today or later; days already over cannot be applied for.
+        LocalDate start;
+        LocalDate end;
+        try {
+            start = LocalDate.parse(startDate.trim().substring(0, Math.min(10, startDate.trim().length())));
+            end = LocalDate.parse(endDate.trim().substring(0, Math.min(10, endDate.trim().length())));
+        } catch (java.time.format.DateTimeParseException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter valid leave dates.");
+        }
+        if (start.isBefore(LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Leave cannot be applied for a past date. Choose today or a later date.");
+        }
+        if (end.isBefore(start)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "End date must be on or after the start date.");
+        }
         Map<String, Object> profile = profile(auth.getName());
         jdbc.update("""
                 INSERT INTO apply_leave (employee_name, employee_id, date, end_date, leave_type,
@@ -660,12 +749,14 @@ public class WorkforceDataController {
     }
 
     private Scope dsrScope(Authentication auth) {
-        if (hasRole(auth, "ROLE_ADMIN")) return new Scope("", new Object[0]);
-        if (hasRole(auth, "ROLE_EMPLOYEE") || hasRole(auth, "ROLE_HR")) {
+        // HR sees every employee's DSR (view only; approving stays with the reporting managers).
+        if (hasRole(auth, "ROLE_ADMIN") || hasRole(auth, "ROLE_HR")) return new Scope("", new Object[0]);
+        if (hasRole(auth, "ROLE_EMPLOYEE")) {
             return new Scope(" WHERE r.employee_id = ?", new Object[] { auth.getName() });
         }
-        return new Scope(" WHERE LOWER(TRIM(r.reporting_manager)) = LOWER(TRIM(?))",
-                new Object[] { currentName(auth) });
+        // Managers see their reportees' DSRs and also their own (they file DSRs too).
+        return new Scope(" WHERE (UPPER(TRIM(r.employee_id)) = UPPER(TRIM(?)) OR LOWER(TRIM(r.reporting_manager)) = LOWER(TRIM(?)))",
+                new Object[] { auth.getName(), currentName(auth) });
     }
 
     private YearMonth requestMonth(String month) {
@@ -701,6 +792,98 @@ public class WorkforceDataController {
         }
     }
 
+    /** The most work hours one employee can report in DSRs for one day; this is also what goes on the timesheet. */
+    static final double MAX_DSR_HOURS = 9;
+
+    /**
+     * Hours worked on the day from attendance (punch-in to punch-out), rounded to 2 decimals. While the employee is
+     * still punched in today, the time so far is counted. Null when there is no punch-in for the day.
+     */
+    private Double attendanceHours(String employeeId, LocalDate day) {
+        List<Map<String, Object>> punches = jdbc.queryForList("""
+                SELECT login_time AS loginTime, logout_time AS logoutTime, TIME_TO_SEC(work_hours) AS seconds
+                FROM attendance
+                WHERE TRIM(employee_id) = TRIM(?) AND attendance_date = ?
+                  AND login_time IS NOT NULL AND TRIM(login_time) <> ''
+                ORDER BY id
+                """, employeeId, day.toString());
+        if (punches.isEmpty()) return null;
+        java.time.ZoneId zone = java.time.ZoneId.of("Asia/Kolkata");
+        double seconds = 0;
+        for (Map<String, Object> punch : punches) {
+            Object stored = punch.get("seconds");
+            String logout = stringValue(punch.get("logoutTime"));
+            if (stored instanceof Number number && number.doubleValue() > 0) {
+                seconds += number.doubleValue();
+            } else if (logout.isBlank() && day.equals(LocalDate.now(zone))) {
+                try {
+                    java.time.LocalTime login = java.time.LocalTime.parse(stringValue(punch.get("loginTime")));
+                    long open = java.time.Duration.between(login, java.time.LocalTime.now(zone)).getSeconds();
+                    if (open > 0) seconds += open;
+                } catch (DateTimeParseException ignored) {
+                    // An unreadable punch-in time adds nothing.
+                }
+            }
+        }
+        return Math.round(seconds / 36.0) / 100.0;
+    }
+
+    /**
+     * PRESENT: punched in that day. NOT_PUNCHED_IN: today, not punched in yet. LEAVE: an earlier day with no
+     * punch-in, which is leave. NOT_TRACKED: a day before automatic leave started, where no punch-in is needed.
+     */
+    private String dsrDayStatus(Double attendanceHours, LocalDate day) {
+        if (attendanceHours != null) return "PRESENT";
+        LocalDate start;
+        try {
+            start = LocalDate.parse(autoLeaveFrom.trim());
+        } catch (RuntimeException exception) {
+            start = LocalDate.of(2026, 12, 24);
+        }
+        if (day.isBefore(start)) return "NOT_TRACKED";
+        return day.equals(LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"))) ? "NOT_PUNCHED_IN" : "LEAVE";
+    }
+
+    /**
+     * Work hours are never typed by the employee: they are the day's attendance hours, at most {@link #MAX_DSR_HOURS},
+     * less the hours already on the employee's other DSRs for that day. Editing an older report whose date has no
+     * attendance keeps the hours it was saved with.
+     */
+    private String attendanceDsrHours(String employeeId, String date, Integer reportId, String savedDate, Object savedHours) {
+        LocalDate day = LocalDate.parse(date);
+        Double worked = attendanceHours(employeeId, day);
+        String dayStatus = dsrDayStatus(worked, day);
+        if (dayStatus.equals("LEAVE")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "There is no punch-in on " + date
+                    + ", so this day is marked as leave. Raise an attendance correction for the day first.");
+        }
+        if (dayStatus.equals("NOT_PUNCHED_IN")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Punch in for today before submitting your DSR.");
+        }
+        if (worked == null) {
+            if (date.equals(savedDate) && !stringValue(savedHours).isBlank()) return stringValue(savedHours);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "There is no attendance on " + date + ", so there are no work hours to report.");
+        }
+        double available = availableDsrHours(employeeId, date, worked, reportId);
+        if (!(available > 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "All your work hours for " + date
+                    + " are already on another DSR. Edit that report instead.");
+        }
+        return java.math.BigDecimal.valueOf(available).stripTrailingZeros().toPlainString();
+    }
+
+    /** Attendance hours (at most 9) less the hours on the employee's other DSRs for the day; never below 0. */
+    private double availableDsrHours(String employeeId, String date, double worked, Integer reportId) {
+        Double others = jdbc.queryForObject("""
+                SELECT COALESCE(SUM(CAST(NULLIF(TRIM(work_hours), '') AS DECIMAL(10,2))), 0)
+                FROM daily_status_report
+                WHERE TRIM(employee_id) = TRIM(?) AND DATE(date) = ? AND id <> ?
+                """, Double.class, employeeId, date, reportId == null ? -1 : reportId);
+        double left = Math.min(worked, MAX_DSR_HOURS) - (others == null ? 0 : others);
+        return Math.max(0, Math.round(left * 100) / 100.0);
+    }
+
     private Map<String, Object> profile(String employeeId) {
         return jdbc.query("""
                 SELECT u.name, COALESCE(d.reporting_manager, '') AS reportingManager
@@ -715,6 +898,8 @@ public class WorkforceDataController {
     }
 
     private String currentName(Authentication auth) {
+        String sessionName = CurrentUser.name(auth);
+        if (sessionName != null) return sessionName;
         return jdbc.query("SELECT name FROM portal_users WHERE employee_id = ?", rs ->
                 rs.next() ? rs.getString("name") : auth.getName(), auth.getName());
     }
@@ -728,17 +913,13 @@ public class WorkforceDataController {
     }
 
     private void requireAssignedProject(Authentication auth, String projectName) {
-        String sql;
-        Object[] params;
-        if (hasRole(auth, "ROLE_PROJECT_MANAGER")) {
-            sql = "SELECT COUNT(*) FROM projects WHERE LOWER(TRIM(project_name)) = LOWER(TRIM(?)) AND FIND_IN_SET(LOWER(TRIM(?)), REPLACE(LOWER(TRIM(project_manager)), ', ', ',')) > 0";
-            params = new Object[] { projectName, currentName(auth) };
-        } else {
-            sql = "SELECT COUNT(*) FROM projects WHERE LOWER(TRIM(project_name)) = LOWER(TRIM(?)) AND TRIM(employee_id) = TRIM(?)";
-            params = new Object[] { projectName, auth.getName() };
-        }
-        Integer count = jdbc.queryForObject(sql, Integer.class, params);
-        if (count == null || count == 0) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can submit DSR entries only for assigned projects.");
+        // Only a project assigned to this person can be reported on.
+        List<Object> args = new ArrayList<>();
+        args.add(projectName);
+        args.addAll(Arrays.asList(ProjectAccessController.linkedArgs(auth.getName(), currentName(auth))));
+        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM projects WHERE LOWER(TRIM(project_name)) = LOWER(TRIM(?)) AND "
+                + ProjectAccessController.LINKED, Integer.class, args.toArray());
+        if (count == null || count == 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select a project that is assigned to you.");
     }
 
     private void requireRole(Authentication auth, String... roles) {

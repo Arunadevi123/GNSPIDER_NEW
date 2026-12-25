@@ -7,11 +7,13 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/useAuth';
-import { employeeDocumentsApi, getDsrReminderFromReports, holidayApi, profileChangeRequestApi, projectApi, workforceApi, type DsrReminder, type HolidayRecord, type WorkforceRecord } from '../../api/authApi';
+import { activityFeedApi, employeeDocumentsApi, getDsrReminderFromReports, holidayApi, profileChangeRequestApi, projectApi, workforceApi, type ActivityFeedRow, type DsrReminder, type HolidayRecord, type WorkforceRecord } from '../../api/authApi';
 import { readRecentPaths, useNavItems } from '../../contexts/nav-context';
 import ActivityFeed from './ActivityFeed';
 import CelebrationsPanel from './CelebrationsPanel';
-import { buildFeed } from './feedData';
+import AttendanceConsole from '../attendance/AttendanceConsole';
+import { buildFeed, feedFromServer } from './feedData';
+import { isOverdue, projectClosed, projectTaskApi, type ProjectTask } from '../projectTasks/projectTaskApi';
 import type { ProfileChangeRequest } from '../../api/authApi';
 import { flattenNavigation } from '../../config/navigation';
 import { iconRegistry } from '../../config/icons';
@@ -262,6 +264,15 @@ export default function DashboardPage() {
   const [wfhRows, setWfhRows] = useState<WorkforceRecord[]>([]);
   const [dsrRows, setDsrRows] = useState<WorkforceRecord[]>([]);
   const [profileRows, setProfileRows] = useState<ProfileChangeRequest[]>([]);
+  const [taskRows, setTaskRows] = useState<ProjectTask[]>([]);
+  /** Company-wide Live Activity from the server; null until loaded (or if it cannot be loaded). */
+  const [companyFeed, setCompanyFeed] = useState<ActivityFeedRow[] | null>(null);
+  useEffect(() => {
+    const load = () => activityFeedApi.list().then(setCompanyFeed).catch(() => undefined);
+    void load();
+    const t = window.setInterval(load, 60_000);
+    return () => window.clearInterval(t);
+  }, []);
   const [profilePending, setProfilePending] = useState<number | null>(null);
   const [overdueProjects, setOverdueProjects] = useState<number | null>(null);
   const [balance, setBalance] = useState<{ casual: number; sick: number } | null>(null);
@@ -283,6 +294,8 @@ export default function DashboardPage() {
       else setPendingDsr(rows.filter((row) => { const s = String(row.status ?? '').trim().toLowerCase(); return s !== '' && !s.startsWith('approved') && !s.startsWith('rejected'); }).length);
     }).catch(() => undefined);
     // Extra counts for the brief; each only for roles that can act on it.
+    // Project task assignments for the activity feed (each person sees the tasks they may see on Project Tracking).
+    projectTaskApi.tasks().then(setTaskRows).catch(() => setTaskRows([]));
     workforceApi.wfhRequests().then((rows) => { setWfhRows(rows); setWfhPending(rows.filter((r) => /pend/i.test(String(r.status ?? ''))).length); }).catch(() => setWfhPending(null));
     if (role === 'ADMIN' || role === 'HR') profileChangeRequestApi.listPending().then((rows) => { setProfileRows(rows); setProfilePending(rows.length); }).catch(() => setProfilePending(null));
     if (role === 'ADMIN' || role === 'PROJECT_MANAGER') {
@@ -331,13 +344,24 @@ export default function DashboardPage() {
   const brief: { text: string; tone: string; path?: string }[] = [];
   const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   const wfhPath = canOpen('/wfh-summary') ? '/wfh-summary' : '/wfh-request';
+  // Project chip: my open project tasks (and how many are overdue); for managers, finished tasks waiting on them.
+  const myOpenTasks = taskRows.filter((t) => t.mine && t.status !== 'Completed' && !projectClosed(t));
+  const myProjects = new Set(myOpenTasks.map((t) => t.projectRef)).size;
+  const myOverdue = myOpenTasks.filter(isOverdue).length;
+  const tasksToApprove = taskRows.filter((t) => t.status === 'Pending Approval' && (t.canDmReview || (t.canApprove && t.dmStatus !== 'Requested'))).length;
+  const projectChip = myOpenTasks.length
+    ? { text: `${plural(myProjects, 'project')} · ${plural(myOpenTasks.length, 'open task')}${myOverdue ? ` · ${myOverdue} overdue` : ''}`, tone: myOverdue ? 'var(--gn-danger)' : 'var(--gn-violet)', path: '/project-view-activity' }
+    : null;
   if (role === 'EMPLOYEE') {
     // Things an employee can act on: their DSR, their open requests and what they have left.
     if (dsrReminder) brief.push(dsrReminder.overdue ? { text: 'Your DSR is pending', tone: 'var(--gn-warning)', path: '/reports' } : { text: 'DSR up to date', tone: 'var(--gn-success)', path: '/reports' });
     if (facts.pending) brief.push({ text: `${plural(facts.pending, 'leave request')} awaiting approval`, tone: 'var(--gn-warning)', path: '/leave' });
     if (wfhPending) brief.push({ text: `${plural(wfhPending, 'WFH request')} awaiting approval`, tone: 'var(--gn-warning)', path: '/wfh-request' });
     if (balance) brief.push({ text: `${balance.casual} casual and ${balance.sick} sick leave left`, tone: 'var(--gn-primary)', path: '/leave' });
+    brief.push(projectChip ?? { text: 'No open project tasks', tone: 'var(--gn-success)', path: '/project-view-activity' });
   } else {
+    if (tasksToApprove) brief.push({ text: `${plural(tasksToApprove, 'project task')} to approve`, tone: 'var(--gn-warning)', path: '/project-view-activity' });
+    if (projectChip) brief.push(projectChip);
     // Approvers see only what is waiting on them.
     if (pendingDsr) brief.push({ text: `${plural(pendingDsr, 'DSR')} to review`, tone: 'var(--gn-primary)', path: isManager ? '/dsr' : '/dsr-summary' });
     if (facts.pending) brief.push({ text: `${plural(facts.pending, 'leave request')} to approve`, tone: 'var(--gn-warning)', path: leavePath });
@@ -349,11 +373,15 @@ export default function DashboardPage() {
   if (nextHoliday && holidayIn !== null) brief.push({ text: holidayIn === 0 ? `Today is ${nextHoliday.name}!` : `${nextHoliday.name} in ${holidayIn} day${holidayIn > 1 ? 's' : ''}`, tone: 'var(--gn-pink)', path: canOpen('/holidays') ? '/holidays' : undefined });
 
 
-  const feed = useMemo(() => buildFeed({
-    leaves: leaves ?? [], wfh: wfhRows, dsr: dsrRows, profiles: profileRows, selfName: user?.name,
+  const companyEvents = useMemo(() => (companyFeed ? feedFromServer(companyFeed, {
+    selfName: user?.name, leavePath, wfhPath: canOpen('/wfh-approvals') ? '/wfh-approvals' : canOpen('/wfh-summary') ? '/wfh-summary' : '/wfh-request',
+    dsrPath: role === 'EMPLOYEE' ? '/reports' : isManager ? '/dsr' : '/dsr-summary', profilePath: canOpen('/profile-change-approvals') ? '/profile-change-approvals' : '/profile',
+  }) : null), [companyFeed, user?.name, leavePath, role, isManager]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ownFeed = useMemo(() => buildFeed({
+    leaves: leaves ?? [], wfh: wfhRows, dsr: dsrRows, profiles: profileRows, tasks: taskRows, selfName: user?.name,
     leavePath, wfhPath: canOpen('/wfh-approvals') ? '/wfh-approvals' : canOpen('/wfh-summary') ? '/wfh-summary' : '/wfh-request',
     dsrPath: role === 'EMPLOYEE' ? '/reports' : isManager ? '/dsr' : '/dsr-summary',
-  }), [leaves, wfhRows, dsrRows, profileRows, user?.name, leavePath, role, isManager]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [leaves, wfhRows, dsrRows, profileRows, taskRows, user?.name, leavePath, role, isManager]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const recent = readRecentPaths().map((p) => flat.find((i) => i.path === p)).filter((i): i is NonNullable<typeof i> => Boolean(i)).slice(0, 5);
   const dateLine = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -398,12 +426,16 @@ export default function DashboardPage() {
         {leaves ? <StatusDonut approved={facts.approved} pending={facts.pending} rejected={facts.rejected} /> : <Box sx={{ height: 140, borderRadius: '18px', bgcolor: 'var(--gn-surface-2)' }} />}
       </Box>
 
+
+      {/* ===== Today's attendance: same console as My Attendance ===== */}
+      <AttendanceConsole sx={{ gridColumn: { lg: 'span 12' } }} />
+
       {/* ===== Celebrations & motivation ===== */}
       <CelebrationsPanel />
 
       {/* ===== Live activity ===== */}
       <Box sx={{ ...bento, gridColumn: { lg: 'span 12' }, p: { xs: 2, sm: 2.6 } }}>
-        <ActivityFeed events={feed} holidays={holidays} onOpen={(path) => navigate(canOpen(path) ? path : '/dashboard')} />
+        <ActivityFeed events={companyEvents ?? ownFeed} holidays={holidays} onOpen={(path) => navigate(canOpen(path) ? path : '/dashboard')} />
       </Box>
 
       {/* ===== Launchpad ===== */}

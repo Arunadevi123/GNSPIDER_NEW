@@ -7,6 +7,7 @@ import {
   LayoutGrid, Rows3, Rows4, Search, SearchX, Sparkles, X, type LucideIcon,
 } from 'lucide-react';
 import StatusChip from './StatusChip';
+import { downloadXlsx } from '../../utils/xlsx';
 
 type Cell = string | number | null | undefined;
 
@@ -45,6 +46,8 @@ interface DataTableProps<T> {
   exportLabel?: string;
   exportExtra?: ReactNode;
   exportDisabled?: boolean;
+  /** With exportAction, also offer "Download list": the rows on screen as an Excel file (exportName.xlsx). */
+  exportList?: boolean;
   rowActions?: (row: T) => ReactNode;
   toolbarExtra?: ReactNode;
   searchPlaceholder?: string;
@@ -53,10 +56,8 @@ interface DataTableProps<T> {
 
 const display = (v: Cell) => (v === null || v === undefined || v === '' ? '—' : String(v));
 
-function toCsv<T>(rows: T[], columns: Column<T>[]) {
-  const esc = (v: Cell) => `"${display(v).replaceAll('"', '""')}"`;
-  return ['﻿' + columns.map((c) => esc(c.label)).join(','), ...rows.map((r) => columns.map((c) => esc(c.value(r))).join(','))].join('\r\n');
-}
+/** Numbers stay numbers in Excel; everything else is shown as on screen. */
+const excelValue = (v: Cell) => (typeof v === 'number' ? v : display(v));
 
 function Pill({ active, onClick, children, onClear, icon }: { active?: boolean; onClick: (el: HTMLElement) => void; children: ReactNode; onClear?: () => void; icon?: ReactNode }) {
   return (
@@ -84,7 +85,7 @@ function Pill({ active, onClick, children, onClear, icon }: { active?: boolean; 
  * table/card views · density · detail panel · CSV export · pagination.
  */
 export default function DataTable<T>(props: DataTableProps<T>) {
-  const { rows, columns, getKey, filters = [], onFilterChange, dateFilter, stats = [], loading, emptyTitle = 'Nothing here yet', emptyHint, emptyAction, exportName = 'export', exportAction, exportLabel = 'Export', exportExtra, exportDisabled = false, rowActions, toolbarExtra, searchPlaceholder = 'Search…', pageSizes = [10, 25, 50] } = props;
+  const { rows, columns, getKey, filters = [], onFilterChange, dateFilter, stats = [], loading, emptyTitle = 'Nothing here yet', emptyHint, emptyAction, exportName = 'export', exportAction, exportLabel = 'Export', exportExtra, exportDisabled = false, exportList = false, rowActions, toolbarExtra, searchPlaceholder = 'Search…', pageSizes = [10, 25, 50] } = props;
   const compactScreen = useMediaQuery('(max-width:760px)');
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -152,8 +153,7 @@ export default function DataTable<T>(props: DataTableProps<T>) {
   const toggleSort = (key: string) => setSort((s) => (!s || s.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null));
 
   const exportCsv = () => {
-    const url = URL.createObjectURL(new Blob([toCsv(filtered, columns)], { type: 'text/csv;charset=utf-8;' }));
-    const a = document.createElement('a'); a.href = url; a.download = `${exportName}.csv`; a.click(); URL.revokeObjectURL(url);
+    downloadXlsx(exportName, columns.map((c) => c.label), filtered.map((r) => columns.map((c) => excelValue(c.value(r)))));
   };
 
   const renderCell = (col: Column<T>, row: T) => {
@@ -248,8 +248,10 @@ export default function DataTable<T>(props: DataTableProps<T>) {
           )}
           {!compactScreen && view === 'table' && <Tooltip title={dense ? 'Comfortable rows' : 'Compact rows'}><IconButton onClick={() => setDense((d) => !d)} aria-label="Toggle row density" sx={{ width: 38, height: 38, borderRadius: '12px', border: '1px solid var(--gn-border)', color: dense ? 'var(--gn-primary)' : 'var(--gn-text-2)' }}><Rows4 size={16} /></IconButton></Tooltip>}
           <Tooltip title="Choose columns"><IconButton onClick={(e) => setMenu({ el: e.currentTarget, key: '__cols' })} aria-label="Choose columns" sx={{ width: 38, height: 38, borderRadius: '12px', border: '1px solid var(--gn-border)', color: 'var(--gn-text-2)' }}><Columns3 size={16} /></IconButton></Tooltip>
-          {exportAction ? <><Box sx={{ display: 'flex', alignItems: 'center', mr: 0.6 }}>{exportExtra}</Box><Button onClick={() => exportAction(filtered)} disabled={!filtered.length || exportDisabled} aria-label={exportLabel} startIcon={<Download size={16} />} sx={{ height: 38, px: 2, borderRadius: '10px', color: '#fff', bgcolor: '#087bfa', fontWeight: 750, textTransform: 'none', boxShadow: '0 6px 16px rgba(8,123,250,.24)', '&:hover': { bgcolor: '#066de0' }, '&.Mui-disabled': { color: 'var(--gn-text-muted)', bgcolor: 'var(--gn-surface-3)' } }}>{exportLabel}</Button></>
-            : <Tooltip title="Export to Excel (CSV)"><span><IconButton onClick={exportCsv} disabled={!filtered.length} aria-label="Export to CSV" sx={{ width: 38, height: 38, borderRadius: '12px', color: '#fff', background: 'var(--gn-gradient)', boxShadow: 'var(--gn-shadow-primary)', '&:hover': { filter: 'brightness(1.08)' }, '&.Mui-disabled': { background: 'var(--gn-surface-3)', boxShadow: 'none' } }}><Download size={16} /></IconButton></span></Tooltip>}
+          {exportAction ? <><Box sx={{ display: 'flex', alignItems: 'center', mr: 0.6 }}>{exportExtra}</Box>
+            {exportList && <Tooltip title="The rows on screen, as an Excel file (.xlsx)"><span><Button variant="outlined" onClick={exportCsv} disabled={!filtered.length} startIcon={<Download size={16} />} sx={{ height: 38, px: 1.8, mr: 0.6, borderRadius: '10px', fontWeight: 750, textTransform: 'none', whiteSpace: 'nowrap' }}>Download list</Button></span></Tooltip>}
+            <Button onClick={() => exportAction(filtered)} disabled={!filtered.length || exportDisabled} aria-label={exportLabel} startIcon={<Download size={16} />} sx={{ height: 38, px: 2, borderRadius: '10px', color: '#fff', bgcolor: '#087bfa', fontWeight: 750, textTransform: 'none', boxShadow: '0 6px 16px rgba(8,123,250,.24)', '&:hover': { bgcolor: '#066de0' }, '&.Mui-disabled': { color: 'var(--gn-text-muted)', bgcolor: 'var(--gn-surface-3)' } }}>{exportLabel}</Button></>
+            : <Tooltip title="Export to Excel (.xlsx)"><span><IconButton onClick={exportCsv} disabled={!filtered.length} aria-label="Export to Excel" sx={{ width: 38, height: 38, borderRadius: '12px', color: '#fff', background: 'var(--gn-gradient)', boxShadow: 'var(--gn-shadow-primary)', '&:hover': { filter: 'brightness(1.08)' }, '&.Mui-disabled': { background: 'var(--gn-surface-3)', boxShadow: 'none' } }}><Download size={16} /></IconButton></span></Tooltip>}
         </Box>
 
         {/* ---------- Body ---------- */}

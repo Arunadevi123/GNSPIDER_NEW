@@ -37,6 +37,7 @@ const DailyAttendanceTrackerPage = lazy(() => import('../modules/attendance/Dail
 const AttendanceSummaryPage = lazy(() => import('../modules/attendance/AttendanceSummaryPage'));
 const AttendanceMasterPage = lazy(() => import('../modules/attendance/AttendanceMasterPage'));
 const ResourceRequestPage = lazy(() => import('../modules/recruitment/ResourceRequestPage'));
+const AiRecruitmentPage = lazy(() => import('../modules/recruitment/AiRecruitmentPage'));
 const JobOpportunityPage = lazy(() => import('../modules/recruitment/JobOpportunityPage'));
 const EmployeeReferralsPage = lazy(() => import('../modules/recruitment/EmployeeReferralsPage'));
 const InterviewProcessPage = lazy(() => import('../modules/recruitment/InterviewProcessPage'));
@@ -47,7 +48,6 @@ const OnboardingPage = lazy(() => import('../modules/employees/OnboardingPage'))
 const ProjectAccessPage = lazy(() => import('../modules/projects/ProjectAccessPage'));
 const ResourceUtilizationPage = lazy(() => import('../modules/projects/ResourceUtilizationPage'));
 const ExecutionPlanPage = lazy(() => import('../modules/projects/ExecutionPlanPage'));
-const ProjectActivityPage = lazy(() => import('../modules/projectTasks/ProjectActivityPage'));
 const ProjectViewActivityPage = lazy(() => import('../modules/projectTasks/ProjectViewActivityPage'));
 const ProjectTrackingPage = lazy(() => import('../modules/projectTasks/ProjectTrackingPage'));
 const ReportingStructurePage = lazy(() => import('../modules/employees/ReportingStructurePage'));
@@ -72,10 +72,10 @@ function ProtectedLayout() {
       '/reports', '/settings', '/manage-release-notes', '/projects', '/resource-request', '/recruitment-report', '/job-opportunity',
       '/employee-referrals', '/interview-process', '/project-view-activity', '/project-tracking',
     ],
-    HR: ['/dashboard', '/profile', '/create-ticket', '/tickets', '/ticket-summary', '/employee-profile', '/profile-change-approvals', '/holidays', '/leave', '/wfh-request', '/leave-lop', '/leave-summary', '/wfh-summary', '/tickets', '/ticket-summary', '/announcements', '/policies', '/manage-release-notes', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
-    MANAGER: ['/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/employees', '/employee-profile', '/leave-approvals', '/wfh-approvals', '/wfh-summary', '/holidays', '/leave-lop', '/projects', '/project-execution-plan', '/project-utilization', '/reporting-structure', '/announcements', '/policies', '/dsr', '/reports', '/dsr-summary', '/resource-request', '/job-opportunity', '/recruitment-report', '/manage-release-notes', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
+    HR: ['/dashboard', '/employees', '/reports', '/dsr-summary', '/performance', '/pms-report', '/ai-recruitment', '/job-opportunity', '/profile', '/create-ticket', '/tickets', '/ticket-summary', '/employee-profile', '/profile-change-approvals', '/holidays', '/leave', '/wfh-request', '/leave-lop', '/leave-summary', '/wfh-summary', '/tickets', '/ticket-summary', '/announcements', '/policies', '/manage-release-notes', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
+    MANAGER: ['/dashboard', '/performance', '/create-ticket', '/tickets', '/ticket-summary', '/employees', '/employee-profile', '/leave-approvals', '/wfh-approvals', '/wfh-summary', '/holidays', '/leave-lop', '/projects', '/project-execution-plan', '/project-utilization', '/reporting-structure', '/announcements', '/policies', '/dsr', '/reports', '/dsr-summary', '/resource-request', '/job-opportunity', '/recruitment-report', '/manage-release-notes', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary', '/project-view-activity', '/project-tracking'],
     TEAM_MANAGER: ['/project-activity', '/project-view-activity', '/project-tracking', '/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/projects', '/project-execution-plan', '/project-utilization', '/dsr-summary', '/leave-approvals', '/wfh-approvals', '/leave-lop', '/leave-summary', '/wfh-summary', '/reports', '/reporting-structure', '/tickets', '/ticket-summary', '/performance', '/employees', '/employee-profile', '/manage-release-notes', '/resource-request', '/recruitment-report', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
-    PROJECT_MANAGER: ['/project-activity', '/project-view-activity', '/project-tracking', '/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/leave-lop', '/projects', '/project-execution-plan', '/project-utilization', '/reporting-structure', '/announcements', '/policies', '/dsr', '/reports', '/dsr-summary', '/resource-request', '/job-opportunity', '/recruitment-report', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
+    PROJECT_MANAGER: ['/performance', '/project-activity', '/project-view-activity', '/project-tracking', '/dashboard', '/create-ticket', '/tickets', '/ticket-summary', '/leave-lop', '/projects', '/project-execution-plan', '/project-utilization', '/reporting-structure', '/announcements', '/policies', '/dsr', '/reports', '/dsr-summary', '/resource-request', '/job-opportunity', '/recruitment-report', '/attendance', '/attendance-request', '/attendance-daily-tracker', '/attendance-summary'],
   };
   if (user.role !== 'ADMIN') {
     const allowed = (rolePages[user.role] ?? []).some(
@@ -90,6 +90,17 @@ function ProtectedLayout() {
       <Outlet />
     </Shell>
   );
+}
+
+/**
+ * Project Tracking: managers open the merged report (cards, charts and tracking). Employees get the same page here,
+ * showing only their own work (the server scopes DSR hours and tasks to them). HR keeps the plain tracking page.
+ */
+function ProjectTrackingRoute() {
+  const { user } = useAuth();
+  const role = user?.role ?? '';
+  if (['ADMIN', 'PROJECT_MANAGER', 'MANAGER', 'TEAM_MANAGER'].includes(role)) return <Navigate to="/project-utilization" replace />;
+  return role === 'EMPLOYEE' ? <ResourceUtilizationPage /> : <ProjectTrackingPage />;
 }
 
 function LoginRoute() {
@@ -142,13 +153,14 @@ export default function AppRoutes() {
         <Route path="/tickets" element={<TicketRequestPage />} />
         <Route path="/ticket-summary" element={<TicketSummaryPage />} />
         <Route path="/performance" element={<PmsPage />} />
-        <Route path="/pms-report" element={<PmsReportPage />} />
+        <Route path="/pms-report" element={<HrOrAdmin><PmsReportPage /></HrOrAdmin>} />
         <Route path="/profile" element={<ProfileRoute />} />
         <Route path="/profile-change-approvals" element={<HrOrAdmin><ProfileChangeApprovalsPage /></HrOrAdmin>} />
         <Route path="/projects" element={<ProjectAccessPage />} />
-        <Route path="/project-activity" element={<ProjectActivityPage />} />
+        {/* Project Activity is now part of the Project Execution Plan page. */}
+        <Route path="/project-activity" element={<Navigate to="/project-execution-plan" replace />} />
         <Route path="/project-view-activity" element={<ProjectViewActivityPage />} />
-        <Route path="/project-tracking" element={<ProjectTrackingPage />} />
+        <Route path="/project-tracking" element={<ProjectTrackingRoute />} />
         <Route path="/project-utilization" element={<ResourceUtilizationPage />} />
         <Route path="/employee-profile/:employeeId" element={<EmployeeProfilePage />} />
         <Route path="/reporting-structure" element={<ReportingStructurePage />} />
@@ -160,6 +172,7 @@ export default function AppRoutes() {
         <Route path="/attendance-summary" element={<AttendanceSummaryPage />} />
         <Route path="/attendance-master" element={<AdminOnly><AttendanceMasterPage /></AdminOnly>} />
         <Route path="/resource-request" element={<ResourceRequestPage />} />
+        <Route path="/ai-recruitment" element={<HrOrAdmin><AiRecruitmentPage /></HrOrAdmin>} />
         <Route path="/job-opportunity" element={<JobOpportunityPage />} />
         <Route path="/employee-referrals" element={<EmployeeReferralsPage />} />
         <Route path="/interview-process" element={<InterviewProcessPage />} />

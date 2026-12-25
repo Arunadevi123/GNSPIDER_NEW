@@ -29,7 +29,7 @@ public class PortalUserRoleInitializer {
                         CONSTRAINT fk_portal_user_roles_employee
                             FOREIGN KEY (employee_id) REFERENCES portal_users (employee_id)
                             ON DELETE CASCADE
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
                     """);
             jdbc.update("""
                     INSERT INTO portal_user_roles (employee_id, role)

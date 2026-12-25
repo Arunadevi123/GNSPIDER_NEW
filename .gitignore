@@ -1,0 +1,8 @@
+# Private keys and passwords: never commit
+backend/recruitment-secrets.env
+
+# Generated build packages
+*.zip
+backend-build/
+backend/target/
+

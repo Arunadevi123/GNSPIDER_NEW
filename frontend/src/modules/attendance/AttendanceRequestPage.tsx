@@ -78,7 +78,7 @@ export default function AttendanceRequestPage() {
   return (
     <>
       <PageHeader icon={ClipboardCheck} title="Attendance Request" tone="var(--gn-warning)"
-        subtitle={tab === 'queue' ? `${pendingCount} correction${pendingCount === 1 ? '' : 's'} waiting for a decision` : 'Ask to fix a missed or wrong punch. Your manager approves it.'}
+        subtitle={tab === 'queue' ? `${pendingCount} correction${pendingCount === 1 ? '' : 's'} waiting for a decision` : 'Ask to fix a missed or wrong punch. HR approves it.'}
         actions={<>
           {approver && (
             <Box sx={{ display: 'flex', p: 0.4, borderRadius: '12px', bgcolor: 'rgba(255,255,255,.22)', ':root[data-theme="dark"] &': { bgcolor: 'var(--gn-surface-3)' } }}>
@@ -94,7 +94,7 @@ export default function AttendanceRequestPage() {
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice('')}>{notice}</Alert>}
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)', lg: 'repeat(4,1fr)' }, gap: 1.6, mb: 2.4 }}>
-        <InsightCard icon={Hourglass} tone="var(--gn-warning)" title={`${pendingCount} waiting`} detail={tab === 'queue' ? (queue.length ? 'Review them one by one' : 'Inbox zero') : 'Awaiting your manager'} active={focus === 'Pending'} onClick={() => setFocus((f) => (f === 'Pending' ? '' : 'Pending'))} />
+        <InsightCard icon={Hourglass} tone="var(--gn-warning)" title={`${pendingCount} waiting`} detail={tab === 'queue' ? (queue.length ? 'Review them one by one' : 'Inbox zero') : 'Awaiting HR approval'} active={focus === 'Pending'} onClick={() => setFocus((f) => (f === 'Pending' ? '' : 'Pending'))} />
         <InsightCard icon={CircleCheck} tone="var(--gn-success)" title={`${count('Approved')} approved`} detail="Times were updated" active={focus === 'Approved'} onClick={() => setFocus((f) => (f === 'Approved' ? '' : 'Approved'))} />
         <InsightCard icon={CircleX} tone="var(--gn-danger)" title={`${count('Rejected')} rejected`} detail="See the approver’s remark" active={focus === 'Rejected'} onClick={() => setFocus((f) => (f === 'Rejected' ? '' : 'Rejected'))} />
         <InsightCard icon={Users} tone="var(--gn-primary)" title={`${scoped.length} in total`} detail={tab === 'queue' ? 'Requests from your team' : 'All your requests'} active={focus === ''} onClick={() => setFocus('')} />

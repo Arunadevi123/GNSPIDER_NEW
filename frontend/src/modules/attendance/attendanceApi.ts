@@ -1,7 +1,9 @@
 import axios from 'axios';
+import { withReadCache } from '../../api/readCache';
+import { API_BASE_URL } from '../../api/baseUrl';
 
 /* Shared client + helpers for the Attendance module (talks to /api/attendance). */
-const client = axios.create({ baseURL: '/api/attendance', withCredentials: true, headers: { 'Content-Type': 'application/json' } });
+const client = withReadCache(axios.create({ baseURL: `${API_BASE_URL}/attendance`, withCredentials: true, headers: { 'Content-Type': 'application/json' } }));
 
 function errorText(error: unknown, fallback: string) {
   if (axios.isAxiosError<{ message?: string }>(error)) return error.response?.data?.message ?? fallback;
@@ -27,12 +29,12 @@ export interface RequestInfo {
 export interface AttendanceRow {
   id: number; employeeId: string; employeeName: string; date: string;
   loginTime?: string; logoutTime?: string; workHours?: string; mode?: string; location?: string; note?: string;
-  checkInGps?: string; checkOutLocation?: string; checkOutGps?: string;
+  checkInGps?: string; checkOutLocation?: string; checkOutGps?: string; checkInAddress?: string; checkOutAddress?: string;
   status?: string; editCount?: string; changeLog?: string; minutes?: number; late?: boolean; weekday?: string; dayStatus: string;
   requestInfo?: RequestInfo; canDecide?: boolean;
 }
 
-export interface Settings { fullDayHours: number; halfDayHours: number; lateAfter: string; timezone: string; today: string; serverTime: string }
+export interface Settings { fullDayHours: number; halfDayHours: number; autoPunchOutHours?: number; lateAfter: string; timezone: string; today: string; serverTime: string }
 export interface LatePattern { count: number; topWeekday?: string; byWeekday?: Record<string, number>; message: string }
 
 export interface MyAttendance {
@@ -54,13 +56,15 @@ const QUOTES = [
 export const quoteOfDay = (iso: string) => QUOTES[Math.floor(new Date(`${iso}T00:00:00`).getTime() / 86_400_000) % QUOTES.length];
 
 export interface TrackerPerson {
-  employeeId: string; employeeName: string; designation?: string; location?: string; mode?: string; checkInGps?: string; checkOutLocation?: string; checkOutGps?: string;
+  employeeId: string; employeeName: string; designation?: string; location?: string; mode?: string; checkInGps?: string; checkOutLocation?: string; checkOutGps?: string; checkInAddress?: string; checkOutAddress?: string;
   loginTime?: string; logoutTime?: string; late: boolean; missedPunchOuts30: number; status: string; minutes?: number;
 }
 export interface Tracker { date: string; isToday: boolean; weekend: boolean; people: TrackerPerson[]; settings: Settings }
 
 export interface SummaryPerson {
-  employeeId: string; employeeName: string; designation?: string; daysRecorded: number; present: number; halfDay: number; absent: number;
+  employeeId: string; employeeName: string; designation?: string;
+  /** Where they worked from most this month (else their profile location); every place used is in locations. */
+  location?: string; locations?: string[]; daysRecorded: number; present: number; halfDay: number; absent: number;
   office: number; onsite: number; wfh: number; lateDays: number; lateInsight: string; missedPunchOut: number; pending: number; totalMinutes: number; avgMinutes: number;
 }
 export interface Summary { month: string; people: SummaryPerson[]; settings: Settings }
@@ -90,6 +94,7 @@ export const attendanceApi = {
     call(() => client.post<AttendanceRow>('/requests', body), 'Unable to send the request.'),
   decide: (id: number, decision: 'APPROVED' | 'REJECTED', remark: string) =>
     call(() => client.put<AttendanceRow>(`/requests/${id}/decision`, { decision, remark }), 'Unable to save the decision.'),
+  address: (gps: string) => call(() => client.get<{ address?: string }>('/address', { params: { gps } }), 'Unable to find the address.'),
   tracker: (date?: string) => call(() => client.get<Tracker>('/tracker', { params: date ? { date } : {} }), 'Unable to load the live tracker.'),
   summary: (month: string) => call(() => client.get<Summary>('/summary', { params: { month } }), 'Unable to load the summary.'),
   async exportSummary(month: string) {
